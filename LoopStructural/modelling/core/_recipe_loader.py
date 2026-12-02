@@ -287,7 +287,11 @@ def model_from_recipe(
     for e in column.elements:
         if hasattr(e, "min_value"):
             unit = model.stratigraphic_column.get_unit_by_name(e.name)
-            unit.min_value, unit.max_value = e.min_value, e.max_value
+            # A value the recipe omits keeps the value the column computed.
+            if e.min_value is not None:
+                unit.min_value = e.min_value
+            if e.max_value is not None:
+                unit.max_value = e.max_value
     model.stratigraphic_column.group_mapping = dict(column.group_mapping)
 
     with FeatureRelationshipManager.explicit_relations(model):

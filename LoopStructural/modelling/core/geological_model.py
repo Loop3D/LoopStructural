@@ -166,36 +166,67 @@ class GeologicalModel:
 
     @public_api(tier="provisional")
     def to_recipe_dict(self, data_reference=None):
-        """Return a YAML/JSON-friendly recipe for rebuilding the model.
+        """Return a YAML/JSON-friendly recipe (version 2) of the model.
 
-        This captures the construction inputs needed for stage 3a: bounding
-        box, stratigraphic column, and either inline model data or a file
-        reference to it.
+        Parameters
+        ----------
+        data_reference : str or Path, optional
+            Path to an external CSV file to reference instead of embedding
+            the data inline. If None, the data is embedded.
+
+        Returns
+        -------
+        dict
+            The recipe, with the sections ``bounding_box``,
+            ``stratigraphic_column``, ``data_source`` and ``features``.
+
+        Raises
+        ------
+        RecipeError
+            If the model has a part that has no recipe form.
         """
         return ModelSerializer.to_recipe_dict(self, data_reference=data_reference)
 
     @classmethod
     @public_api(tier="provisional")
-    def from_recipe_dict(cls, recipe):
-        """Rebuild a geological model from a recipe dictionary."""
-        return ModelSerializer.from_recipe_dict(cls, recipe)
+    def from_recipe_dict(cls, recipe, *, base_path=None):
+        """Rebuild a geological model from a recipe dictionary.
+
+        Parameters
+        ----------
+        recipe : dict
+            The recipe, version 1 or 2.
+        base_path : str or Path, optional
+            Folder for relative data paths.
+
+        Returns
+        -------
+        GeologicalModel
+            The model. It is not built.
+        """
+        return ModelSerializer.from_recipe_dict(cls, recipe, base_path=base_path)
 
     @public_api(tier="provisional")
     def to_recipe_json(self, data_reference=None, indent=2):
-        """Return a JSON-formatted string of the recipe.
+        """Return a JSON string of the recipe (deprecated).
 
         Parameters
         ----------
         data_reference : str, optional
             Path to an external CSV file to reference instead of embedding
-            data inline in the JSON. If None, data is embedded.
+            data inline. If None, data is embedded.
         indent : int, optional
             JSON indentation level. Default is 2.
 
         Returns
         -------
         str
-            JSON-formatted recipe string.
+            JSON-formatted recipe string (version 2).
+
+        Warns
+        -----
+        DeprecationWarning
+            Always. Use ``save_recipe`` with a ``.yaml`` file.
         """
         return ModelSerializer.to_recipe_json(self, data_reference=data_reference, indent=indent)
 
@@ -222,35 +253,43 @@ class GeologicalModel:
         return ModelSerializer.from_recipe_json(cls, json_str)
 
     @public_api(tier="provisional")
-    def save_recipe(self, filename, data_reference=None):
-        """Save the recipe to a JSON file.
+    def save_recipe(self, filename, data_reference=None, *, solved_fields=False):
+        """Save the recipe (version 2) to a YAML file.
 
         Parameters
         ----------
         filename : str or Path
-            Path to the output JSON file.
+            Output file. A ``.json`` name writes JSON (deprecated).
         data_reference : str, optional
             Path to an external CSV file to reference instead of embedding
-            data inline in the JSON. If None, data is embedded.
+            data inline. If None, data is embedded.
+        solved_fields : bool, optional
+            If True, also write the solved fields next to the recipe.
+            Default is False.
         """
-        ModelSerializer.save_recipe(self, filename, data_reference=data_reference)
+        ModelSerializer.save_recipe(
+            self, filename, data_reference=data_reference, solved_fields=solved_fields
+        )
 
     @classmethod
     @public_api(tier="provisional")
-    def load_recipe(cls, filename):
-        """Load a geological model from a recipe JSON file.
+    def load_recipe(cls, filename, *, solved_fields=True):
+        """Load a geological model from a recipe file.
 
         Parameters
         ----------
         filename : str or Path
-            Path to the recipe JSON file.
+            Path to the recipe file (YAML or JSON).
+        solved_fields : bool, optional
+            If True and a solved-fields file exists next to the recipe,
+            load it so the model needs no new solve. Default is True.
 
         Returns
         -------
         GeologicalModel
             The reconstructed geological model.
         """
-        return ModelSerializer.load_recipe(cls, filename)
+        return ModelSerializer.load_recipe(cls, filename, solved_fields=solved_fields)
 
     def __str__(self):
         return f"GeologicalModel with {len(self.features)} features"

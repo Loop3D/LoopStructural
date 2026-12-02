@@ -14,14 +14,22 @@ from __future__ import annotations
 
 import json
 import pathlib
+import warnings
 from typing import TYPE_CHECKING
 
 import pandas as pd
 
 from ...geometry import BoundingBox
 from ...utils import LoopValueError, getLogger
-from ..features import GeologicalFeature, StructuralFrame, UnconformityFeature
-from ..features.fault import FaultSegment
+from ._recipe_io import (
+    load_solved_fields,
+    read_recipe_file,
+    save_solved_fields,
+    solved_fields_path,
+    write_recipe_file,
+)
+from ._recipe_loader import model_from_recipe
+from ._recipe_writer import model_to_recipe
 from .stratigraphic_column import StratigraphicColumn
 
 if TYPE_CHECKING:
@@ -31,20 +39,6 @@ logger = getLogger(__name__)
 
 
 class ModelSerializer:
-    @staticmethod
-    def feature_recipe_kind(
-        feature: GeologicalFeature | StructuralFrame | UnconformityFeature | FaultSegment,
-    ) -> str:
-        if isinstance(feature, GeologicalFeature):
-            return "foliation"
-        if isinstance(feature, StructuralFrame):
-            return "structural_frame"
-        if isinstance(feature, UnconformityFeature):
-            return "unconformity"
-        if isinstance(feature, FaultSegment):
-            return "fault"
-        return feature.__class__.__name__.lower()
-
     @staticmethod
     def to_dict(model: GeologicalModel) -> dict[str, object]:
         result = {}
@@ -58,42 +52,10 @@ class ModelSerializer:
     def to_recipe_dict(
         model: GeologicalModel, data_reference: str | pathlib.Path | None = None
     ) -> dict[str, object]:
-        recipe = {
-            "schema": "LoopStructural.GeologicalModelRecipe",
-            "version": 1,
-            "model": {
-                "bounding_box": model.bounding_box.to_dict(),
-                "stratigraphic_column": model.stratigraphic_column.to_dict(),
-                "data_source": None,
-                "features": [],
-            },
-        }
-        for feature in model.features:
-            feature_entry = {
-                "name": feature.name,
-                "kind": ModelSerializer.feature_recipe_kind(feature),
-                "faults": [
-                    fault.name
-                    for fault in getattr(feature, "faults", [])
-                    if getattr(fault, "name", None)
-                ],
-                "regions": [],
-            }
-            recipe["model"]["features"].append(feature_entry)
-        if data_reference is not None:
-            recipe["model"]["data_source"] = {
-                "kind": "reference",
-                "path": str(pathlib.Path(data_reference)),
-            }
-        elif not model.data.empty:
-            recipe["model"]["data_source"] = {
-                "kind": "inline",
-                "dataframe": model.data.to_dict(orient="split"),
-            }
-        return recipe
+        return model_to_recipe(model, data_reference=data_reference)
 
     @staticmethod
-    def from_recipe_dict(model_class: type[GeologicalModel], recipe: object) -> GeologicalModel:
+    def _from_recipe_v1(model_class: type[GeologicalModel], recipe: object) -> GeologicalModel:
         if not isinstance(recipe, dict):
             raise TypeError("recipe must be a dictionary")
 
@@ -103,6 +65,20 @@ class ModelSerializer:
             bounding_box = BoundingBox.from_dict(bounding_box)
         if not isinstance(bounding_box, BoundingBox):
             raise TypeError("recipe must include a bounding_box dictionary")
+
+        faults = [
+            str(e.get("name"))
+            for e in (model_data.get("features") or [])
+            if isinstance(e, dict) and e.get("kind") == "fault"
+        ]
+        if faults:
+            warnings.warn(
+                "version 1 recipes lose fault settings; the fault "
+                f"'{', '.join(faults)}' loads as a foliation; "
+                "write the recipe again as version 2",
+                UserWarning,
+                stacklevel=2,
+            )
 
         model = model_class(bounding_box)
 
@@ -162,9 +138,25 @@ class ModelSerializer:
         return model
 
     @staticmethod
+    def from_recipe_dict(
+        model_class: type[GeologicalModel],
+        recipe: object,
+        *,
+        base_path: str | pathlib.Path | None = None,
+    ) -> GeologicalModel:
+        if not isinstance(recipe, dict):
+            raise TypeError("recipe must be a dictionary")
+        return model_from_recipe(model_class, recipe, base_path=base_path)
+
+    @staticmethod
     def to_recipe_json(
         model: GeologicalModel, data_reference: str | pathlib.Path | None = None, indent: int = 2
     ) -> str:
+        warnings.warn(
+            "to_recipe_json is deprecated. Use to_recipe_dict or save_recipe with a .yaml file.",
+            DeprecationWarning,
+            stacklevel=3,
+        )
         recipe = ModelSerializer.to_recipe_dict(model, data_reference=data_reference)
         return json.dumps(recipe, indent=indent)
 
@@ -183,24 +175,31 @@ class ModelSerializer:
         model: GeologicalModel,
         filename: str | pathlib.Path,
         data_reference: str | pathlib.Path | None = None,
+        *,
+        solved_fields: bool = False,
     ) -> None:
         filename = pathlib.Path(filename)
         recipe = ModelSerializer.to_recipe_dict(model, data_reference=data_reference)
-        with open(filename, "w") as f:
-            json.dump(recipe, f, indent=2)
+        write_recipe_file(recipe, filename)
+        if solved_fields:
+            save_solved_fields(model, solved_fields_path(filename), recipe)
         logger.info(f"Recipe saved to {filename}")
 
     @staticmethod
     def load_recipe(
-        model_class: type[GeologicalModel], filename: str | pathlib.Path
+        model_class: type[GeologicalModel],
+        filename: str | pathlib.Path,
+        *,
+        solved_fields: bool = True,
     ) -> GeologicalModel:
         filename = pathlib.Path(filename)
-        if not filename.exists():
-            raise FileNotFoundError(f"Recipe file not found: {filename}")
-        with open(filename, "r") as f:
-            recipe = json.load(f)
+        recipe = read_recipe_file(filename)
+        model = ModelSerializer.from_recipe_dict(model_class, recipe, base_path=filename.parent)
+        sf_path = solved_fields_path(filename)
+        if solved_fields and sf_path.exists():
+            load_solved_fields(model, sf_path, recipe)
         logger.info(f"Recipe loaded from {filename}")
-        return ModelSerializer.from_recipe_dict(model_class, recipe)
+        return model
 
     @staticmethod
     def to_file(model: GeologicalModel, file: str | pathlib.Path) -> None:

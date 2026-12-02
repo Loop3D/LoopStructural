@@ -28,6 +28,12 @@
    "base": "076efe34",
    "commit": "a9ad65e4",
    "review": "pass"
+  },
+  {
+   "wave": 5,
+   "base": "a9ad65e4",
+   "commit": "5882856f",
+   "review": "pass"
   }
  ],
  "runs": {
@@ -156,10 +162,20 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T015": [
+   {
+    "model": "sonnet",
+    "result": "blocked (loader/writer unit min/max bug)"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass (fix)"
+   }
   ]
  },
  "findings": {
-  "found": 4,
+  "found": 7,
   "rejected": 0,
   "dropped": 0,
   "fixed": 1,
@@ -168,7 +184,10 @@
    "T020 full-resolution example round trip may take over 1 hour (OP7); decide CI split",
    "T004 fold+frame test has no message match",
    "T020 fault_4_minor_axis_6 builds with axis 6 instead of changing after build",
-   "T013: fault abuts/splays/geometry_updates/fold/frame/cut_by paths not covered until T018/T015 tests run"
+   "T013: fault abuts/splays/geometry_updates/fold/frame/cut_by paths not covered until T018/T015 tests run",
+   "writer _pick: alias keys warn as unknown",
+   "writer _pick: _plain before known-key check",
+   "load_solved_fields: geometry set before dof check; version unchecked"
   ]
  }
 }

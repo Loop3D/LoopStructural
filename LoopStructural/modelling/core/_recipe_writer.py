@@ -300,7 +300,14 @@ def model_to_recipe(
     """
     if getattr(model, "dtm", None) is not None:
         raise RecipeError("model.dtm: a topography function has no recipe form")
-    column = _plain(model.stratigraphic_column.to_dict(), "stratigraphic_column")
+    column = model.stratigraphic_column.to_dict()
+    for element in column["elements"]:
+        if "unconformity_type" not in element:
+            unit = model.stratigraphic_column.get_unit_by_name(element["name"])
+            # to_dict has no value range, so add the raw one.
+            element["min_value"] = unit.min_value
+            element["max_value"] = unit.max_value
+    column = _plain(column, "stratigraphic_column")
     column["group_mapping"] = _plain(dict(model.stratigraphic_column.group_mapping), "column")
     if data_reference is not None:
         data_source = {"kind": "reference", "path": str(data_reference)}

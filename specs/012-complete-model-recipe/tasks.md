@@ -273,7 +273,7 @@
     trip. Remove the tests that assign `feature_a.faults` by hand (version 1
     only; now in `test_recipe_v1.py`).
 
-- [ ] T015 [US1] [M] Connect the serializer and the `GeologicalModel` recipe methods.
+- [x] T015 [US1] [M] Connect the serializer and the `GeologicalModel` recipe methods.
   - Files: `LoopStructural/modelling/core/_model_serializer.py`, `LoopStructural/modelling/core/geological_model.py`
   - Needs: T007, T009, T011, T013, T014
   - Wave: 6
