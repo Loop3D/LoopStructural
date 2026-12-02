@@ -12,6 +12,8 @@ feature-construction methods.
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
 from ...modelling.features import FeatureType, GeologicalFeature, UnconformityFeature
@@ -25,6 +27,23 @@ logger = getLogger(__name__)
 
 
 class FeatureRelationshipManager:
+    @staticmethod
+    @contextlib.contextmanager
+    def explicit_relations(model: GeologicalModel) -> Iterator[None]:
+        """Switch off the relations that depend on the order of the features.
+
+        Parameters
+        ----------
+        model : GeologicalModel
+            the model that is built inside the block
+        """
+        old = getattr(model, "_explicit_relations", False)
+        model._explicit_relations = True
+        try:
+            yield
+        finally:
+            model._explicit_relations = old
+
     @staticmethod
     def add_faults(
         model: GeologicalModel,

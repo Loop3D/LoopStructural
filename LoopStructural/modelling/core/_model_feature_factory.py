@@ -138,6 +138,7 @@ class ModelFeatureFactory:
         nelements: int = LoopStructuralConfig.nelements,
         tol: float | None = None,
         buffer: float = 0.1,
+        faults: list[GeologicalFeature | str] | None = None,
         **kwargs: object,
     ) -> FoldFrame | None:
         """Build a fold frame from model data.
@@ -191,9 +192,9 @@ class ModelFeatureFactory:
         fold_frame_builder.add_data_from_data_frame(
             model.prepare_data(data, include_feature_name=False)
         )
-        model._add_faults(fold_frame_builder[0])
-        model._add_faults(fold_frame_builder[1])
-        model._add_faults(fold_frame_builder[2])
+        model._add_faults(fold_frame_builder[0], features=faults)
+        model._add_faults(fold_frame_builder[1], features=faults)
+        model._add_faults(fold_frame_builder[2], features=faults)
         kwargs["tol"] = tol
         fold_frame_builder.build(**kwargs)
         fold_frame = fold_frame_builder.frame
@@ -218,6 +219,7 @@ class ModelFeatureFactory:
         svario: bool = True,
         tol: float | None = None,
         invert_fold_norm: bool = False,
+        faults: list[GeologicalFeature | str] | None = None,
         **kwargs: object,
     ) -> GeologicalFeature | None:
         """
@@ -290,7 +292,7 @@ class ModelFeatureFactory:
             model.prepare_data(data, include_feature_name=False)
         )
 
-        model._add_faults(series_builder)
+        model._add_faults(series_builder, features=faults)
         # build feature
 
         kwargs["tol"] = tol
@@ -314,6 +316,7 @@ class ModelFeatureFactory:
         nelements: int = LoopStructuralConfig.nelements,
         fold_frame: FoldFrame | None = None,
         tol: float | None = None,
+        faults: list[GeologicalFeature | str] | None = None,
         **kwargs: object,
     ) -> FoldFrame:
         """Build a folded fold frame from model data.
@@ -392,7 +395,7 @@ class ModelFeatureFactory:
         )
 
         for i in range(3):
-            model._add_faults(fold_frame_builder[i])
+            model._add_faults(fold_frame_builder[i], features=faults)
         # build feature
         kwargs["frame"] = FoldFrame
         kwargs["tol"] = tol
@@ -587,6 +590,7 @@ class ModelFeatureFactory:
         nelements: int = LoopStructuralConfig.nelements,
         interpolatortype: str = "FDI",
         index: int | None = None,
+        faults: list[GeologicalFeature | str] | None = None,
         **kwargs: object,
     ) -> UnconformityFeature:
         """Build a domain fault from model data.
@@ -622,14 +626,15 @@ class ModelFeatureFactory:
         # look through existing features if there is a fault before an
         # unconformity
         # then add to the feature, once we get to an unconformity stop
-        model._add_faults(domain_fault_feature_builder)
+        model._add_faults(domain_fault_feature_builder, features=faults)
 
         # build feature
         domain_fault = domain_fault_feature_builder.feature
         domain_fault_feature_builder.update_build_arguments(kwargs)
         domain_fault.type = FeatureType.DOMAINFAULT
         model._add_feature(domain_fault, index=index)
-        model._add_domain_fault_below(domain_fault)
+        if not getattr(model, "_explicit_relations", False):
+            model._add_domain_fault_below(domain_fault)
 
         domain_fault_uc = UnconformityFeature(domain_fault, 0)
         # iterate over existing features and add the unconformity as a region
@@ -776,7 +781,8 @@ class ModelFeatureFactory:
         fault.displacement = displacement_scaled
         fault.faultfunction = faultfunction
 
-        FeatureRelationshipManager.add_unconformities_above_fault(model, fault, index=index)
+        if not getattr(model, "_explicit_relations", False):
+            FeatureRelationshipManager.add_unconformities_above_fault(model, fault, index=index)
         if displacement == 0:
             fault.type = FeatureType.INACTIVEFAULT
         model._add_feature(fault, index=index)

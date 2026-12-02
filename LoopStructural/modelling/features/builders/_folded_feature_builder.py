@@ -84,6 +84,7 @@ class FoldedFeatureBuilder(GeologicalFeatureBuilder):
             fold=fold,
             nelements=feature_builder.interpolator.n_elements,
             name=feature_builder.name,
+            model=feature_builder.model,
             **kwargs,
         )
         builder.data = feature_builder.data
@@ -125,7 +126,12 @@ class FoldedFeatureBuilder(GeologicalFeatureBuilder):
                     "axis_function is deprecated, use a specific fold rotation angle profile type"
                 )
             else:
-                fold_axis_rotation.fit(params={'wavelength': kwargs.get("axis_wl", None)})
+                fold_axis_rotation.fit(
+                    params={
+                        "wavelength": kwargs.get("axis_wl", None),
+                        "calculate_wavelength": kwargs.get("axis_calculate_wavelength", True),
+                    }
+                )
             self.fold.fold_axis_rotation = fold_axis_rotation
             fold_axis_rotation.add_observer(self)
 
@@ -145,7 +151,12 @@ class FoldedFeatureBuilder(GeologicalFeatureBuilder):
                 "limb_function is deprecated, use a specific fold rotation angle profile type"
             )
         else:
-            fold_limb_rotation.fit(params={'wavelength': kwargs.get("limb_wl", None)})
+            fold_limb_rotation.fit(
+                params={
+                    "wavelength": kwargs.get("limb_wl", None),
+                    "calculate_wavelength": kwargs.get("limb_calculate_wavelength", True),
+                }
+            )
 
         self.fold.fold_limb_rotation = fold_limb_rotation
         fold_limb_rotation.add_observer(self)

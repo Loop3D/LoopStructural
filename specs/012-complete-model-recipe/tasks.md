@@ -59,7 +59,7 @@
 
 ## Phase 2: Foundation
 
-- [ ] T003 [Found] [M] Add the stubs of the four recipe modules.
+- [x] T003 [Found] [M] Add the stubs of the four recipe modules.
   - Files: `LoopStructural/modelling/core/_recipe_schema.py`, `LoopStructural/modelling/core/_recipe_io.py`, `LoopStructural/modelling/core/_recipe_loader.py`, `LoopStructural/modelling/core/_recipe_writer.py`
   - Needs: T002
   - Wave: 2
@@ -164,7 +164,7 @@
     (7) `limb_calculate_wavelength=False` reaches `fit` params
     (patch `BaseFoldRotationAngleProfile.fit`).
 
-- [ ] T009 [US1] [M] Implement the hooks in the model, factory, relations and builders.
+- [x] T009 [US1] [M] Implement the hooks in the model, factory, relations and builders.
   - Files: `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/core/_model_feature_factory.py`, `LoopStructural/modelling/core/_model_relationships.py`, `LoopStructural/modelling/features/builders/_fault_builder.py`, `LoopStructural/modelling/features/builders/_folded_feature_builder.py`
   - Needs: T008
   - Wave: 2

@@ -65,6 +65,7 @@ class FaultBuilder(StructuralFrameBuilder):
 
         # Use private attributes and property setters to auto-rebuild when geometrical
         # attributes change. Suspend rebuild during initialization.
+        self.geometry_updates: list[dict] = []
         self._suspend_rebuild = True
         self._fault_normal_vector = None
         self._fault_slip_vector = None
@@ -76,6 +77,13 @@ class FaultBuilder(StructuralFrameBuilder):
         self._fault_buffer: float = 0.2
         self._force_mesh_geometry: bool = False
         self._suspend_rebuild = False
+
+    def _record_geometry(self, name: str, value) -> None:
+        """Keep a plain copy of a geometry change made after the build."""
+        if not self._suspend_rebuild:
+            self.geometry_updates.append(
+                {name: value.tolist() if isinstance(value, np.ndarray) else value}
+            )
 
     def update_geometry(self, points):
         """
@@ -163,6 +171,7 @@ class FaultBuilder(StructuralFrameBuilder):
                 raise ValueError("fault_normal_vector cannot be the zero vector")
             self._fault_normal_vector = arr
         # trigger rebuild unless suspended
+        self._record_geometry("fault_normal_vector", self._fault_normal_vector)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 
@@ -180,6 +189,7 @@ class FaultBuilder(StructuralFrameBuilder):
             if norm == 0:
                 raise ValueError("fault_slip_vector cannot be the zero vector")
             self._fault_slip_vector = arr / norm
+        self._record_geometry("fault_slip_vector", self._fault_slip_vector)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 
@@ -190,6 +200,7 @@ class FaultBuilder(StructuralFrameBuilder):
     @fault_strike_vector.setter
     def fault_strike_vector(self, v):
         self._fault_strike_vector = None if v is None else np.array(v, dtype=float)
+        self._record_geometry("fault_strike_vector", self._fault_strike_vector)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 
@@ -200,6 +211,7 @@ class FaultBuilder(StructuralFrameBuilder):
     @fault_minor_axis.setter
     def fault_minor_axis(self, v):
         self._fault_minor_axis = None if v is None else float(v)
+        self._record_geometry("fault_minor_axis", self._fault_minor_axis)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 
@@ -210,6 +222,7 @@ class FaultBuilder(StructuralFrameBuilder):
     @fault_major_axis.setter
     def fault_major_axis(self, v):
         self._fault_major_axis = None if v is None else float(v)
+        self._record_geometry("fault_major_axis", self._fault_major_axis)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 
@@ -220,6 +233,7 @@ class FaultBuilder(StructuralFrameBuilder):
     @fault_intermediate_axis.setter
     def fault_intermediate_axis(self, v):
         self._fault_intermediate_axis = None if v is None else float(v)
+        self._record_geometry("fault_intermediate_axis", self._fault_intermediate_axis)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 
@@ -236,6 +250,7 @@ class FaultBuilder(StructuralFrameBuilder):
             if arr.shape[0] != 3:
                 raise ValueError("fault_center must be a 3 element array")
             self._fault_centre = arr
+        self._record_geometry("fault_centre", self._fault_centre)
         if not getattr(self, "_suspend_rebuild", False):
             self._on_geometry_change()
 

@@ -1,1 +1,60 @@
-{"spec":"012-complete-model-recipe","worktree":"/home/lgrose/dev/LoopStructural-012","branch":"feat/012-complete-model-recipe","review_mode":"wave","start_commit":"ab0d1ecf53d2f419d112ec0ad603c75fbadab3f4","waves":[],"runs":{},"findings":{"found":0,"rejected":0,"dropped":0,"fixed":0,"open_minor":[]}}
+{
+ "spec": "012-complete-model-recipe",
+ "worktree": "/home/lgrose/dev/LoopStructural-012",
+ "branch": "feat/012-complete-model-recipe",
+ "review_mode": "wave",
+ "start_commit": "ab0d1ecf53d2f419d112ec0ad603c75fbadab3f4",
+ "waves": [
+  {
+   "wave": 1,
+   "base": "ab0d1ecf",
+   "commit": "cd58061d",
+   "review": "pass"
+  }
+ ],
+ "runs": {
+  "T001": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T002": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T008": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T003": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T009": [
+   {
+    "model": "sonnet",
+    "result": "blocked"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ]
+ },
+ "findings": {
+  "found": 1,
+  "rejected": 0,
+  "dropped": 0,
+  "fixed": 0,
+  "open_minor": [
+   "T001 text says kind fault; v1 file has structural_frame"
+  ]
+ }
+}

@@ -103,12 +103,14 @@ def test_limb_calculate_wavelength_reaches_fit():
     model = _fold_model()
     frame = model.create_and_add_fold_frame("fold_frame", nelements=NELEMENTS)
     with patch.object(BaseFoldRotationAngleProfile, "fit", autospec=True) as fit:
-        model.create_and_add_folded_foliation(
+        folded = model.create_and_add_folded_foliation(
             "folded_unit",
             fold_frame=frame,
             nelements=NELEMENTS,
             limb_calculate_wavelength=False,
         )
+        # the feature builds lazily, so fit runs on first evaluation
+        folded.evaluate_value(model.bounding_box.regular_grid()[:5])
     assert any(
         (c.kwargs.get("params") or {}).get("calculate_wavelength") is False
         for c in fit.call_args_list

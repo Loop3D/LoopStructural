@@ -150,6 +150,7 @@ class GeologicalModel:
         self.tol = 1e-10 * np.max(self.bounding_box.maximum - self.bounding_box.origin)
         self.position_tolerance = None
         self._dtm = None
+        self._explicit_relations = False
 
     @public_api(tier="stable")
     def to_dict(self):
@@ -554,9 +555,10 @@ class GeologicalModel:
                 self.features.append(feature)
                 self.feature_name_index[feature.name] = len(self.features) - 1
                 logger.info(f"Adding {feature.name} to model at location {len(self.features)}")
-        FeatureRelationshipManager.add_domain_fault_above(self, feature)
-        if feature.type == FeatureType.INTERPOLATED:
-            FeatureRelationshipManager.add_unconformity_above(self, feature)
+        if not getattr(self, "_explicit_relations", False):
+            FeatureRelationshipManager.add_domain_fault_above(self, feature)
+            if feature.type == FeatureType.INTERPOLATED:
+                FeatureRelationshipManager.add_unconformity_above(self, feature)
         feature.model = self
 
     def data_for_feature(self, feature_name: str) -> pd.DataFrame:
@@ -733,7 +735,11 @@ class GeologicalModel:
         feature : BaseFeature
             the created geological feature, or None if it could not be built
         """
-        return FeatureBuilderRegistry.create(feature_type, self, name, **params)
+        feature = FeatureBuilderRegistry.create(feature_type, self, name, **params)
+        if name in self.feature_name_index:
+            target = self.features[self.feature_name_index[name]]
+            target._recipe_parameters = {"type": feature_type, "params": dict(params)}
+        return feature
 
     @public_api(tier="stable")
     def create_and_add_foliation(
@@ -1039,6 +1045,12 @@ class GeologicalModel:
         """
         feature = self.get_feature_by_name(feature_name)
         folded_feature = _add_fold_to_feature(feature, fold_frame, **kwargs)
+        folded_feature._recipe_source = {
+            "op": "fold",
+            "original": feature_name,
+            "fold_frame": fold_frame.name,
+            "settings": dict(kwargs),
+        }
         self._add_feature(folded_feature)
         return folded_feature
 
@@ -1063,6 +1075,7 @@ class GeologicalModel:
         """
         feature = self.get_feature_by_name(feature_name)
         frame = _convert_feature_to_structural_frame(feature, **kwargs)
+        frame._recipe_source = {"op": "frame", "original": feature_name, "settings": dict(kwargs)}
         self._add_feature(frame)
         return frame
 
