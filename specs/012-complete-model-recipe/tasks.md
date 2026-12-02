@@ -73,7 +73,7 @@
     `NotImplementedError`. Import `GeologicalModel` only under
     `TYPE_CHECKING` (circular import). Numpy docstrings and type hints.
 
-- [ ] T004 [P] [US2] [M] Test: schema validation, error places and the published file (FR-009, FR-010, SC-006).
+- [x] T004 [P] [US2] [M] Test: schema validation, error places and the published file (FR-009, FR-010, SC-006).
   - Files: `tests/unit/modelling/test_recipe_schema.py`
   - Needs: T003
   - Wave: 3
@@ -105,7 +105,7 @@
     Generate the JSON file with
     `json.dumps(recipe_json_schema(), indent=2, sort_keys=True) + "\n"`.
 
-- [ ] T006 [P] [US1] [S] Test: YAML 1.2 floats and the recipe readers and writers (SC-007, FR-014).
+- [x] T006 [P] [US1] [S] Test: YAML 1.2 floats and the recipe readers and writers (SC-007, FR-014).
   - Files: `tests/unit/modelling/test_recipe_io.py`
   - Needs: T003
   - Wave: 3
@@ -186,7 +186,7 @@
 
 ## Phase 3: Writer, loader and errors (stories 1, 2 and 4)
 
-- [ ] T010 [P] [US4] [M] Test: the writer, its kinds and its errors (FR-011, FR-013, story 4, SC-005).
+- [x] T010 [P] [US4] [M] Test: the writer, its kinds and its errors (FR-011, FR-013, story 4, SC-005).
   - Files: `tests/unit/modelling/test_recipe_writer.py`
   - Needs: T003
   - Wave: 3
@@ -220,7 +220,7 @@
     converts numpy and enums, and raises `RecipeError` for functions and
     objects. Last step: `validate_recipe(recipe)`.
 
-- [ ] T012 [P] [US2] [M] Test: the loader, the build order and the load errors (FR-008, FR-009, story 2, SC-005).
+- [x] T012 [P] [US2] [M] Test: the loader, the build order and the load errors (FR-008, FR-009, story 2, SC-005).
   - Files: `tests/unit/modelling/test_recipe_loader.py`
   - Needs: T003
   - Wave: 3
@@ -256,7 +256,7 @@
     `regions` in file order. `add_explicit_unconformity(model, feature,
     value, onlap)` as in D8.
 
-- [ ] T014 [P] [US3] [M] Test: version 1 files load as before, and update the old recipe tests (FR-012, SC-002, story 3).
+- [x] T014 [P] [US3] [M] Test: version 1 files load as before, and update the old recipe tests (FR-012, SC-002, story 3).
   - Files: `tests/unit/modelling/test_recipe_v1.py`, `tests/unit/modelling/test_geological_model.py`
   - Needs: T001, T003
   - Wave: 3
@@ -289,7 +289,7 @@
     `base_path=Path(filename).parent`. Update the docstrings (YAML,
     version 2). Methods stay `@public_api(tier="provisional")`.
 
-- [ ] T016 [P] [US1] [M] Test: solved-field file and no solve on load (FR-015, SC-008).
+- [x] T016 [P] [US1] [M] Test: solved-field file and no solve on load (FR-015, SC-008).
   - Files: `tests/unit/modelling/test_recipe_solved_fields.py`
   - Needs: T003
   - Wave: 3
@@ -324,7 +324,7 @@
     `builder._feature.faults = builder.faults`, fold profiles with
     `add_observer`. No solve, no fit.
 
-- [ ] T018 [P] [US2] [M] Test: one changed setting for each of FR-001 to FR-007 (SC-004).
+- [x] T018 [P] [US2] [M] Test: one changed setting for each of FR-001 to FR-007 (SC-004).
   - Files: `tests/unit/modelling/test_recipe_settings.py`
   - Needs: T003
   - Wave: 3
@@ -358,7 +358,7 @@
     compare; scenario 3: `dump_recipe_yaml(loaded.to_recipe_dict())` equals
     the first text.
 
-- [ ] T020 [P] [US1] [M] Test: round trip of every example model of spec 008 FR-001 (SC-001, story 1).
+- [x] T020 [P] [US1] [M] Test: round trip of every example model of spec 008 FR-001 (SC-001, story 1).
   - Files: `tests/integration/recipe_examples.py`, `tests/integration/test_recipe_examples.py`
   - Needs: T003
   - Wave: 3

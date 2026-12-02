@@ -10,6 +10,12 @@
    "base": "ab0d1ecf",
    "commit": "cd58061d",
    "review": "pass"
+  },
+  {
+   "wave": 2,
+   "base": "cd58061d",
+   "commit": "7a50dbe2",
+   "review": "pass"
   }
  ],
  "runs": {
@@ -46,6 +52,58 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T004": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T006": [
+   {
+    "model": "haiku",
+    "result": "pass"
+   }
+  ],
+  "T010": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T012": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T014": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass (fix)"
+   }
+  ],
+  "T016": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T018": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T020": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -54,7 +112,8 @@
   "dropped": 0,
   "fixed": 0,
   "open_minor": [
-   "T001 text says kind fault; v1 file has structural_frame"
+   "T001 text says kind fault; v1 file has structural_frame",
+   "T020 full-resolution example round trip may take over 1 hour (OP7); decide CI split"
   ]
  }
 }

@@ -68,28 +68,11 @@ def test_model_recipe_roundtrip_data_reference(tmp_path):
     pd.testing.assert_frame_equal(restored.data, model.data)
 
 
-def test_model_recipe_roundtrip_state_includes_features_and_faults():
+def test_recipe_to_recipe_dict_is_version_2():
     data, bb = load_claudius()
     model = GeologicalModel(bb[0, :], bb[1, :])
-    feature_data = data.iloc[:10].copy()
-    feature_data.loc[:, "feature_name"] = "strati"
-    feature_data_2 = feature_data.copy()
-    feature_data_2.loc[:, "feature_name"] = "strati_2"
-    model.set_model_data(pd.concat([feature_data, feature_data_2], ignore_index=True))
-
-    feature_a = model.create_and_add_foliation("strati")
-    feature_b = model.create_and_add_foliation("strati_2")
-    feature_a.faults = [feature_b]
-
-    recipe = model.to_recipe_dict()
-    restored = GeologicalModel.from_recipe_dict(recipe)
-
-    assert [feature["name"] for feature in recipe["model"]["features"]] == [
-        feature_a.name,
-        feature_b.name,
-    ]
-    assert [feature.name for feature in restored.features] == [feature_a.name, feature_b.name]
-    assert [fault.name for fault in restored.features[0].faults] == [feature_b.name]
+    model.set_model_data(data.iloc[:3].copy())
+    assert model.to_recipe_dict()["version"] == 2
 
 
 def test_recipe_to_json_string():
@@ -99,13 +82,14 @@ def test_recipe_to_json_string():
     model.set_model_data(data.iloc[:3].copy())
     model.stratigraphic_column.add_unit("strati", thickness=1.0)
 
-    json_str = model.to_recipe_json()
+    with pytest.warns(DeprecationWarning):
+        json_str = model.to_recipe_json()
 
     # Verify it's a valid JSON string
     assert isinstance(json_str, str)
     recipe = json.loads(json_str)
     assert recipe["schema"] == "LoopStructural.GeologicalModelRecipe"
-    assert recipe["version"] == 1
+    assert recipe["version"] == 2
     assert "model" in recipe
 
 
@@ -116,34 +100,13 @@ def test_recipe_from_json_string():
     model.set_model_data(data.iloc[:3].copy())
     model.stratigraphic_column.add_unit("strati", thickness=1.0)
 
-    json_str = model.to_recipe_json()
+    with pytest.warns(DeprecationWarning):
+        json_str = model.to_recipe_json()
     restored = GeologicalModel.from_recipe_json(json_str)
 
     assert restored.bounding_box.to_dict() == model.bounding_box.to_dict()
     pd.testing.assert_frame_equal(restored.data, model.data)
     assert restored.stratigraphic_column.to_dict() == model.stratigraphic_column.to_dict()
-
-
-def test_recipe_json_roundtrip_with_features():
-    """Test JSON roundtrip preserves feature relationships."""
-    data, bb = load_claudius()
-    model = GeologicalModel(bb[0, :], bb[1, :])
-    feature_data = data.iloc[:10].copy()
-    feature_data.loc[:, "feature_name"] = "strati"
-    feature_data_2 = feature_data.copy()
-    feature_data_2.loc[:, "feature_name"] = "strati_2"
-    model.set_model_data(pd.concat([feature_data, feature_data_2], ignore_index=True))
-
-    feature_a = model.create_and_add_foliation("strati")
-    feature_b = model.create_and_add_foliation("strati_2")
-    feature_a.faults = [feature_b]
-
-    json_str = model.to_recipe_json()
-    restored = GeologicalModel.from_recipe_json(json_str)
-
-    assert len(restored.features) == 2
-    assert [f.name for f in restored.features] == ["strati", "strati_2"]
-    assert [fault.name for fault in restored.features[0].faults] == ["strati_2"]
 
 
 def test_save_recipe_inline_data(tmp_path):
@@ -222,13 +185,15 @@ def test_recipe_json_formatting():
     model = GeologicalModel(bb[0, :], bb[1, :])
     model.set_model_data(data.iloc[:3].copy())
 
-    json_str = model.to_recipe_json(indent=2)
+    with pytest.warns(DeprecationWarning):
+        json_str = model.to_recipe_json(indent=2)
     # Check that it's properly indented (has newlines and spaces)
     assert "\n" in json_str
     assert "  " in json_str
 
     # Verify custom indent works
-    json_str_no_indent = model.to_recipe_json(indent=None)
+    with pytest.warns(DeprecationWarning):
+        json_str_no_indent = model.to_recipe_json(indent=None)
     assert len(json_str_no_indent) < len(json_str)
 
 
