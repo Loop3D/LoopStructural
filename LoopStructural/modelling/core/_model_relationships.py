@@ -323,6 +323,37 @@ class FeatureRelationshipManager:
                 FeatureRelationshipManager.truncate_fault(model, fault, f)
 
     @staticmethod
+    def add_explicit_unconformity(
+        model: GeologicalModel, feature: GeologicalFeature, value: float, onlap: bool
+    ) -> UnconformityFeature:
+        """Add an unconformity to the model with no change to other features.
+
+        Parameters
+        ----------
+        model : GeologicalModel
+        feature : GeologicalFeature
+            the base feature of the unconformity
+        value : float
+            the isovalue of the unconformity
+        onlap : bool
+            True for an onlap unconformity, False for an erosional one
+
+        Returns
+        -------
+        UnconformityFeature
+            the unconformity that was added to the model
+        """
+        if onlap:
+            uc = UnconformityFeature(feature, value, False, onlap=True)
+            added = uc.inverse()
+        else:
+            uc = UnconformityFeature(feature, value)
+            added = uc
+        feature.add_region(uc.inverse())
+        model._add_feature(added)
+        return added
+
+    @staticmethod
     def add_onlap_unconformity(
         model: GeologicalModel, feature: GeologicalFeature, value: float, index: int | None = None
     ) -> UnconformityFeature | None:

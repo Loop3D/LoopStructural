@@ -204,7 +204,7 @@
     that names the feature and `damp`, and the key is not written (OP1).
     The output passes `validate_recipe`.
 
-- [ ] T011 [US1] [M] Implement the writer `model_to_recipe`.
+- [x] T011 [US1] [M] Implement the writer `model_to_recipe`.
   - Files: `LoopStructural/modelling/core/_recipe_writer.py`
   - Needs: T005, T009, T010
   - Wave: 5
@@ -238,7 +238,7 @@
     `RecipeError` "no data for this feature" (OP2). A loaded model is not
     built.
 
-- [ ] T013 [US2] [M] Implement the loader and `add_explicit_unconformity`.
+- [x] T013 [US2] [M] Implement the loader and `add_explicit_unconformity`.
   - Files: `LoopStructural/modelling/core/_recipe_loader.py`, `LoopStructural/modelling/core/_model_relationships.py`
   - Needs: T005, T009, T012
   - Wave: 5
@@ -306,7 +306,7 @@
     `save_recipe(..., solved_fields=True)` on a model that is not built
     raises `RecipeError` "not built". `solved_fields=False` ignores the file.
 
-- [ ] T017 [US1] [M] Implement `save_solved_fields` and `load_solved_fields`.
+- [x] T017 [US1] [M] Implement `save_solved_fields` and `load_solved_fields`.
   - Files: `LoopStructural/modelling/core/_recipe_io.py`
   - Needs: T007, T016
   - Wave: 5

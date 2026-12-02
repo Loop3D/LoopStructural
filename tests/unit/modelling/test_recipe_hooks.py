@@ -66,9 +66,11 @@ def test_domain_fault_records_its_type():
 def test_fold_and_frame_conversion_record_their_source():
     model = _fold_model()
     frame = model.create_and_add_fold_frame("fold_frame", nelements=NELEMENTS)
-    model.create_and_add_foliation("folded_unit", nelements=NELEMENTS)
+    original = model.create_and_add_foliation("folded_unit", nelements=NELEMENTS)
     folded = model.add_fold_to_feature("folded_unit", frame)
     assert folded._recipe_source["op"] == "fold"
+    assert folded._recipe_source["original"] is original
+    assert original._recipe_parameters
     converted = model.convert_feature_to_structural_frame("folded_unit")
     assert converted._recipe_source["op"] == "frame"
 

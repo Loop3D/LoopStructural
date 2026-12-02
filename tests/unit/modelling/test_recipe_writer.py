@@ -128,3 +128,14 @@ def test_unknown_plain_key_gives_one_warning_and_is_not_written():
     assert len([w for w in record if issubclass(w.category, UserWarning)]) == 1
     validate_recipe(recipe)
     assert "damp" not in _entry(recipe, "group_0")["settings"]
+
+
+def test_folded_feature_keeps_creation_settings_of_original():
+    from tests.unit.modelling.test_recipe_hooks import _fold_model
+
+    model = _fold_model()
+    frame = model.create_and_add_fold_frame("fold_frame", nelements=1234)
+    model.create_and_add_foliation("folded_unit", nelements=1234)
+    model.add_fold_to_feature("folded_unit", frame)
+    entry = _entry(model_to_recipe(model), "folded_unit")
+    assert entry["settings"]["nelements"] == 1234

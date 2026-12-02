@@ -75,7 +75,8 @@ def test_reversed_file_order_gives_the_same_model():
 
 def test_loaded_model_is_not_built():
     model = model_from_recipe(GeologicalModel, _fault_recipe(["fault_0", "group_0"]))
-    assert not model["group_0"].builder.up_to_date
+    # up_to_date is a method (always truthy) and calling it would build the model, so check the flag itself
+    assert not model["group_0"].builder._up_to_date
 
 
 def test_cycle_names_the_cycle():

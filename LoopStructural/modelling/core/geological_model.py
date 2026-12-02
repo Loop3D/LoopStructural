@@ -1047,7 +1047,7 @@ class GeologicalModel:
         folded_feature = _add_fold_to_feature(feature, fold_frame, **kwargs)
         folded_feature._recipe_source = {
             "op": "fold",
-            "original": feature_name,
+            "original": feature,
             "fold_frame": fold_frame.name,
             "settings": dict(kwargs),
         }
@@ -1075,7 +1075,7 @@ class GeologicalModel:
         """
         feature = self.get_feature_by_name(feature_name)
         frame = _convert_feature_to_structural_frame(feature, **kwargs)
-        frame._recipe_source = {"op": "frame", "original": feature_name, "settings": dict(kwargs)}
+        frame._recipe_source = {"op": "frame", "original": feature, "settings": dict(kwargs)}
         self._add_feature(frame)
         return frame
 

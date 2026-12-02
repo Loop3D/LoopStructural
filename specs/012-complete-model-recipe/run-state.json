@@ -22,6 +22,12 @@
    "base": "7a50dbe2",
    "commit": "1780613a",
    "review": "pass (after fix)"
+  },
+  {
+   "wave": 4,
+   "base": "076efe34",
+   "commit": "a9ad65e4",
+   "review": "pass"
   }
  ],
  "runs": {
@@ -132,6 +138,24 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T011": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T013": [
+   {
+    "model": "sonnet",
+    "result": "blocked (test bug), then pass"
+   }
+  ],
+  "T017": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -143,7 +167,8 @@
    "T001 text says kind fault; v1 file has structural_frame",
    "T020 full-resolution example round trip may take over 1 hour (OP7); decide CI split",
    "T004 fold+frame test has no message match",
-   "T020 fault_4_minor_axis_6 builds with axis 6 instead of changing after build"
+   "T020 fault_4_minor_axis_6 builds with axis 6 instead of changing after build",
+   "T013: fault abuts/splays/geometry_updates/fold/frame/cut_by paths not covered until T018/T015 tests run"
   ]
  }
 }
