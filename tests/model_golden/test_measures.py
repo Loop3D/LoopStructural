@@ -35,6 +35,10 @@ def _model(shift: float = 0.0) -> GeologicalModel:
     model = GeologicalModel([0, 0, 0], [1000, 1000, 500])
     model.set_model_data(_data(shift))
     model.create_and_add_foliation("strati", nelements=2000)
+    # Units give ids that change along z, at about z = 150 and z = 250.
+    for name, thickness in (("a", 150.0), ("b", 100.0), ("c", 250.0)):
+        model.stratigraphic_column.add_unit(name, thickness=thickness)
+    model.stratigraphic_column.group_mapping["Group_0"] = "strati"
     model.update()
     return model
 
@@ -115,7 +119,9 @@ def _agreement(records):
 def test_id_boundary_rule(model_a, result_a) -> None:
     """A boundary id difference is excused in same-field. An interior one is not."""
     ids = result_a.ids
-    edge = np.argwhere(ids[:, :, :-1] != ids[:, :, 1:])[0]
+    changes = np.argwhere(ids[:, :, :-1] != ids[:, :, 1:])
+    assert len(changes) > 0  # the ids must change along z
+    edge = changes[0]
     boundary = ids.copy()
     boundary[tuple(edge)] = ids[edge[0], edge[1], edge[2] + 1]
     interior = ids.copy()

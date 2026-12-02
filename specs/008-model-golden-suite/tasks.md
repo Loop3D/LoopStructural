@@ -97,7 +97,7 @@
     interior one is not. (6) `CaseResult.save` then `load` gives equal arrays.
     (7) `TIERS["re-solve"].orientation_floor_deg == pytest.approx(0.0573, abs=1e-4)`.
 
-- [ ] T005 [US3] [M] Implement `measures.py` (FR-003, FR-004, OP3, OP4, OP5, OP7).
+- [x] T005 [US3] [M] Implement `measures.py` (FR-003, FR-004, OP3, OP4, OP5, OP7).
   - Files: `tests/model_golden/measures.py`
   - Needs: T004
   - Wave: 3
@@ -137,7 +137,7 @@
     with `solver: cg` in every feature `settings`; `solved_fields=True`
     without a fields file raises `FileNotFoundError`.
 
-- [ ] T007 [US3] [M] Implement `cases.py` and `engines.py`, with the example case list.
+- [x] T007 [US3] [M] Implement `cases.py` and `engines.py`, with the example case list.
   - Files: `tests/model_golden/cases.py`, `tests/model_golden/engines.py`
   - Needs: T006
   - Wave: 3
@@ -208,7 +208,8 @@
     Tolerances (OP2, box size 1000): depth 1.0; dip and dip direction 0.5
     degrees; throw 1.0; tip offset 1.0; unconformity cut 0; fold depth 5.0.
 
-- [ ] T011 [US2] [M] Implement `analytic.py`: 6 analytic models and their checks (FR-005, OP1, OP2).
+- [!] T011 [US2] [M] Implement `analytic.py`: 6 analytic models and their checks (FR-005, OP1, OP2).
+  - Blocked: an_fault_throw (tol 1.0, errors 0.66-1.99) and an_fold (tol 5.0, outer horizons 22.8) fail OP2 on this code; tolerance not changed. Maintainer decision needed.
   - Files: `tests/model_golden/analytic.py`
   - Needs: T010
   - Wave: 3
@@ -296,7 +297,7 @@
 
 ## Phase 5: Story 4, examples in CI
 
-- [ ] T016 [US4] [S] Test: run every example without a display (FR-008, SC-005).
+- [x] T016 [US4] [S] Test: run every example without a display (FR-008, SC-005).
   - Files: `tests/examples/__init__.py`, `tests/examples/test_example_gallery.py`
   - Needs: T002
   - Wave: 3

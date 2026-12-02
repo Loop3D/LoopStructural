@@ -6,6 +6,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
+from LoopStructural import GeologicalModel
+from LoopStructural.modelling.core._recipe_io import (
+    read_recipe_file,
+    solved_fields_path,
+    write_recipe_file,
+)
+
 REFERENCE_ENGINE: str = "reference"
 
 
@@ -33,20 +40,86 @@ ENGINES: Dict[str, Engine] = {}
 
 
 def recipe_engine(name: str, solver: Optional[str] = None) -> Engine:
-    """Make an engine that builds a recipe, with an optional solver."""
-    raise NotImplementedError
+    """Make an engine that builds a recipe, with an optional solver.
+
+    Parameters
+    ----------
+    name : str
+        Engine name.
+    solver : str, optional
+        Solver to write in every feature. ``None`` keeps the recipe as it is.
+
+    Returns
+    -------
+    Engine
+        The engine.
+    """
+
+    def build(recipe_path: Path, solved_fields: bool) -> GeologicalModel:
+        path = Path(recipe_path)
+        if solved_fields:
+            if not solved_fields_path(path).exists():
+                raise FileNotFoundError(f"No solved-field file for {path}")
+            return GeologicalModel.load_recipe(path, solved_fields=True)
+        if solver is not None:
+            recipe = read_recipe_file(path)
+            for entry in recipe["model"]["features"]:
+                entry.setdefault("settings", {})["solver"] = solver
+            path = path.parent / f"recipe.{name}.yaml"
+            write_recipe_file(recipe, path)
+        model = GeologicalModel.load_recipe(path, solved_fields=False)
+        model.update()
+        return model
+
+    return Engine(name, build)
 
 
 def register_engine(engine: Engine) -> None:
-    """Add an engine. Raise ``ValueError`` if the name exists."""
-    raise NotImplementedError
+    """Add an engine.
+
+    Parameters
+    ----------
+    engine : Engine
+        The engine.
+
+    Raises
+    ------
+    ValueError
+        If the name exists or is ``"reference"``.
+    """
+    if engine.name == REFERENCE_ENGINE or engine.name in ENGINES:
+        raise ValueError(f"Engine name {engine.name!r} is not available")
+    ENGINES[engine.name] = engine
 
 
 def get_engine(name: str) -> Engine:
-    """Return an engine. Raise ``KeyError`` that lists the names."""
-    raise NotImplementedError
+    """Return an engine.
+
+    Parameters
+    ----------
+    name : str
+        Engine name.
+
+    Returns
+    -------
+    Engine
+        The engine.
+
+    Raises
+    ------
+    KeyError
+        If the name is unknown. The message lists the names.
+    """
+    if name not in ENGINES:
+        raise KeyError(f"Unknown engine {name!r}. Known engines: {engine_names()}")
+    return ENGINES[name]
 
 
 def engine_names() -> List[str]:
     """Return the names of the engines."""
-    raise NotImplementedError
+    return list(ENGINES)
+
+
+register_engine(recipe_engine("python"))
+register_engine(recipe_engine("python-cg", "cg"))
+register_engine(recipe_engine("python-native-solver", "native"))
