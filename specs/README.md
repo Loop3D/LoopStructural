@@ -16,7 +16,7 @@ not certify that an implementation or a numerical acceptance gate passed.
 | [009-native-model-evaluation](009-native-model-evaluation/spec.md) | Draft 2026-12-02, reviewed and clarified 2026-12-02 (C-001 to C-007) | Native model core stage 1 (ROADMAP Stage 5): a native model evaluates a built model behind the Python `GeologicalModel`, with revision numbers for changes. Ships in 1.x. Depends on 007 and 008. |
 | [010-native-model-build](010-native-model-build/spec.md) | Draft 2026-12-02, reviewed and clarified 2026-12-02 (C-001 to C-005) | Native model core stage 2: native build of stratigraphy, fault frames, splays and unconformities, with warm start. Depends on 009. |
 | [011-native-folds-and-meshes](011-native-folds-and-meshes/spec.md) | Draft 2026-12-02, reviewed and clarified 2026-12-02 (C-001 to C-005) | Native model core stage 3: tetrahedral meshes, fold constraints and fold solve; the profile fit stays in Python. Depends on 010. |
-| [012-complete-model-recipe](012-complete-model-recipe/spec.md) | Draft 2026-12-02, clarified 2026-12-02 (C-001 to C-004), not reviewed | Complete the stage-3 recipe (faults, folds, unconformities, interpolator settings), YAML, schema, solved fields in a separate file. First in the order: 012, 008, 009, 010, 011. Next: spec-reviewer. |
+| [012-complete-model-recipe](012-complete-model-recipe/spec.md) | Draft 2026-12-02, reviewed and clarified 2026-12-02 (C-001 to C-010) | Complete the stage-3 recipe (faults with built-in profiles, abut and splay, folds, unconformities, closed settings lists), explicit relations, YAML (v1 JSON still loads), schema, solved fields in a separate file. First in the order: 012, 008, 009, 010, 011. Next: spec-planner. |
 
 ## Cascade of 005
 
