@@ -284,9 +284,9 @@ def model_from_recipe(
     column = section.stratigraphic_column
     elements = [e.model_dump(exclude={"min_value", "max_value"}) for e in column.elements]
     model.stratigraphic_column = StratigraphicColumn.from_dict({"elements": elements})
-    for e in column.elements:
+    # by position: the names of units can repeat (a unit in two groups)
+    for e, unit in zip(column.elements, model.stratigraphic_column.order):
         if hasattr(e, "min_value"):
-            unit = model.stratigraphic_column.get_unit_by_name(e.name)
             # A value the recipe omits keeps the value the column computed.
             if e.min_value is not None:
                 unit.min_value = e.min_value
@@ -307,4 +307,14 @@ def model_from_recipe(
                 _cut(model, model[e.name], cut)
             for region in e.regions:
                 _region(model, model[e.name], region)
+    # The build order follows the relations, the model order is the file order
+    # (an unconformity stays after its base feature).
+    place = {e.name: i for i, e in enumerate(section.features)}
+
+    def position(f: object) -> tuple:
+        parent = getattr(f, "parent", None)
+        return (place[parent.name], 1) if parent is not None and f.name not in place else (place[f.name], 0)
+
+    model.features.sort(key=position)
+    model.feature_name_index = {f.name: i for i, f in enumerate(model.features)}
     return model

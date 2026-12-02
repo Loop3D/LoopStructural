@@ -511,3 +511,7 @@ CASES = {
 # A case is added here only with its measured difference between two builds.
 # Such a case skips scenario 2 (the re-solve tier belongs to spec 008).
 NONDETERMINISTIC_CASES = {}
+
+# The support is not a structured support, so it has no solved-field file
+# (plan D6): scenario 1 checks the error, the others use the recipe only.
+NO_SOLVED_FIELDS_CASES = {"fold_3_p2_fold"}

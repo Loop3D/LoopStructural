@@ -350,6 +350,9 @@ class FeatureRelationshipManager:
             uc = UnconformityFeature(feature, value)
             added = uc
         feature.add_region(uc.inverse())
+        # _add_feature does not do this in explicit mode, and the unconformity
+        # has no recipe entry that could hold the region of the domain fault
+        FeatureRelationshipManager.add_domain_fault_above(model, added)
         model._add_feature(added)
         return added
 

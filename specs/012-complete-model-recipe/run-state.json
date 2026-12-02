@@ -44,8 +44,14 @@
   {
    "wave": 7,
    "base": "c717ec3e",
-   "commit": "pending",
+   "commit": "f3fb18f2",
    "review": "folded into end review (docs only)"
+  },
+  {
+   "wave": 8,
+   "base": "f3fb18f2",
+   "commit": "pending",
+   "review": "end review"
   }
  ],
  "runs": {
@@ -190,6 +196,12 @@
     "model": "haiku",
     "result": "pass"
    }
+  ],
+  "T022": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -207,7 +219,8 @@
    "writer _pick: _plain before known-key check",
    "load_solved_fields: geometry set before dof check; version unchecked",
    "save_recipe writes recipe file before save_solved_fields can fail",
-   "v1 UserWarning stacklevel points into loader"
+   "v1 UserWarning stacklevel points into loader",
+   "OP7: examples round trip about 9 min in 3 parallel jobs, about 33 min serial; decide CI split in spec 008"
   ]
  }
 }

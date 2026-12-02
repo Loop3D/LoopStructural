@@ -394,7 +394,7 @@
     (2026-12-02 or the merge date) decision entry for spec 012 with the
     same points. ASD-STE100 text.
 
-- [ ] T022 [Finish] [M] Run the merge gates and fix the failures.
+- [x] T022 [Finish] [M] Run the merge gates and fix the failures.
   - Files: `LoopStructural/modelling/core/`, `tests/unit/modelling/`, `tests/fault_evaluation/test_recipes.py`, `tests/integration/`
   - Needs: T001, T002, T003, T004, T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018, T019, T020, T021
   - Wave: 8

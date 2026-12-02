@@ -139,3 +139,18 @@ def test_folded_feature_keeps_creation_settings_of_original():
     model.add_fold_to_feature("folded_unit", frame)
     entry = _entry(model_to_recipe(model), "folded_unit")
     assert entry["settings"]["nelements"] == 1234
+
+
+def test_units_with_the_same_name_keep_their_own_value_range():
+    model = _model()
+    column = model.stratigraphic_column
+    column.add_unit("a", thickness=2.0, id=0)
+    column.add_unit("b", thickness=3.0, id=1)
+    column.add_unconformity(name="u")
+    column.add_unit("b", thickness=np.inf, id=2)
+    column.add_unit("c", thickness=np.inf, id=3)
+    elements = model_to_recipe(model)["model"]["stratigraphic_column"]["elements"]
+    ranges = [(e["name"], e["min_value"], e["max_value"]) for e in elements if "min_value" in e]
+    assert ranges[2] == ("b", 2.0, 5.0)
+    assert ranges[3] == ("b", -np.inf, 0)
+    assert ranges[4][1:] == (0, np.inf)

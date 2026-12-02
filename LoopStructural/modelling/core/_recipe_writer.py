@@ -177,7 +177,7 @@ def _regions(feature: object, place: str) -> tuple:
                 cut_by.append(
                     {
                         "feature": r.parent.name,
-                        "value": _plain(r.value, place),
+                        "value": float(r.value),
                         "keep": "below" if r.sign else "above",
                     }
                 )
@@ -301,9 +301,9 @@ def model_to_recipe(
     if getattr(model, "dtm", None) is not None:
         raise RecipeError("model.dtm: a topography function has no recipe form")
     column = model.stratigraphic_column.to_dict()
-    for element in column["elements"]:
+    # by position: the names of units can repeat (a unit in two groups)
+    for element, unit in zip(column["elements"], model.stratigraphic_column.order):
         if "unconformity_type" not in element:
-            unit = model.stratigraphic_column.get_unit_by_name(element["name"])
             # to_dict has no value range, so add the raw one.
             element["min_value"] = unit.min_value
             element["max_value"] = unit.max_value
