@@ -1,0 +1,4165 @@
+{
+  "$defs": {
+    "AbutEntry": {
+      "additionalProperties": false,
+      "description": "A fault that another fault abuts.",
+      "properties": {
+        "fault": {
+          "title": "Fault",
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            1,
+            -1
+          ],
+          "title": "Side",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fault",
+        "side"
+      ],
+      "title": "AbutEntry",
+      "type": "object"
+    },
+    "BaseFault3DProfile": {
+      "additionalProperties": false,
+      "description": "Profile ``BaseFault3D.fault_displacement``.",
+      "properties": {
+        "type": {
+          "const": "BaseFault3D",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "BaseFault3DProfile",
+      "type": "object"
+    },
+    "BaseFaultProfile": {
+      "additionalProperties": false,
+      "description": "Profile ``BaseFault.fault_displacement``.",
+      "properties": {
+        "type": {
+          "const": "BaseFault",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "BaseFaultProfile",
+      "type": "object"
+    },
+    "BoundingBoxEntry": {
+      "additionalProperties": false,
+      "description": "Bounding box of the model.",
+      "properties": {
+        "local_origin": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Origin"
+        },
+        "local_rotation": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Rotation"
+        },
+        "maximum": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Maximum",
+          "type": "array"
+        },
+        "nsteps": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Nsteps",
+          "type": "array"
+        },
+        "origin": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Origin",
+          "type": "array"
+        }
+      },
+      "required": [
+        "origin",
+        "maximum",
+        "nsteps"
+      ],
+      "title": "BoundingBoxEntry",
+      "type": "object"
+    },
+    "ColumnEntry": {
+      "additionalProperties": false,
+      "description": "The stratigraphic column.",
+      "properties": {
+        "elements": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/UnitEntry"
+              },
+              {
+                "$ref": "#/$defs/ColumnUnconformityEntry"
+              }
+            ]
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "group_mapping": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Group Mapping",
+          "type": "object"
+        }
+      },
+      "required": [
+        "elements",
+        "group_mapping"
+      ],
+      "title": "ColumnEntry",
+      "type": "object"
+    },
+    "ColumnUnconformityEntry": {
+      "additionalProperties": false,
+      "description": "An unconformity of the stratigraphic column.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "unconformity_type": {
+          "enum": [
+            "erode",
+            "onlap"
+          ],
+          "title": "Unconformity Type",
+          "type": "string"
+        },
+        "uuid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uuid"
+        }
+      },
+      "required": [
+        "name",
+        "unconformity_type"
+      ],
+      "title": "ColumnUnconformityEntry",
+      "type": "object"
+    },
+    "CompositeFunction": {
+      "additionalProperties": false,
+      "description": "Function that joins a positive and a negative side.",
+      "properties": {
+        "negative": {
+          "discriminator": {
+            "mapping": {
+              "composite": "#/$defs/CompositeFunction",
+              "cubic": "#/$defs/CubicFunction",
+              "ones": "#/$defs/OnesFunction",
+              "smooth_peak": "#/$defs/SmoothPeakFunction",
+              "zeros": "#/$defs/ZerosFunction"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OnesFunction"
+            },
+            {
+              "$ref": "#/$defs/ZerosFunction"
+            },
+            {
+              "$ref": "#/$defs/SmoothPeakFunction"
+            },
+            {
+              "$ref": "#/$defs/CubicFunction"
+            },
+            {
+              "$ref": "#/$defs/CompositeFunction"
+            }
+          ],
+          "title": "Negative"
+        },
+        "positive": {
+          "discriminator": {
+            "mapping": {
+              "composite": "#/$defs/CompositeFunction",
+              "cubic": "#/$defs/CubicFunction",
+              "ones": "#/$defs/OnesFunction",
+              "smooth_peak": "#/$defs/SmoothPeakFunction",
+              "zeros": "#/$defs/ZerosFunction"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OnesFunction"
+            },
+            {
+              "$ref": "#/$defs/ZerosFunction"
+            },
+            {
+              "$ref": "#/$defs/SmoothPeakFunction"
+            },
+            {
+              "$ref": "#/$defs/CubicFunction"
+            },
+            {
+              "$ref": "#/$defs/CompositeFunction"
+            }
+          ],
+          "title": "Positive"
+        },
+        "type": {
+          "const": "composite",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "positive",
+        "negative"
+      ],
+      "title": "CompositeFunction",
+      "type": "object"
+    },
+    "CubicConstraint": {
+      "additionalProperties": false,
+      "description": "A value or gradient constraint of a cubic function.",
+      "properties": {
+        "type": {
+          "enum": [
+            "value",
+            "gradient"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "X"
+        },
+        "y": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Y"
+        }
+      },
+      "required": [
+        "type",
+        "x",
+        "y"
+      ],
+      "title": "CubicConstraint",
+      "type": "object"
+    },
+    "CubicFunction": {
+      "additionalProperties": false,
+      "description": "Cubic function.",
+      "properties": {
+        "constraints": {
+          "items": {
+            "$ref": "#/$defs/CubicConstraint"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "lim": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lim"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "type": {
+          "const": "cubic",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "constraints"
+      ],
+      "title": "CubicFunction",
+      "type": "object"
+    },
+    "CutEntry": {
+      "additionalProperties": false,
+      "description": "A cut of a feature by an unconformity.",
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "keep": {
+          "enum": [
+            "below",
+            "above"
+          ],
+          "title": "Keep",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "feature",
+        "value",
+        "keep"
+      ],
+      "title": "CutEntry",
+      "type": "object"
+    },
+    "DisplacementProfile": {
+      "additionalProperties": false,
+      "description": "A ``FaultDisplacement`` profile.",
+      "properties": {
+        "gx": {
+          "discriminator": {
+            "mapping": {
+              "composite": "#/$defs/CompositeFunction",
+              "cubic": "#/$defs/CubicFunction",
+              "ones": "#/$defs/OnesFunction",
+              "smooth_peak": "#/$defs/SmoothPeakFunction",
+              "zeros": "#/$defs/ZerosFunction"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OnesFunction"
+            },
+            {
+              "$ref": "#/$defs/ZerosFunction"
+            },
+            {
+              "$ref": "#/$defs/SmoothPeakFunction"
+            },
+            {
+              "$ref": "#/$defs/CubicFunction"
+            },
+            {
+              "$ref": "#/$defs/CompositeFunction"
+            }
+          ],
+          "title": "Gx"
+        },
+        "gy": {
+          "discriminator": {
+            "mapping": {
+              "composite": "#/$defs/CompositeFunction",
+              "cubic": "#/$defs/CubicFunction",
+              "ones": "#/$defs/OnesFunction",
+              "smooth_peak": "#/$defs/SmoothPeakFunction",
+              "zeros": "#/$defs/ZerosFunction"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OnesFunction"
+            },
+            {
+              "$ref": "#/$defs/ZerosFunction"
+            },
+            {
+              "$ref": "#/$defs/SmoothPeakFunction"
+            },
+            {
+              "$ref": "#/$defs/CubicFunction"
+            },
+            {
+              "$ref": "#/$defs/CompositeFunction"
+            }
+          ],
+          "title": "Gy"
+        },
+        "gz": {
+          "discriminator": {
+            "mapping": {
+              "composite": "#/$defs/CompositeFunction",
+              "cubic": "#/$defs/CubicFunction",
+              "ones": "#/$defs/OnesFunction",
+              "smooth_peak": "#/$defs/SmoothPeakFunction",
+              "zeros": "#/$defs/ZerosFunction"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OnesFunction"
+            },
+            {
+              "$ref": "#/$defs/ZerosFunction"
+            },
+            {
+              "$ref": "#/$defs/SmoothPeakFunction"
+            },
+            {
+              "$ref": "#/$defs/CubicFunction"
+            },
+            {
+              "$ref": "#/$defs/CompositeFunction"
+            }
+          ],
+          "title": "Gz"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Scale"
+        },
+        "type": {
+          "const": "displacement",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "scale",
+        "gx",
+        "gy",
+        "gz"
+      ],
+      "title": "DisplacementProfile",
+      "type": "object"
+    },
+    "DomainFaultEntry": {
+      "additionalProperties": false,
+      "description": "A domain fault.",
+      "properties": {
+        "cut_by": {
+          "items": {
+            "$ref": "#/$defs/CutEntry"
+          },
+          "title": "Cut By",
+          "type": "array"
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "kind": {
+          "const": "domain_fault",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/RegionEntry"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "settings": {
+          "$ref": "#/$defs/ScalarSettings"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "DomainFaultEntry",
+      "type": "object"
+    },
+    "FaultEntry": {
+      "additionalProperties": false,
+      "description": "A fault.",
+      "properties": {
+        "abuts": {
+          "items": {
+            "$ref": "#/$defs/AbutEntry"
+          },
+          "title": "Abuts",
+          "type": "array"
+        },
+        "cut_by": {
+          "items": {
+            "$ref": "#/$defs/CutEntry"
+          },
+          "title": "Cut By",
+          "type": "array"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "inline": "#/$defs/InlineDataSource",
+                  "reference": "#/$defs/ReferenceDataSource"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/InlineDataSource"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceDataSource"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Source"
+        },
+        "displacement": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Displacement"
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "geometry_updates": {
+          "items": {
+            "$ref": "#/$defs/GeometryUpdate"
+          },
+          "title": "Geometry Updates",
+          "type": "array"
+        },
+        "kind": {
+          "const": "fault",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "profile": {
+          "discriminator": {
+            "mapping": {
+              "BaseFault": "#/$defs/BaseFaultProfile",
+              "BaseFault3D": "#/$defs/BaseFault3DProfile",
+              "displacement": "#/$defs/DisplacementProfile"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BaseFaultProfile"
+            },
+            {
+              "$ref": "#/$defs/BaseFault3DProfile"
+            },
+            {
+              "$ref": "#/$defs/DisplacementProfile"
+            }
+          ],
+          "title": "Profile"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/RegionEntry"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "settings": {
+          "$ref": "#/$defs/FaultSettings"
+        },
+        "splays": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Splays",
+          "type": "array"
+        },
+        "steps": {
+          "default": 10,
+          "title": "Steps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "displacement"
+      ],
+      "title": "FaultEntry",
+      "type": "object"
+    },
+    "FaultSettings": {
+      "additionalProperties": false,
+      "description": "Settings of a fault.",
+      "properties": {
+        "buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buffer"
+        },
+        "cpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpw"
+        },
+        "fault_bounding_box_buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Bounding Box Buffer"
+        },
+        "fault_buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Buffer"
+        },
+        "fault_center": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Center"
+        },
+        "fault_dip": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Dip"
+        },
+        "fault_dip_anisotropy": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Dip Anisotropy"
+        },
+        "fault_normal_vector": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Normal Vector"
+        },
+        "fault_pitch": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Pitch"
+        },
+        "fault_slip_vector": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Slip Vector"
+        },
+        "fault_trace_anisotropy": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Trace Anisotropy"
+        },
+        "force_mesh_geometry": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Force Mesh Geometry"
+        },
+        "gpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpw"
+        },
+        "intermediate_axis": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intermediate Axis"
+        },
+        "interpolatortype": {
+          "anyOf": [
+            {
+              "enum": [
+                "FDI",
+                "PLI",
+                "P1",
+                "P2",
+                "P2Fold",
+                "DFI",
+                "FDI_CN",
+                "P1_CN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interpolatortype"
+        },
+        "ipw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ipw"
+        },
+        "major_axis": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Major Axis"
+        },
+        "minor_axis": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minor Axis"
+        },
+        "nelements": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nelements"
+        },
+        "npw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Npw"
+        },
+        "orthogonal_sample_rule": {
+          "anyOf": [
+            {
+              "enum": [
+                "centroid",
+                "gauss4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Orthogonal Sample Rule"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Points"
+        },
+        "position_tolerance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Tolerance"
+        },
+        "regularisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regularisation"
+        },
+        "solver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solver"
+        },
+        "solver_kwargs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SolverKwargs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        },
+        "tpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tpw"
+        },
+        "w1": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W1"
+        },
+        "w2": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W2"
+        },
+        "w3": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W3"
+        }
+      },
+      "title": "FaultSettings",
+      "type": "object"
+    },
+    "FoldBlock": {
+      "additionalProperties": false,
+      "description": "A fold added to a foliation.",
+      "properties": {
+        "fold_frame": {
+          "title": "Fold Frame",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/$defs/FoldSettings"
+        }
+      },
+      "required": [
+        "fold_frame"
+      ],
+      "title": "FoldBlock",
+      "type": "object"
+    },
+    "FoldFrameEntry": {
+      "additionalProperties": false,
+      "description": "A fold frame.",
+      "properties": {
+        "cut_by": {
+          "items": {
+            "$ref": "#/$defs/CutEntry"
+          },
+          "title": "Cut By",
+          "type": "array"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "inline": "#/$defs/InlineDataSource",
+                  "reference": "#/$defs/ReferenceDataSource"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/InlineDataSource"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceDataSource"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Source"
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "kind": {
+          "const": "fold_frame",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/RegionEntry"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "settings": {
+          "$ref": "#/$defs/FrameSettings"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "FoldFrameEntry",
+      "type": "object"
+    },
+    "FoldSettings": {
+      "additionalProperties": false,
+      "description": "Settings of a fold.",
+      "properties": {
+        "av_fold_axis": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Av Fold Axis"
+        },
+        "axis_calculate_wavelength": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Calculate Wavelength"
+        },
+        "axis_profile_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "FOURIER_SERIES",
+                "TRIGONOMETRIC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Profile Type"
+        },
+        "axis_wl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Wl"
+        },
+        "fold_axis": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis"
+        },
+        "fold_axis_w": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis W"
+        },
+        "fold_norm": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Norm"
+        },
+        "fold_normalisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Normalisation"
+        },
+        "fold_orientation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Orientation"
+        },
+        "fold_regularisation": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Regularisation"
+        },
+        "fold_weights": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FoldWeights"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "invert_fold_norm": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invert Fold Norm"
+        },
+        "limb_calculate_wavelength": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Calculate Wavelength"
+        },
+        "limb_profile_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "FOURIER_SERIES",
+                "TRIGONOMETRIC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Profile Type"
+        },
+        "limb_wl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Wl"
+        },
+        "svario": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Svario"
+        }
+      },
+      "title": "FoldSettings",
+      "type": "object"
+    },
+    "FoldWeights": {
+      "additionalProperties": false,
+      "description": "Weights of a fold.",
+      "properties": {
+        "dgz_alignment": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "warn",
+                "correct"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dgz Alignment"
+        },
+        "fold_axis_w": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis W"
+        },
+        "fold_norm": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Norm"
+        },
+        "fold_normalisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Normalisation"
+        },
+        "fold_orientation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Orientation"
+        },
+        "fold_regularisation": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Regularisation"
+        },
+        "sample_rule": {
+          "anyOf": [
+            {
+              "enum": [
+                "centroid",
+                "gauss4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Rule"
+        }
+      },
+      "title": "FoldWeights",
+      "type": "object"
+    },
+    "FoldedFoldFrameEntry": {
+      "additionalProperties": false,
+      "description": "A fold frame with a fold frame.",
+      "properties": {
+        "cut_by": {
+          "items": {
+            "$ref": "#/$defs/CutEntry"
+          },
+          "title": "Cut By",
+          "type": "array"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "inline": "#/$defs/InlineDataSource",
+                  "reference": "#/$defs/ReferenceDataSource"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/InlineDataSource"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceDataSource"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Source"
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "fold_frame": {
+          "title": "Fold Frame",
+          "type": "string"
+        },
+        "kind": {
+          "const": "folded_fold_frame",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/RegionEntry"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "settings": {
+          "$ref": "#/$defs/FoldedFoldFrameSettings"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "fold_frame"
+      ],
+      "title": "FoldedFoldFrameEntry",
+      "type": "object"
+    },
+    "FoldedFoldFrameSettings": {
+      "additionalProperties": false,
+      "description": "Settings of a folded fold frame.",
+      "properties": {
+        "av_fold_axis": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Av Fold Axis"
+        },
+        "axis_calculate_wavelength": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Calculate Wavelength"
+        },
+        "axis_profile_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "FOURIER_SERIES",
+                "TRIGONOMETRIC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Profile Type"
+        },
+        "axis_wl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Wl"
+        },
+        "buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buffer"
+        },
+        "cpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpw"
+        },
+        "fold_axis": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis"
+        },
+        "fold_axis_w": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis W"
+        },
+        "fold_norm": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Norm"
+        },
+        "fold_normalisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Normalisation"
+        },
+        "fold_orientation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Orientation"
+        },
+        "fold_regularisation": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Regularisation"
+        },
+        "fold_weights": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FoldWeights"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpw"
+        },
+        "interpolatortype": {
+          "anyOf": [
+            {
+              "enum": [
+                "FDI",
+                "PLI",
+                "P1",
+                "P2",
+                "P2Fold",
+                "DFI",
+                "FDI_CN",
+                "P1_CN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interpolatortype"
+        },
+        "ipw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ipw"
+        },
+        "limb_calculate_wavelength": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Calculate Wavelength"
+        },
+        "limb_profile_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "FOURIER_SERIES",
+                "TRIGONOMETRIC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Profile Type"
+        },
+        "limb_wl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Wl"
+        },
+        "nelements": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nelements"
+        },
+        "npw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Npw"
+        },
+        "orthogonal_sample_rule": {
+          "anyOf": [
+            {
+              "enum": [
+                "centroid",
+                "gauss4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Orthogonal Sample Rule"
+        },
+        "position_tolerance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Tolerance"
+        },
+        "regularisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regularisation"
+        },
+        "solver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solver"
+        },
+        "solver_kwargs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SolverKwargs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "svario": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Svario"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        },
+        "tpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tpw"
+        },
+        "w1": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W1"
+        },
+        "w2": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W2"
+        },
+        "w3": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W3"
+        }
+      },
+      "title": "FoldedFoldFrameSettings",
+      "type": "object"
+    },
+    "FoldedFoliationEntry": {
+      "additionalProperties": false,
+      "description": "A foliation with a fold frame.",
+      "properties": {
+        "cut_by": {
+          "items": {
+            "$ref": "#/$defs/CutEntry"
+          },
+          "title": "Cut By",
+          "type": "array"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "inline": "#/$defs/InlineDataSource",
+                  "reference": "#/$defs/ReferenceDataSource"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/InlineDataSource"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceDataSource"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Source"
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "fold_frame": {
+          "title": "Fold Frame",
+          "type": "string"
+        },
+        "kind": {
+          "const": "folded_foliation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/RegionEntry"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "settings": {
+          "$ref": "#/$defs/FoldedFoliationSettings"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "fold_frame"
+      ],
+      "title": "FoldedFoliationEntry",
+      "type": "object"
+    },
+    "FoldedFoliationSettings": {
+      "additionalProperties": false,
+      "description": "Settings of a folded foliation.",
+      "properties": {
+        "av_fold_axis": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Av Fold Axis"
+        },
+        "axis_calculate_wavelength": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Calculate Wavelength"
+        },
+        "axis_profile_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "FOURIER_SERIES",
+                "TRIGONOMETRIC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Profile Type"
+        },
+        "axis_wl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Wl"
+        },
+        "buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buffer"
+        },
+        "cgw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cgw"
+        },
+        "cpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpw"
+        },
+        "fold_axis": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis"
+        },
+        "fold_axis_w": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Axis W"
+        },
+        "fold_norm": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Norm"
+        },
+        "fold_normalisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Normalisation"
+        },
+        "fold_orientation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Orientation"
+        },
+        "fold_regularisation": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fold Regularisation"
+        },
+        "fold_weights": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FoldWeights"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "gpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpw"
+        },
+        "interpolatortype": {
+          "anyOf": [
+            {
+              "enum": [
+                "FDI",
+                "PLI",
+                "P1",
+                "P2",
+                "P2Fold",
+                "DFI",
+                "FDI_CN",
+                "P1_CN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interpolatortype"
+        },
+        "invert_fold_norm": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invert Fold Norm"
+        },
+        "ipw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ipw"
+        },
+        "limb_calculate_wavelength": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Calculate Wavelength"
+        },
+        "limb_profile_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "FOURIER_SERIES",
+                "TRIGONOMETRIC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Profile Type"
+        },
+        "limb_wl": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limb Wl"
+        },
+        "nelements": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nelements"
+        },
+        "npw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Npw"
+        },
+        "position_tolerance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Tolerance"
+        },
+        "regularisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regularisation"
+        },
+        "solver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solver"
+        },
+        "solver_kwargs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SolverKwargs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "svario": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Svario"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        },
+        "tpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tpw"
+        }
+      },
+      "title": "FoldedFoliationSettings",
+      "type": "object"
+    },
+    "FoliationEntry": {
+      "additionalProperties": false,
+      "description": "A foliation.",
+      "properties": {
+        "cut_by": {
+          "items": {
+            "$ref": "#/$defs/CutEntry"
+          },
+          "title": "Cut By",
+          "type": "array"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "inline": "#/$defs/InlineDataSource",
+                  "reference": "#/$defs/ReferenceDataSource"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/InlineDataSource"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceDataSource"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Source"
+        },
+        "faults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Faults",
+          "type": "array"
+        },
+        "fold": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FoldBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameBlock"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "const": "foliation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "regions": {
+          "items": {
+            "$ref": "#/$defs/RegionEntry"
+          },
+          "title": "Regions",
+          "type": "array"
+        },
+        "settings": {
+          "$ref": "#/$defs/ScalarSettings"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "FoliationEntry",
+      "type": "object"
+    },
+    "FrameBlock": {
+      "additionalProperties": false,
+      "description": "Conversion of a foliation to a structural frame.",
+      "properties": {
+        "settings": {
+          "$ref": "#/$defs/FrameBlockSettings"
+        }
+      },
+      "title": "FrameBlock",
+      "type": "object"
+    },
+    "FrameBlockSettings": {
+      "additionalProperties": false,
+      "description": "Settings of the conversion of a foliation to a frame.",
+      "properties": {
+        "buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buffer"
+        }
+      },
+      "title": "FrameBlockSettings",
+      "type": "object"
+    },
+    "FrameSettings": {
+      "additionalProperties": false,
+      "description": "Settings of a structural frame.",
+      "properties": {
+        "buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buffer"
+        },
+        "cpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpw"
+        },
+        "gpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpw"
+        },
+        "interpolatortype": {
+          "anyOf": [
+            {
+              "enum": [
+                "FDI",
+                "PLI",
+                "P1",
+                "P2",
+                "P2Fold",
+                "DFI",
+                "FDI_CN",
+                "P1_CN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interpolatortype"
+        },
+        "ipw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ipw"
+        },
+        "nelements": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nelements"
+        },
+        "npw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Npw"
+        },
+        "orthogonal_sample_rule": {
+          "anyOf": [
+            {
+              "enum": [
+                "centroid",
+                "gauss4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Orthogonal Sample Rule"
+        },
+        "position_tolerance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Tolerance"
+        },
+        "regularisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regularisation"
+        },
+        "solver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solver"
+        },
+        "solver_kwargs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SolverKwargs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "step": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        },
+        "tpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tpw"
+        },
+        "w1": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W1"
+        },
+        "w2": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W2"
+        },
+        "w3": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W3"
+        }
+      },
+      "title": "FrameSettings",
+      "type": "object"
+    },
+    "GeometryUpdate": {
+      "additionalProperties": false,
+      "description": "One change of the fault geometry. Exactly one key is set.",
+      "properties": {
+        "fault_centre": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Centre"
+        },
+        "fault_intermediate_axis": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Intermediate Axis"
+        },
+        "fault_major_axis": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Major Axis"
+        },
+        "fault_minor_axis": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Minor Axis"
+        },
+        "fault_normal_vector": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Normal Vector"
+        },
+        "fault_slip_vector": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Slip Vector"
+        },
+        "fault_strike_vector": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fault Strike Vector"
+        }
+      },
+      "title": "GeometryUpdate",
+      "type": "object"
+    },
+    "InlineDataSource": {
+      "additionalProperties": false,
+      "description": "Data written in the recipe (a pandas ``split`` dict).",
+      "properties": {
+        "dataframe": {
+          "additionalProperties": {
+            "items": {},
+            "type": "array"
+          },
+          "title": "Dataframe",
+          "type": "object"
+        },
+        "kind": {
+          "const": "inline",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "dataframe"
+      ],
+      "title": "InlineDataSource",
+      "type": "object"
+    },
+    "ModelSection": {
+      "additionalProperties": false,
+      "description": "The ``model`` section.",
+      "properties": {
+        "bounding_box": {
+          "$ref": "#/$defs/BoundingBoxEntry"
+        },
+        "data_source": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "inline": "#/$defs/InlineDataSource",
+                  "reference": "#/$defs/ReferenceDataSource"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/InlineDataSource"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceDataSource"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Source"
+        },
+        "features": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "domain_fault": "#/$defs/DomainFaultEntry",
+                "fault": "#/$defs/FaultEntry",
+                "fold_frame": "#/$defs/FoldFrameEntry",
+                "folded_fold_frame": "#/$defs/FoldedFoldFrameEntry",
+                "folded_foliation": "#/$defs/FoldedFoliationEntry",
+                "foliation": "#/$defs/FoliationEntry"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/FoliationEntry"
+              },
+              {
+                "$ref": "#/$defs/FaultEntry"
+              },
+              {
+                "$ref": "#/$defs/DomainFaultEntry"
+              },
+              {
+                "$ref": "#/$defs/FoldFrameEntry"
+              },
+              {
+                "$ref": "#/$defs/FoldedFoliationEntry"
+              },
+              {
+                "$ref": "#/$defs/FoldedFoldFrameEntry"
+              }
+            ]
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "position_tolerance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Tolerance"
+        },
+        "stratigraphic_column": {
+          "$ref": "#/$defs/ColumnEntry"
+        },
+        "unconformities": {
+          "items": {
+            "$ref": "#/$defs/UnconformityEntry"
+          },
+          "title": "Unconformities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bounding_box",
+        "stratigraphic_column"
+      ],
+      "title": "ModelSection",
+      "type": "object"
+    },
+    "OnesFunction": {
+      "additionalProperties": false,
+      "description": "Function with value one.",
+      "properties": {
+        "type": {
+          "const": "ones",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "OnesFunction",
+      "type": "object"
+    },
+    "ReferenceDataSource": {
+      "additionalProperties": false,
+      "description": "Data read from a CSV file.",
+      "properties": {
+        "kind": {
+          "const": "reference",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "title": "ReferenceDataSource",
+      "type": "object"
+    },
+    "RegionEntry": {
+      "additionalProperties": false,
+      "description": "A region of a feature.",
+      "properties": {
+        "feature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feature"
+        },
+        "kind": {
+          "enum": [
+            "everywhere",
+            "positive",
+            "negative"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "point": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point"
+        },
+        "vector": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vector"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "RegionEntry",
+      "type": "object"
+    },
+    "ScalarSettings": {
+      "additionalProperties": false,
+      "description": "Settings of a scalar feature.",
+      "properties": {
+        "buffer": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buffer"
+        },
+        "cgw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cgw"
+        },
+        "cpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpw"
+        },
+        "gpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpw"
+        },
+        "interpolatortype": {
+          "anyOf": [
+            {
+              "enum": [
+                "FDI",
+                "PLI",
+                "P1",
+                "P2",
+                "P2Fold",
+                "DFI",
+                "FDI_CN",
+                "P1_CN"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interpolatortype"
+        },
+        "ipw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ipw"
+        },
+        "nelements": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nelements"
+        },
+        "npw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Npw"
+        },
+        "position_tolerance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Tolerance"
+        },
+        "regularisation": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Regularisation"
+        },
+        "solver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solver"
+        },
+        "solver_kwargs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SolverKwargs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        },
+        "tpw": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tpw"
+        }
+      },
+      "title": "ScalarSettings",
+      "type": "object"
+    },
+    "SmoothPeakFunction": {
+      "additionalProperties": false,
+      "description": "Smooth peak function.",
+      "properties": {
+        "type": {
+          "const": "smooth_peak",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "SmoothPeakFunction",
+      "type": "object"
+    },
+    "SolverKwargs": {
+      "additionalProperties": false,
+      "description": "Solver keywords.",
+      "properties": {
+        "atol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Atol"
+        },
+        "maxiter": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maxiter"
+        },
+        "rtol": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rtol"
+        }
+      },
+      "title": "SolverKwargs",
+      "type": "object"
+    },
+    "UnconformityEntry": {
+      "additionalProperties": false,
+      "description": "An explicit unconformity.",
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "erosional",
+            "onlap"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "feature",
+        "value",
+        "type"
+      ],
+      "title": "UnconformityEntry",
+      "type": "object"
+    },
+    "UnitEntry": {
+      "additionalProperties": false,
+      "description": "A unit of the stratigraphic column.",
+      "properties": {
+        "colour": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Colour"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "max_value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Value"
+        },
+        "min_value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Value"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "thickness": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thickness"
+        },
+        "uuid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uuid"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "UnitEntry",
+      "type": "object"
+    },
+    "ZerosFunction": {
+      "additionalProperties": false,
+      "description": "Function with value zero.",
+      "properties": {
+        "type": {
+          "const": "zeros",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "ZerosFunction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Root of a version 2 recipe.",
+  "properties": {
+    "model": {
+      "$ref": "#/$defs/ModelSection"
+    },
+    "schema": {
+      "const": "LoopStructural.GeologicalModelRecipe",
+      "title": "Schema",
+      "type": "string"
+    },
+    "version": {
+      "const": 2,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "model"
+  ],
+  "title": "RecipeV2",
+  "type": "object"
+}

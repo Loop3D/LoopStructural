@@ -89,7 +89,7 @@
     definitions. (6) `fold` and `frame` together on one foliation fail.
     Use the YAML shape of `plan.md` D2 to D4.
 
-- [ ] T005 [US2] [M] Write the pydantic schema and generate `recipe_v2.schema.json`.
+- [x] T005 [US2] [M] Write the pydantic schema and generate `recipe_v2.schema.json`.
   - Files: `LoopStructural/modelling/core/_recipe_schema.py`, `LoopStructural/modelling/core/recipe_v2.schema.json`
   - Needs: T004
   - Wave: 4
@@ -125,7 +125,7 @@
     `solved_fields_path("a/m.yaml") == Path("a/m.fields.npz")`.
     The digest does not change with key order.
 
-- [ ] T007 [US1] [M] Implement the YAML reader and writer of `_recipe_io.py`.
+- [x] T007 [US1] [M] Implement the YAML reader and writer of `_recipe_io.py`.
   - Files: `LoopStructural/modelling/core/_recipe_io.py`
   - Needs: T006
   - Wave: 4
@@ -341,7 +341,7 @@
     `evaluate_model`) and a `positive` region. Small models
     (`nelements<=2000`).
 
-- [ ] T019 [US1] [M] Express the 20 fault evaluation models as recipes (FR-016, SC-003).
+- [x] T019 [US1] [M] Express the 20 fault evaluation models as recipes (FR-016, SC-003).
   - Files: `tests/fault_evaluation/models.py`, `tests/fault_evaluation/test_recipes.py`
   - Needs: T009, T020
   - Wave: 4

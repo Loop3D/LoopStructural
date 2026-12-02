@@ -231,6 +231,8 @@ def _build_recipe(name: str, *, solve: bool = False) -> GeologicalModel:
             nelements=_SYNTHETIC["nelements"],
             fold_axis=_RECIPES["special"][name]["fold_axis"],
             limb_wl=_RECIPES["special"][name]["limb_wavelength"],
+            # The build step fits the limb profile with this setting.
+            limb_calculate_wavelength=_RECIPES["special"][name]["calculate_wavelength"],
         )
     # Declare two real scalar intervals for each feature group. Add them in
     # reverse group order because StratigraphicColumn.get_groups() reads the
@@ -272,22 +274,6 @@ def _build_recipe(name: str, *, solve: bool = False) -> GeologicalModel:
             if hasattr(builder, "_feature") and hasattr(builder, "faults"):
                 builder._feature.faults = builder.faults
     if solve:
-        if name == "faulted_fold":
-            recipe = _RECIPES["special"][name]
-            frame.builder.up_to_date()
-            folded.builder.set_fold_axis()
-            angles, coordinates = folded.builder.calculate_fold_limb_rotation_angle()
-            profile = get_fold_rotation_profile(
-                folded.builder.limb_profile_type, angles, coordinates
-            )
-            profile.fit(
-                params={
-                    "wavelength": recipe["limb_wavelength"],
-                    "calculate_wavelength": recipe["calculate_wavelength"],
-                }
-            )
-            folded.fold.fold_limb_rotation = profile
-            profile.add_observer(folded.builder)
         model.update()
     return model
 

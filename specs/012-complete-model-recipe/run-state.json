@@ -21,7 +21,7 @@
    "wave": 3,
    "base": "7a50dbe2",
    "commit": "1780613a",
-   "review": "fix pending"
+   "review": "pass (after fix)"
   }
  ],
  "runs": {
@@ -110,6 +110,24 @@
    }
   ],
   "T020": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T005": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T007": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T019": [
    {
     "model": "sonnet",
     "result": "pass"

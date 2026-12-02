@@ -2,13 +2,43 @@
 
 from __future__ import annotations
 
+import hashlib
+import io
+import json
+import math
 import pathlib
+import warnings
 from typing import TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from LoopStructural.modelling.core.geological_model import GeologicalModel
 
+from ruamel.yaml import YAML, ScalarNode
+from ruamel.yaml.representer import BaseRepresenter
+
+from LoopStructural.modelling.core._recipe_schema import RecipeError
+
 PathLike = Union[str, pathlib.Path]
+
+
+def _represent_float(representer: BaseRepresenter, x: float) -> ScalarNode:
+    # Write the shortest text that reads back to the same float.
+    if math.isnan(x):
+        text = ".nan"
+    elif x in (float("inf"), float("-inf")):
+        text = ".inf" if x > 0 else "-.inf"
+    else:
+        text = repr(x)
+        if not any(c in text for c in ".en"):
+            text += ".0"
+    return representer.represent_scalar("tag:yaml.org,2002:float", text)
+
+
+def _yaml() -> YAML:
+    yaml = YAML(typ="safe", pure=True)
+    yaml.default_flow_style = None
+    yaml.representer.add_representer(float, _represent_float)
+    return yaml
 
 
 def dump_recipe_yaml(recipe: dict) -> str:
@@ -24,7 +54,9 @@ def dump_recipe_yaml(recipe: dict) -> str:
     str
         The YAML text.
     """
-    raise NotImplementedError
+    stream = io.StringIO()
+    _yaml().dump(recipe, stream)
+    return stream.getvalue()
 
 
 def parse_recipe_text(text: str, *, json_format: bool) -> dict:
@@ -42,7 +74,10 @@ def parse_recipe_text(text: str, *, json_format: bool) -> dict:
     dict
         The recipe.
     """
-    raise NotImplementedError
+    data = json.loads(text) if json_format else _yaml().load(text)
+    if not isinstance(data, dict):
+        raise RecipeError("The recipe must be a mapping at the top level.")
+    return data
 
 
 def read_recipe_file(path: PathLike) -> dict:
@@ -58,7 +93,12 @@ def read_recipe_file(path: PathLike) -> dict:
     dict
         The recipe.
     """
-    raise NotImplementedError
+    path = pathlib.Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"Recipe file not found: {path}")
+    return parse_recipe_text(
+        path.read_text(encoding="utf-8"), json_format=path.suffix == ".json"
+    )
 
 
 def write_recipe_file(recipe: dict, path: PathLike) -> None:
@@ -71,7 +111,17 @@ def write_recipe_file(recipe: dict, path: PathLike) -> None:
     path : str or pathlib.Path
         The file.
     """
-    raise NotImplementedError
+    path = pathlib.Path(path)
+    if path.suffix == ".json":
+        warnings.warn(
+            "JSON recipe files are deprecated. Use a .yaml file.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        text = json.dumps(recipe, indent=2)
+    else:
+        text = dump_recipe_yaml(recipe)
+    path.write_text(text, encoding="utf-8")
 
 
 def recipe_digest(recipe: dict) -> str:
@@ -87,7 +137,8 @@ def recipe_digest(recipe: dict) -> str:
     str
         The digest.
     """
-    raise NotImplementedError
+    text = json.dumps(recipe, sort_keys=True, separators=(",", ":"), allow_nan=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def solved_fields_path(recipe_path: PathLike) -> pathlib.Path:
@@ -103,7 +154,8 @@ def solved_fields_path(recipe_path: PathLike) -> pathlib.Path:
     pathlib.Path
         The ``<stem>.fields.npz`` file next to the recipe.
     """
-    raise NotImplementedError
+    p = pathlib.Path(recipe_path)
+    return p.parent / (p.stem + ".fields.npz")
 
 
 def save_solved_fields(model: GeologicalModel, path: PathLike, recipe: dict) -> None:
