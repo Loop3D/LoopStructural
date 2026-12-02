@@ -1,0 +1,129 @@
+{
+  "schema": "LoopStructural.GeologicalModelRecipe",
+  "version": 1,
+  "model": {
+    "bounding_box": {
+      "origin": [
+        548800.0,
+        7816600.0,
+        -11010.0
+      ],
+      "maximum": [
+        552500.0,
+        7822000.0,
+        -8400.0
+      ],
+      "nsteps": [
+        22,
+        32,
+        16
+      ],
+      "local_origin": [
+        548800.0,
+        7816600.0,
+        -11010.0
+      ],
+      "local_rotation": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "stratigraphic_column": {
+      "elements": [
+        {
+          "name": "Basement",
+          "colour": "grey",
+          "thickness": Infinity,
+          "uuid": "684a7c07-93ec-4878-8edc-0c753dd3e647",
+          "id": 0
+        },
+        {
+          "uuid": "2d0a73d6-90ad-413b-bd1b-ff84afbd64ac",
+          "name": "Base Unconformity",
+          "unconformity_type": "erode"
+        },
+        {
+          "name": "strati",
+          "colour": [
+            0.054761073418360784,
+            0.3339295904706643,
+            0.35163137969045255
+          ],
+          "thickness": 1.0,
+          "uuid": "6b1e098d-b6bc-4497-9f7e-8f3c2b834b36",
+          "id": 1
+        }
+      ]
+    },
+    "data_source": {
+      "kind": "inline",
+      "dataframe": {
+        "index": [
+          0,
+          1,
+          2
+        ],
+        "columns": [
+          "Unnamed: 0",
+          "X",
+          "Y",
+          "Z",
+          "val",
+          "feature_name",
+          "nx",
+          "ny",
+          "nz"
+        ],
+        "data": [
+          [
+            0,
+            550551.810547,
+            7821921.800780999,
+            -9734.299805,
+            250.0,
+            "strati",
+            NaN,
+            NaN,
+            NaN
+          ],
+          [
+            1,
+            550551.810547,
+            7821903.027344,
+            -9731.80957,
+            250.0,
+            "strati",
+            NaN,
+            NaN,
+            NaN
+          ],
+          [
+            2,
+            550551.810547,
+            7821884.257813,
+            -9730.330078,
+            250.0,
+            "strati",
+            NaN,
+            NaN,
+            NaN
+          ]
+        ]
+      }
+    },
+    "features": []
+  }
+}

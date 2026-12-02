@@ -40,6 +40,8 @@ dependencies = [
     "scipy",
     "scikit-image",
     "scikit-learn",
+    "ruamel.yaml>=0.18",
+    "pydantic>=2",
 ]
 
 [project.optional-dependencies]
@@ -87,6 +89,7 @@ LoopStructural = [
     "datasets/data/*.txt",
     "datasets/data/geological_map_data/*.csv",
     "datasets/data/geological_map_data/*.txt",
+    "modelling/core/recipe_v2.schema.json",
 ]
 
 [tool.uv.workspace]

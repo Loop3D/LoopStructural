@@ -24,6 +24,8 @@ requirements:
     - scikit-image
     - scikit-learn
     - tqdm
+    - ruamel.yaml >=0.18
+    - pydantic >=2
 
 test:
   imports:

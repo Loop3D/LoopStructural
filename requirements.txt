@@ -9,3 +9,5 @@ dill
 
 
 
+ruamel.yaml>=0.18
+pydantic>=2

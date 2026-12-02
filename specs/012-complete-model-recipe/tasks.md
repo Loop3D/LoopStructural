@@ -23,7 +23,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] [Setup] [M] Store the version 1 recipes of the present tests as files (FR-012).
+- [x] T001 [P] [Setup] [M] Store the version 1 recipes of the present tests as files (FR-012).
   - Files: `tests/unit/modelling/data/recipe_v1/`
   - Needs: none
   - Wave: 1
@@ -43,7 +43,7 @@
     `_rows(1, 0)`, box origin `[0,0,-1000]`, maximum `[1000,1000,0]`), so one
     entry has `kind: "fault"`. Write with `indent=2`.
 
-- [ ] T002 [P] [Setup] [M] Add the YAML 1.2 and schema dependencies.
+- [x] T002 [P] [Setup] [M] Add the YAML 1.2 and schema dependencies.
   - Files: `pyproject.toml`, `conda/meta.yaml`, `requirements.txt`
   - Needs: none
   - Wave: 1
@@ -143,7 +143,7 @@
     `p.parent / (p.stem + ".fields.npz")`. Leave `save_solved_fields` and
     `load_solved_fields` as stubs (T017).
 
-- [ ] T008 [P] [US1] [M] Test: hooks that record creation arguments and switch off order-based relations.
+- [x] T008 [P] [US1] [M] Test: hooks that record creation arguments and switch off order-based relations.
   - Files: `tests/unit/modelling/test_recipe_hooks.py`
   - Needs: none
   - Wave: 1

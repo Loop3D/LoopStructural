@@ -1,0 +1,66 @@
+{
+  "schema": "LoopStructural.GeologicalModelRecipe",
+  "version": 1,
+  "model": {
+    "bounding_box": {
+      "origin": [
+        548800.0,
+        7816600.0,
+        -11010.0
+      ],
+      "maximum": [
+        552500.0,
+        7822000.0,
+        -8400.0
+      ],
+      "nsteps": [
+        22,
+        32,
+        16
+      ],
+      "local_origin": [
+        548800.0,
+        7816600.0,
+        -11010.0
+      ],
+      "local_rotation": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "stratigraphic_column": {
+      "elements": [
+        {
+          "name": "Basement",
+          "colour": "grey",
+          "thickness": Infinity,
+          "uuid": "6e5c4ca8-40de-41ae-82bd-532f5bd0dc44",
+          "id": 0
+        },
+        {
+          "uuid": "4fa64a98-cb2f-4e10-a494-81b934fb8e35",
+          "name": "Base Unconformity",
+          "unconformity_type": "erode"
+        }
+      ]
+    },
+    "data_source": {
+      "kind": "reference",
+      "path": "reference.csv"
+    },
+    "features": []
+  }
+}
