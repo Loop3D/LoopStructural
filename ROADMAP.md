@@ -614,6 +614,17 @@ deferred. The notice is in `COMPAT.md`.
 - [ ] **Stage 5 — Graph backend (outcome 4).** The `2.0` breaking change,
   using the Stage 3 YAML schema as the serialization contract and the
   `GeologicalModel` API as a compat facade.
+  - **Decisions 2026-12-02 (maintainer, specs 008 to 012):** the model
+    engine moves to a native (Rust) model core behind the Python
+    `GeologicalModel`, which stays the entry point. Order: spec 012
+    (complete the recipe: the Stage 3 recipe rebuilds only foliations),
+    spec 008 (golden build suite of recipes), then specs 009 (native
+    evaluation), 010 (native build of stratigraphy and faults) and 011
+    (folds and tetrahedral meshes). The native core ships in 1.x, on by
+    default when installed, because the public API does not change; API
+    breaks (for example read-only builders) wait for 2.0. The Python path
+    of each stage is removed in the next stage. Features defined by Python
+    functions stay in Python. PyPI only (no conda).
 - [ ] **Stage 6 — Intrusion workflow (outcome 8).** Dedicated design
   discussion once the graph backend lands. `INTRUSIONS.md` (added
   2026-08-05) is the input for that discussion: a full review of the

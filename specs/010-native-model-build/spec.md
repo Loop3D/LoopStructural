@@ -111,7 +111,7 @@ from the start with the new weight.
 ### User story 3: Settings that the native build does not support (priority: P2)
 
 A user uses a setting that the native build does not support (for example a
-region, an inequality feature or a fault splay). The model is still
+region or an inequality feature). The model is still
 correct, and the user can see which feature used the Python build.
 
 **Why this priority**: users must never be blocked, and a silent fallback
@@ -153,14 +153,15 @@ and with the present code, and compare. Check the log.
 - **FR-005** (story 2): A feature that is solved again MUST start from its
   previous solution when its grid has not changed.
 - **FR-006** (stories 1 and 3): The native build MUST support the settings
-  that the native solver supports today (Context). Regions and inequality
-  features MAY use the Python build in this stage (C-001).
-  [NEEDS CLARIFICATION: C-004, fault splays.]
+  that the native solver supports today (Context), and the equality
+  constraints of fault splays (C-004). Regions and inequality features
+  MAY use the Python build in this stage (C-001).
 - **FR-007** (story 3): A feature with a setting that the native build does
   not support MUST use the Python build and MUST log the feature and the
   setting once in a session.
 - **FR-008**: `feature.builder` and `feature.interpolator` MUST stay
-  readable. [NEEDS CLARIFICATION: C-002, whether they stay editable.]
+  readable and editable. A change through them MUST change the feature
+  definition and make the feature stale (C-002).
 - **FR-009**: A build that fails MUST leave the last complete state of the
   model.
 - **FR-010**: Before the plan sets the targets of SC-002 and SC-004, it MUST
@@ -169,20 +170,20 @@ and with the present code, and compare. Check the log.
   and with `solver="native"`).
 - **FR-011** (story 1): The build cases that the native build must build
   (spec 008 FR-011): all spec 008 cases without folds, P1 or P2 fields,
-  Python-function features, intrusions, regions, inequality features or
-  splays.
+  Python-function features, intrusions, regions or inequality features.
+- **FR-012** (story 1): The build cases MUST include a fault network with a
+  splay.
 
 ## Success criteria
 
 - **SC-001**: All cases of FR-011 pass the re-solve tier of spec 008.
-- **SC-002**: The 94-fault model builds natively in at most 10 % of the
-  scipy `cg` baseline of FR-010 (today 179 s).
-  [NEEDS CLARIFICATION: C-005, the target.]
+- **SC-002**: The 94-fault model builds natively in at most 5 % of the
+  scipy `cg` baseline of FR-010 (today 179 s, so about 9 s).
 - **SC-003**: The claudius case builds natively in at most 1.3 × the
   `solver="native"` baseline of FR-010 (today 2.3 s).
 - **SC-004**: In a case with at least three features, after a change of the
-  regularisation of one feature by 1.1 ×, `update` takes at most 50 % of a
-  build from zero. [NEEDS CLARIFICATION: C-005, the target.]
+  regularisation of one feature by 1.1 ×, `update` takes at most 25 % of a
+  build from zero.
 - **SC-005**: The test suite passes, and the QGIS-plugin compatibility job
   passes against the plugin version released with this change.
 - **SC-006**: The case of story 3 logs one line that names the feature and
@@ -204,19 +205,16 @@ and with the present code, and compare. Check the log.
   the maintainer can change it): no. No example uses them. They use the
   Python build (FR-007) until a later spec.
 - **C-002 Builder objects.** Users change `feature.builder` and
-  `interpolator` objects directly today. [NEEDS CLARIFICATION: (a) they
-  stay editable, and a change through them changes the feature definition
-  (1.x); (b) they become read-only, and the user changes the model through
-  `GeologicalModel` methods only. Option (b) changes the public API, so it
-  needs a 2.0 note in the ROADMAP (constitution).]
+  `interpolator` objects directly today. **Answer** (from the maintainer
+  decision on the version, spec 009 C-006, 2026-12-02): they stay
+  editable in 1.x, because read-only builders change the public API.
+  Read-only builders can be decided for 2.0.
 - **C-003 Default solver.** Making the native solver the default for
   supported features when it is installed gives most of the speed-up
   of SC-003 now. **Answer** (from the review, 2026-12-02): it is not part of
   this spec. It is a small separate change.
 - **C-004 Fault splays.** Fault networks can use splay equality constraints,
-  and the native solver rejects them. [NEEDS CLARIFICATION: (a) native in
-  this stage; (b) the Python build for a feature with a splay, until a
-  later spec.]
-- **C-005 Targets.** [NEEDS CLARIFICATION: confirm the proposed targets
-  of SC-002 (10 % of the `cg` baseline) and SC-004 (50 % of a full build), or
-  give others.]
+  and the native solver rejects them. **Answer** (maintainer, 2026-12-02):
+  native in this stage, because fault networks are a main workflow.
+- **C-005 Targets.** **Answer** (maintainer, 2026-12-02): SC-002 at most
+  5 % of the `cg` baseline; SC-004 at most 25 % of a full build.

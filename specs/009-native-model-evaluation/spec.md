@@ -181,9 +181,12 @@ with the same-field tier.
   returns MUST keep their types, public methods and public attributes.
   Internal modules MAY change; each change MUST have a `COMPAT.md` entry,
   and the plugin MUST be changed in the same release (C-001).
-- **FR-006** (story 3): After `update`, and before the next evaluation, the
-  native state MUST equal the Python state of each supported feature.
-  [NEEDS CLARIFICATION: C-007, how the native model learns about changes.]
+- **FR-006** (story 3): Before each evaluation, the native state MUST equal
+  the Python state of each supported feature. Each feature MUST keep a
+  revision number that each change to the feature, its data, its faults
+  or its build result increases; an evaluation compares only these
+  numbers, and makes again only the native state of the features whose
+  number changed (C-007).
 - **FR-007** (story 4): A feature that is not supported MUST be evaluated
   in Python, and the results MUST pass the same-field tier.
 - **FR-008**: A setting and an environment variable MUST turn the native
@@ -248,31 +251,26 @@ with the same-field tier.
   deprecation shim for an internal module, only a `COMPAT.md` entry.
 - **C-002 Python functions in a model.** Features and profiles defined by a
   Python function (`LambdaGeologicalFeature`, `AnalyticalGeologicalFeature`,
-  Python fault profiles, region functions). [NEEDS CLARIFICATION: (a) the
-  native model calls back into Python for them (slow, but nothing breaks);
-  (b) they stay outside the native model, and they and their dependents
-  are evaluated in Python (FR-004, FR-007); (c) they are removed at 2.0 and
-  replaced by built-in types.]
-- **C-003 The Python path.** [NEEDS CLARIFICATION: (a) remove the Python
-  evaluation path of a stage in the next stage, after the spec 008
-  comparison passes, so that two engines never live longer than one
-  stage; (b) keep all Python paths until spec 011 is done; (c) keep the
-  Python path as a permanent fallback.]
+  Python fault profiles, region functions). **Answer** (maintainer,
+  2026-12-02): they stay outside the native model, and they and their
+  dependents are evaluated in Python (FR-004, FR-007). Their removal is
+  decided at 2.0.
+- **C-003 The Python path.** **Answer** (maintainer, 2026-12-02): the
+  Python path of a stage is removed in the next stage, after the spec 008
+  comparison of the stage passes. Two engines never live longer than one
+  stage. The Python path for features of C-002 stays.
 - **C-004 Entry point.** Does `GeologicalModel` stay in Python? **Answer**
   (maintainer, 2026-12-02): yes. It is the Python API and entry point. The
   logic and the implementation move to a native model.
 - **C-005 Distribution.** **Answer** (maintainer, 2026-12-02): PyPI only.
   Conda is not used. Wheels are built in CI.
 - **C-006 Version.** The ROADMAP keeps Stage 5 for 2.0, and its versioning
-  policy keeps shims in 1.x. [NEEDS CLARIFICATION: (a) this spec ships in
-  1.x, on by default when installed, because the public API does not
-  change; (b) it ships only in 2.0.]
+  policy keeps shims in 1.x. **Answer** (maintainer, 2026-12-02): specs
+  009 to 011 ship in 1.x, on by default when the native package is
+  installed, because the public API does not change. Changes that break
+  the public API wait for 2.0. The ROADMAP records this.
 - **C-007 Changes to the model.** In this stage Python owns the builders,
   so a user can change the model in ways that the native model does not
-  see (for example `fault.displacement *= 1.5`). [NEEDS CLARIFICATION:
-  (a) the native state is made again at the end of each `update` for the
-  features that the build flags mark as changed, and the spec lists the
-  changes that are tracked; (b) each feature keeps a cheap revision number
-  that each change increases, and the evaluation compares only that
-  number; (c) story 3 moves to spec 010, and this stage gives the state
-  to the native model only once, after a full build.]
+  see (for example `fault.displacement *= 1.5`). **Answer** (maintainer,
+  2026-12-02): each feature keeps a cheap revision number that each change
+  increases, and the evaluation compares only these numbers (FR-006).

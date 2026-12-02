@@ -34,7 +34,8 @@ Write in ASD-STE100 Simplified Technical English.
   links. It does not keep fault geometry or displacement, fold frames,
   folded features, unconformities, or interpolator settings (type, number
   of elements, regularisation, solver). So a recipe cannot describe most
-  build cases today (C-004).
+  build cases today. Spec 012 makes the recipe complete (C-004).
+- Dependencies: spec 012 (complete model recipe) merged.
 - A new solver, a new assembly or a new thread count does not give the
   same field to 1e-8. A test that compares coefficients fails for
   differences that do not change the geology. The build tests must
@@ -162,9 +163,9 @@ build cases of story 1 come from the examples.
   - `examples/3_fault`: all;
   - `examples/4_advanced`: `plot_1_model_from_geological_map.py` and
     `plot_3_local_weights.py`.
-- **FR-002** (story 1): A build case MUST be defined so that each engine
-  under test can build it from the same definition.
-  [NEEDS CLARIFICATION: C-004, how a build case is defined.]
+- **FR-002** (story 1): A build case MUST be a model recipe of spec 012 and
+  its data, so that each engine under test builds it from the same
+  definition (C-004).
 - **FR-003** (stories 1 to 3): The geological comparison MUST measure:
   - model-id agreement on a regular grid of 100 × 100 × 50 cells in the
     model box (fraction of equal cells);
@@ -241,17 +242,17 @@ build cases of story 1 come from the examples.
 - **C-001 Purpose.** The suite has two purposes: show that the present
   code is correct (analytic cases) and show that a new engine agrees
   (comparison). **Answer** (maintainer, 2026-12-02): yes, both.
-- **C-002 Tolerances of the re-solve tier.** [NEEDS CLARIFICATION:
-  proposal: model-id agreement ≥ 99.5 % of grid cells, surface distance
-  ≤ 1e-3 × box size, misfit ≤ reference misfit × 1.1 or the absolute
-  floor, whichever is larger.]
-- **C-003 Fold analytic case.** [NEEDS CLARIFICATION: proposal: a
-  cylindrical fold made from a sine function with a stated wavelength,
-  amplitude and axis, sampled on a regular grid. Measure: the depth of
-  the folded surface along a line across the fold.]
-- **C-004 Definition of a build case.** The recipe cannot describe most
-  cases today (Context). [NEEDS CLARIFICATION: (a) a new spec first makes
-  the recipe complete (faults, folds, unconformities, interpolator
-  settings), and build cases are recipes; (b) a build case is data plus a
-  Python build function, as in `tests/fault_evaluation/models.py`; (c) (b)
-  now, and the cases move to recipes when the recipe is complete.]
+- **C-002 Tolerances of the re-solve tier.** **Answer** (maintainer,
+  2026-12-02): model-id agreement ≥ 99.5 % of grid cells, surface
+  distance ≤ 1e-3 × box size, misfit ≤ reference misfit × 1.1 or the
+  absolute floor, whichever is larger.
+- **C-003 Fold analytic case.** **Answer** (maintainer, 2026-12-02): use
+  the synthetic refolded-fold model of Laurent et al. (2016), with its
+  known generating geometry as the truth. Only the sampled data
+  (`refolded_fold.csv`) is in the package today. The plan MUST get the
+  generating geometry and state the measure. If it cannot be found, the
+  fallback is a cylindrical fold made from a sine function with a stated
+  wavelength, amplitude and axis.
+- **C-004 Definition of a build case.** **Answer** (maintainer,
+  2026-12-02): the recipe is made complete first (spec 012), and each
+  build case is a recipe.

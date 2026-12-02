@@ -113,8 +113,8 @@ profile parameters, and compare with the Python build.
 **Acceptance scenarios**:
 
 1. **Given** each built-in profile type, **when** the model builds, **then**
-   the native build uses profile parameters equal to those of the Python
-   fit. [NEEDS CLARIFICATION: C-004, where the fit runs.]
+   the native build uses the profile parameters of the Python fit, without
+   change (C-004).
 2. **Given** a built fold, **when** the user reads the fitted profile and
    the S-variogram, **then** they are available as before.
 
@@ -146,19 +146,21 @@ profile parameters, and compare with the Python build.
 - **FR-005** (story 2): The native model MUST assemble and solve the fold
   interpolator, the P1 interpolator (with the edge-jump regularisation) and
   the P2 fold interpolator (with both sample rules).
-- **FR-006** (story 3): The native build MUST use built-in fold rotation
-  profiles (Fourier series, trigonometric) with the fitted parameters.
+- **FR-006** (story 3): The profile fit and the S-variogram MUST stay in
+  Python. The native build MUST evaluate built-in fold rotation profiles
+  (Fourier series, trigonometric) with the parameters of the Python fit
+  (C-004).
 - **FR-007** (story 3): After a build, the fitted profiles and the
   S-variogram MUST be readable as today.
 - **FR-008** (story 2): The solver settings that the fold examples use
-  (`solver="lu"`, `damp=True`) MUST give a result that passes the re-solve
-  tier. [NEEDS CLARIFICATION: C-005.]
+  (`solver="lu"`, `damp=True`) MUST be built natively with the native
+  solver and a ridge term, and the result MUST pass the re-solve tier
+  (C-005).
 - **FR-009**: The rules of specs 009 and 010 (stale features, warm start,
   fallback with a log, thread safety) MUST apply to folded features.
 - **FR-010** (story 2): The build cases that the native model must build
   (spec 008 FR-011): all spec 008 cases, except cases with Python-function
-  features or profiles, regions, inequality features, splays or
-  intrusions.
+  features or profiles, regions, inequality features or intrusions.
 - **FR-011** (story 1): Gradients MUST have their own tolerance (spec
   008 FR-004, same-field tier).
 - **FR-012**: Before the plan sets the targets of SC-002 and SC-003, it MUST
@@ -199,13 +201,11 @@ profile parameters, and compare with the Python build.
   the fold analytic case, and the native misfit is at most the Python
   misfit × 1.1. The fitted parameters are not a gate if the fit stays in
   Python (C-004).
-- **C-004 Where the profile fit runs.** [NEEDS CLARIFICATION: (a) the fit
-  stays in Python (one cheap `curve_fit` call); the native model gets the
-  profile type and the fitted parameters, so the profiles are exactly the
-  same; (b) the fit moves to native code, and the gate compares fitted
-  parameters with a tolerance.]
-- **C-005 LU and damping.** [NEEDS CLARIFICATION: (a) the native solver
-  treats `solver="lu"` and `damp=True` as its own solver with a ridge
-  term, and the result must pass the re-solve tier; (b) a feature with
-  these settings uses the Python build; (c) the native model gets a
-  direct (LU) solver.]
+- **C-004 Where the profile fit runs.** **Answer** (maintainer,
+  2026-12-02): the fit stays in Python (one cheap `curve_fit` call). The
+  native model gets the profile type and the fitted parameters, so the
+  profiles are exactly the same.
+- **C-005 LU and damping.** **Answer** (maintainer, 2026-12-02): the
+  native solver builds a feature with `solver="lu"` and `damp=True` with
+  its own solver and a ridge term. The result must pass the re-solve tier.
+  The native model has no direct (LU) solver.
