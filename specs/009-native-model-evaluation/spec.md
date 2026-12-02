@@ -36,7 +36,9 @@ Write in ASD-STE100 Simplified Technical English.
 - The QGIS plugin imports internal modules of LoopStructural
   (`modelling.features`, `.fold`, `.builders`, `._feature_converters`,
   `modelling.core.fault_topology`, `modelling.core.stratigraphic_column`).
-  The ROADMAP treats them as public.
+  The maintainer owns the plugin. On 2026-12-02 the maintainer decided
+  that the plugin changes together with LoopStructural, so these internal
+  modules are no longer frozen (C-001).
 - The maintainer decided on 2026-12-02: PyPI is the only distribution;
   conda is not used. Prebuilt wheels are built in CI.
 - Dependencies: spec 007 merged; spec 008 (golden suite) merged.
@@ -79,9 +81,10 @@ model and with the present code, and compare.
 
 ### User story 2: The Python API does not change (priority: P1)
 
-A user script and the QGIS plugin use `GeologicalModel` and its features as
-before. Feature objects that a user gets from the model are feature
-proxies, and they answer the same calls.
+A user script uses `GeologicalModel` and the public methods of its features
+as before. Feature objects that a user gets from the model are feature
+proxies, and they answer the same public calls. The QGIS plugin is changed
+in the same release where an internal module that it uses changes.
 
 **Why this priority**: the `GeologicalModel` API is a hard compatibility
 boundary (constitution).
@@ -93,8 +96,8 @@ compatibility job with the native model on.
 
 1. **Given** a script that calls `model["strati"].evaluate_value(points)`,
    **when** it runs, **then** it gets the same result as before.
-2. **Given** the plugin's import and test suite, **when** it runs against
-   this change, **then** it passes.
+2. **Given** the plugin version that is released with this change, **when**
+   its import and test suite runs against this change, **then** it passes.
 
 ### User story 3: Edit, then evaluate again (priority: P1)
 
@@ -162,8 +165,9 @@ example a feature defined by a Python function). The model still works.
   faults with built-in displacement profiles, unconformities, and the
   regions that the present native fault kernel supports.
 - **FR-005** (story 2): `GeologicalModel` and the feature objects it returns
-  MUST keep their public methods and attributes.
-  [NEEDS CLARIFICATION: see C-001.]
+  MUST keep their public methods. Internal modules MAY change; each change
+  MUST have a `COMPAT.md` entry, and the plugin MUST be changed in the same
+  release (C-001).
 - **FR-006** (story 3): A change to the model through the Python API MUST
   mark the changed feature and the features that depend on it as stale.
   The next `update` or evaluation MUST give only the stale parts to the
@@ -186,8 +190,9 @@ example a feature defined by a Python function). The model still works.
   than 1 s in total (today about 300 s through the snapshot check).
 - **SC-003**: `evaluate_model` at 5000 points on the 94-fault model is not
   slower than with spec 007 (0.06 s).
-- **SC-004**: The full test suite and the QGIS-plugin compatibility job pass
-  with the native model on and off.
+- **SC-004**: The full test suite passes with the native model on and off,
+  and the QGIS-plugin compatibility job passes against the plugin version
+  released with this change.
 - **SC-005**: The edit scenarios of story 3 give the same results as a model
   built from the start.
 
@@ -207,11 +212,11 @@ example a feature defined by a Python function). The model still works.
 - **C-005 Distribution.** **Answer** (maintainer, 2026-12-02): PyPI only.
   Conda may be removed. Wheels are built in CI.
 - **C-001 Internal API.** Which internal objects must keep working for the
-  plugin and for users: [NEEDS CLARIFICATION: (a) all objects in the
-  internal modules that the plugin imports, as today; (b) only the
-  attributes and methods that the plugin uses (the plan lists them from the
-  plugin repository); (c) only `GeologicalModel` and its public methods,
-  as a 2.0 breaking change. Recommended: (b) in 1.x, (c) at 2.0.]
+  plugin and for users? **Answer** (maintainer, 2026-12-02): the
+  maintainer owns the QGIS plugin, and it can change. The public
+  `GeologicalModel` API stays. Internal modules can change; the plugin is
+  changed in the same release. Default (the maintainer can change it): no
+  deprecation shim for an internal module, only a `COMPAT.md` entry.
 - **C-002 Python functions in a model.** Features and profiles defined by a
   Python function (`LambdaGeologicalFeature`, `AnalyticalGeologicalFeature`,
   Python fault profiles, region functions): [NEEDS CLARIFICATION: (a) the

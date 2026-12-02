@@ -154,7 +154,8 @@ the Python build for that feature.
   `solver="native"`, 35 s with the default solver).
 - **SC-004**: After a change of one regularisation weight, an update of the
   claudius case takes at most 50 % of a build from zero.
-- **SC-005**: The test suite and the QGIS-plugin compatibility job pass.
+- **SC-005**: The test suite passes, and the QGIS-plugin compatibility job
+  passes against the plugin version released with this change.
 
 ## Out of scope
 
@@ -173,7 +174,10 @@ the Python build for that feature.
   `interpolator` objects directly today. [NEEDS CLARIFICATION: (a) they
   stay as editable proxies that change the feature definition; (b) they
   become read-only and the user edits through `GeologicalModel` methods
-  only (2.0 change). Recommended: (a) in 1.x.]
+  only. The plugin can change (spec 009, C-001), so (b) does not block the
+  plugin; it changes only user scripts that edit builders. Recommended:
+  (b), with editing methods on `GeologicalModel` for each setting that the
+  examples and the plugin change.]
 - **C-003 Default solver.** [NEEDS CLARIFICATION: before this stage, must
   the native solver become the default for supported features when it is
   installed (a small separate change that gives most of the speed-up of

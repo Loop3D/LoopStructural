@@ -92,6 +92,13 @@ same-release removal. `.github/workflows/qgis-compat.yml` checks this out
 against the plugin's own test/import suite on every PR/push to `master`, not
 just at release time.
 
+**Amended 2026-12-02 (maintainer decision, spec 009 C-001):** the maintainer
+owns the plugin, and the plugin changes together with LoopStructural. Only
+the public `GeologicalModel` API stays a hard boundary. An internal module
+that the plugin imports can change without a deprecation shim, if
+`COMPAT.md` has an entry and the plugin is changed in the same release. The
+compat job runs against the plugin version for that release.
+
 ### Legacy interpolator payloads (spec 005, FR-019)
 Decision date: 2026-11-03 (spec 005, decision C-003, user decision). Amended on 2026-11-05 (C-018, user decision).
 
