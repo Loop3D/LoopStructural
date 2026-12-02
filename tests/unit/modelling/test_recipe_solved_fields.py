@@ -73,8 +73,11 @@ def test_load_runs_no_solve_and_gives_the_same_values(built, points, tmp_path):
 def test_changed_recipe_file_raises_recipe_error(built, tmp_path):
     path = tmp_path / "m.yaml"
     built.save_recipe(path, solved_fields=True)
-    path.write_text(path.read_text().replace("nelements", "nelements_changed", 1))
-    with pytest.raises(RecipeError):
+    text = path.read_text()
+    # A valid value changes, so the recipe still validates and only the digest differs.
+    assert "displacement: 1.0" in text
+    path.write_text(text.replace("displacement: 1.0", "displacement: 2.0", 1))
+    with pytest.raises(RecipeError, match="digest|changed"):
         GeologicalModel.load_recipe(path)
 
 
