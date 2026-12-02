@@ -7,7 +7,9 @@
  "waves": [
   {
    "wave": 1,
-   "base": "7ccf53654c735092ea972774f1658a9df4f3e900"
+   "base": "7ccf53654c735092ea972774f1658a9df4f3e900",
+   "commit": "909153a1",
+   "review": "pass"
   }
  ],
  "runs": {
@@ -18,6 +20,42 @@
    }
   ],
   "T003": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T002": [
+   {
+    "model": "haiku",
+    "result": "pass"
+   }
+  ],
+  "T004": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T006": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T008": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T010": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T012": [
    {
     "model": "sonnet",
     "result": "pass"

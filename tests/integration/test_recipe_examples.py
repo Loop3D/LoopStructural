@@ -18,6 +18,8 @@ from tests.integration.recipe_examples import (
     compare_models,
 )
 
+pytestmark = pytest.mark.golden_slow
+
 
 @pytest.mark.parametrize("name", list(CASES))
 def test_example_round_trip(name, tmp_path):

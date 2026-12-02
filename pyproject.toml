@@ -108,9 +108,13 @@ LoopStructural = { workspace = true }
 loop-interpolation-core = { path = "packages/loop_interpolation_core" }
 
 [tool.pytest.ini_options]
-addopts = "--import-mode=importlib"
+addopts = "--import-mode=importlib -m \"not golden_slow and not example_gallery\""
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "golden_slow: large build cases of spec 008; run in the separate CI job",
+    "example_gallery: runs every example script; run in the example CI job",
+]
 
 [tool.isort]
 profile = 'black'

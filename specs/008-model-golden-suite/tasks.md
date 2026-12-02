@@ -42,7 +42,7 @@
     CPU (`/proc/cpuinfo` model name), the OS and `git rev-parse HEAD`.
     Measure only; change no code. ASD-STE100 text.
 
-- [ ] T002 [Setup] [S] Add the `golden_slow` and `example_gallery` markers and deselect them by default (FR-010, OP6).
+- [x] T002 [Setup] [S] Add the `golden_slow` and `example_gallery` markers and deselect them by default (FR-010, OP6).
   - Files: `pyproject.toml`, `tests/integration/test_recipe_examples.py`
   - Needs: T001
   - Wave: 2
@@ -78,7 +78,7 @@
 
 ## Phase 2: Foundation (story 3 core)
 
-- [ ] T004 [P] [US3] [M] Test: grid, capture, surface distance, boundary rule and tiers (FR-003, FR-004).
+- [x] T004 [P] [US3] [M] Test: grid, capture, surface distance, boundary rule and tiers (FR-003, FR-004).
   - Files: `tests/model_golden/test_measures.py`
   - Needs: T003
   - Wave: 2
@@ -115,7 +115,7 @@
     one of its 6 neighbours in grid A has a different id (or NaN state).
     `value` and `gradient` records only when `model_a` is not `None`.
 
-- [ ] T006 [P] [US3] [M] Test: case list, tags, stage files and engines (FR-001, FR-011).
+- [x] T006 [P] [US3] [M] Test: case list, tags, stage files and engines (FR-001, FR-011).
   - Files: `tests/model_golden/test_cases.py`, `tests/model_golden/test_engines.py`
   - Needs: T003
   - Wave: 2
@@ -154,7 +154,7 @@
     register `python` (None), `python-cg` ("cg"), `python-native-solver`
     ("native").
 
-- [ ] T008 [P] [US3] [M] Test: comparison, report schema, not supported and required cases (FR-006, FR-007, FR-011, story 1 scenario 2).
+- [x] T008 [P] [US3] [M] Test: comparison, report schema, not supported and required cases (FR-006, FR-007, FR-011, story 1 scenario 2).
   - Files: `tests/model_golden/test_compare.py`
   - Needs: T003
   - Wave: 2
@@ -192,7 +192,7 @@
 
 ## Phase 3: Story 2, analytic cases
 
-- [ ] T010 [P] [US2] [M] Test: the 6 analytic cases pass their checks (FR-005, SC-002).
+- [x] T010 [P] [US2] [M] Test: the 6 analytic cases pass their checks (FR-005, SC-002).
   - Files: `tests/model_golden/test_analytic.py`
   - Needs: T003
   - Wave: 2
@@ -227,7 +227,7 @@
 
 ## Phase 4: Story 1, references and example cases
 
-- [ ] T012 [P] [US1] [M] Test: the regenerate command and the reason check (FR-009, FR-012, SC-006).
+- [x] T012 [P] [US1] [M] Test: the regenerate command and the reason check (FR-009, FR-012, SC-006).
   - Files: `tests/model_golden/test_regenerate.py`, `tests/model_golden/test_reference_reason.py`
   - Needs: T003
   - Wave: 2
