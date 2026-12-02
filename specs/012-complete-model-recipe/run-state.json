@@ -50,8 +50,8 @@
   {
    "wave": 8,
    "base": "f3fb18f2",
-   "commit": "pending",
-   "review": "end review"
+   "commit": "0bfbcbe5",
+   "review": "pass (spec review, opus)"
   }
  ],
  "runs": {
@@ -205,7 +205,7 @@
   ]
  },
  "findings": {
-  "found": 9,
+  "found": 14,
   "rejected": 0,
   "dropped": 0,
   "fixed": 1,
@@ -220,7 +220,12 @@
    "load_solved_fields: geometry set before dof check; version unchecked",
    "save_recipe writes recipe file before save_solved_fields can fail",
    "v1 UserWarning stacklevel points into loader",
-   "OP7: examples round trip about 9 min in 3 parallel jobs, about 33 min serial; decide CI split in spec 008"
+   "OP7: examples round trip about 9 min in 3 parallel jobs, about 33 min serial; decide CI split in spec 008",
+   "no committed test loads geometry_updates or abuts (scratch tests pass)",
+   "loader does not check D4 unconformity kind and uniqueness",
+   "writer drops unknown keys of fold/frame blocks without warning",
+   "save_recipe writes data_reference relative to cwd, loader reads relative to recipe folder",
+   "solved-field digest does not cover the referenced CSV"
   ]
  }
 }
