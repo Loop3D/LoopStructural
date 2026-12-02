@@ -34,6 +34,18 @@
    "base": "a9ad65e4",
    "commit": "5882856f",
    "review": "pass"
+  },
+  {
+   "wave": 6,
+   "base": "5882856f",
+   "commit": "c717ec3e",
+   "review": "pass"
+  },
+  {
+   "wave": 7,
+   "base": "c717ec3e",
+   "commit": "pending",
+   "review": "folded into end review (docs only)"
   }
  ],
  "runs": {
@@ -172,10 +184,16 @@
     "model": "sonnet",
     "result": "pass (fix)"
    }
+  ],
+  "T021": [
+   {
+    "model": "haiku",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
-  "found": 7,
+  "found": 9,
   "rejected": 0,
   "dropped": 0,
   "fixed": 1,
@@ -187,7 +205,9 @@
    "T013: fault abuts/splays/geometry_updates/fold/frame/cut_by paths not covered until T018/T015 tests run",
    "writer _pick: alias keys warn as unknown",
    "writer _pick: _plain before known-key check",
-   "load_solved_fields: geometry set before dof check; version unchecked"
+   "load_solved_fields: geometry set before dof check; version unchecked",
+   "save_recipe writes recipe file before save_solved_fields can fail",
+   "v1 UserWarning stacklevel points into loader"
   ]
  }
 }

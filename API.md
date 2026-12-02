@@ -153,20 +153,27 @@ exposed:
 - `GeologicalModel.add_fold_to_feature`,
   `GeologicalModel.convert_feature_to_structural_frame` — promoted from
   the internal `_feature_converters` module (logic unchanged).
-- Model recipe serialization (`ROADMAP.md` Stage 3a–3c), all in
+- Model recipe serialization (`ROADMAP.md` Stage 3a–3c and spec 012), all in
   `LoopStructural.modelling.core.geological_model`:
-  - `GeologicalModel.to_recipe_dict(data_reference=None)` / `GeologicalModel.from_recipe_dict(recipe)` —
-    serialize/deserialize the current model state to/from a dictionary
-    (bounding box, stratigraphic column, inline or file-referenced data,
-    feature and fault relationships). Dictionary shape is JSON-friendly
-    with a `"schema": "LoopStructural.GeologicalModelRecipe", "version": 1`
-    header for forward compatibility.
-  - `GeologicalModel.to_recipe_json(data_reference=None, indent=2)` / `GeologicalModel.from_recipe_json(json_str)` —
-    convenience wrappers for JSON string format (identical to
-    `json.dumps(to_recipe_dict(...))` and `from_recipe_dict(json.loads(...))`).
-  - `GeologicalModel.save_recipe(filename, data_reference=None)` / `GeologicalModel.load_recipe(filename)` —
-    file I/O helpers (JSON on disk). `data_reference` allows external CSV
-    file reference instead of embedding data inline.
+  - Recipe version 2 is the current format. It is YAML 1.2, read and written
+    with `ruamel.yaml`. The schema file is
+    `LoopStructural/modelling/core/recipe_v2.schema.json`.
+  - Each kind has closed settings. A setting that the schema does not name is
+    an error.
+  - Relations are explicit. The build order comes from the relations, not
+    from the order of the entries in the file.
+  - `GeologicalModel.save_recipe(filename, data_reference=None, *, solved_fields=False)` —
+    writes the recipe. `data_reference` names an external CSV file instead of
+    embedding the data. If `solved_fields=True`, the solved fields are written
+    to `<stem>.fields.npz` next to the recipe.
+  - `GeologicalModel.load_recipe(filename, *, solved_fields=True)` — reads the
+    recipe. If `solved_fields=True` and `<stem>.fields.npz` exists, the model
+    loads the solved fields and needs no new solve.
+  - Version 1 JSON recipes still load.
+  - `GeologicalModel.to_recipe_json` and JSON output from `save_recipe` (a
+    `.json` file name) are deprecated. They are removed at 2.0.
+  - `GeologicalModel.to_recipe_dict(data_reference=None)` /
+    `GeologicalModel.from_recipe_dict(recipe)` work on the version 2 dictionary.
   - See `tests/unit/modelling/test_geological_model.py` for roundtrip
     examples covering inline data, file references, and feature/fault
     relationships.

@@ -179,6 +179,22 @@ One class now lives in `loop_common`. `LoopStructural.utils` re-exports
 it. This reverses item 2c-5 of the stage sequence, which was closed as
 deferred. The notice is in `COMPAT.md`.
 
+### Recipe version 2 (spec 012)
+Decision date: 2026-12-02 (spec 012, maintainer decision).
+
+The model recipe moves to version 2. It is YAML 1.2, read and written with
+`ruamel.yaml`. The schema is `LoopStructural/modelling/core/recipe_v2.schema.json`.
+Each kind has closed settings. Relations are explicit, and the build order
+comes from the relations. Version 1 JSON recipes still load.
+
+`save_recipe(filename, data_reference=None, *, solved_fields=False)` writes
+the recipe. With `solved_fields=True`, the solved fields go to
+`<stem>.fields.npz` next to the recipe. `load_recipe(filename, *, solved_fields=True)`
+reads it and loads those fields when the file exists.
+
+`to_recipe_json` and JSON output from `save_recipe` are deprecated. They are
+removed at 2.0.
+
 ## Stage sequence
 
 - [x] **Stage 0 — Planning infra.** This file, release/versioning/compat

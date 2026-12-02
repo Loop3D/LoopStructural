@@ -378,7 +378,7 @@
 
 ## Phase 4: Finish
 
-- [ ] T021 [Finish] [S] Document recipe version 2 in `API.md` and `ROADMAP.md`.
+- [x] T021 [Finish] [S] Document recipe version 2 in `API.md` and `ROADMAP.md`.
   - Files: `API.md`, `ROADMAP.md`
   - Needs: T015
   - Wave: 7
