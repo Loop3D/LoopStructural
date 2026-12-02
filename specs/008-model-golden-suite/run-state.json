@@ -1,0 +1,34 @@
+{
+ "spec": "008-model-golden-suite",
+ "worktree": "/home/lgrose/dev/LoopStructural-008",
+ "branch": "feat/008-model-golden-suite",
+ "review_mode": "wave",
+ "start_commit": "7ccf53654c735092ea972774f1658a9df4f3e900",
+ "waves": [
+  {
+   "wave": 1,
+   "base": "7ccf53654c735092ea972774f1658a9df4f3e900"
+  }
+ ],
+ "runs": {
+  "T001": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T003": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ]
+ },
+ "findings": {
+  "found": 0,
+  "rejected": 0,
+  "dropped": 0,
+  "fixed": 0,
+  "open_minor": []
+ }
+}

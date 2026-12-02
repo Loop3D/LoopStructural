@@ -28,7 +28,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [Setup] [M] Measure the duration of the default `pytest` run before this spec (FR-010).
+- [x] T001 [Setup] [M] Measure the duration of the default `pytest` run before this spec (FR-010).
   - Files: `specs/008-model-golden-suite/measurements.md`
   - Needs: none
   - Wave: 1
@@ -56,7 +56,7 @@
     `pytestmark = pytest.mark.golden_slow` at module level (import `pytest`
     if it is not imported). Change nothing else.
 
-- [ ] T003 [Setup] [M] Add the stubs of the `tests/model_golden` package.
+- [x] T003 [Setup] [M] Add the stubs of the `tests/model_golden` package.
   - Files: `tests/model_golden/__init__.py`, `tests/model_golden/cases.py`, `tests/model_golden/engines.py`, `tests/model_golden/measures.py`, `tests/model_golden/compare.py`, `tests/model_golden/analytic.py`, `tests/model_golden/regenerate.py`, `tests/model_golden/reference_reason.py`
   - Needs: none
   - Wave: 1
