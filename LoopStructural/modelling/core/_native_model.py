@@ -1,0 +1,542 @@
+"""Copy a built model to the native model and evaluate it there.
+
+The native model is the Rust class ``loop_model_core.NativeModel``. It is a
+read-only snapshot of the solved fields and the fault parameters. The copy
+follows the revisions of the Python objects (see ``_change_tracking``).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import os
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+
+import numpy as np
+from loop_common._revision_counter import current_epoch
+from loop_common.utils import LoopException
+
+from ...utils import getLogger
+from ..features._native_faults import (
+    _Build,
+    _fault_spec,
+    _grid,
+    _region,
+    _Unsupported,
+    native_enabled,
+    native_threads,
+)
+from ._change_tracking import fault_objects, feature_objects, revision_of
+
+logger = getLogger(__name__)
+
+REQUIRED_NATIVE_MODEL_VERSION: int = 1
+
+_version_warned = False
+_ERRORS = (_Unsupported, TypeError, ValueError, IndexError, KeyError, AttributeError)
+
+
+class NativeModelStaleError(LoopException):
+    """The model changed during each of 3 tries to copy it. The text names the entries."""
+
+
+@dataclass(frozen=True)
+class _Entry:
+    """One copied feature or fault."""
+
+    obj: object  # strong reference, so that id() stays valid
+    index: int | None  # native index; None: not supported
+    revision: int  # revision_of(...) at copy time
+    reason: str | None  # why not supported
+    closure: tuple[int, ...]  # the fault indices that the entry uses
+
+
+@dataclass(frozen=True)
+class _State:
+    """One snapshot of the native model and what it holds."""
+
+    native: object  # loop_model_core.NativeModel
+    epoch: int  # current_epoch() when the state was checked
+    features: Mapping[int, _Entry]  # key id(feature)
+    faults: Mapping[int, _Entry]  # key id(fault)
+    fault_list: tuple[object, ...]  # model fault index -> FaultSegment
+    groups: tuple  # the column tuple of OP10
+
+
+def native_model_enabled(model: object) -> bool:
+    """Return True if the native model can be used for a model.
+
+    The per-model value ``_native_model_enabled`` has priority over the setting
+    ``LoopStructuralConfig.native_model``, and this over the environment
+    variable ``LOOPSTRUCTURAL_NATIVE_MODEL``. The native fault kernel must also be on.
+
+    Parameters
+    ----------
+    model : GeologicalModel or None
+        The model of the feature.
+
+    Returns
+    -------
+    bool
+        True if the evaluation can go to the native model.
+    """
+    global _version_warned
+    if model is None:
+        return False
+    from LoopStructural import LoopStructuralConfig
+
+    setting = getattr(model, "_native_model_enabled", None)
+    if setting is None:
+        setting = LoopStructuralConfig.native_model
+    if setting is None:
+        setting = os.environ.get("LOOPSTRUCTURAL_NATIVE_MODEL", "").lower() not in {
+            "0",
+            "false",
+            "off",
+            "no",
+        }
+    if not setting or not native_enabled():
+        return False
+    import loop_model_core
+
+    found = getattr(loop_model_core, "NATIVE_MODEL_VERSION", None)
+    if found != REQUIRED_NATIVE_MODEL_VERSION:
+        if not _version_warned:
+            _version_warned = True
+            logger.warning(
+                f"native model version {found} found, LoopStructural needs "
+                f"version {REQUIRED_NATIVE_MODEL_VERSION}; using the Python path"
+            )
+        return False
+    return True
+
+
+def _native_feature_values(
+    native: object, index: int, points: np.ndarray, threads: int
+) -> np.ndarray:
+    """Call the native values of one feature (a test can patch this function)."""
+    return native.feature_values(index, points, threads)
+
+
+def _native_feature_gradients(
+    native: object, index: int, points: np.ndarray, scale: float, threads: int
+) -> tuple:
+    """Call the native gradients of one feature (a test can patch this function)."""
+    return native.feature_gradients(index, points, scale, threads)
+
+
+def _native_model_ids(native: object, points: np.ndarray, threads: int) -> np.ndarray:
+    """Call the native unit ids (a test can patch this function)."""
+    return native.model_ids(points, threads)
+
+
+def _native_model_gradients(
+    native: object, points: np.ndarray, scale: float, threads: int
+) -> np.ndarray:
+    """Call the native model gradients (a test can patch this function)."""
+    return native.model_gradients(points, scale, threads)
+
+
+def _used(spec: object) -> set:
+    """Return the fault indices that a feature or fault dict names."""
+    found: set = set()
+    if isinstance(spec, dict):
+        for key, value in spec.items():
+            if key in ("faults", "cutters"):
+                found.update(value)
+            elif key == "fault":
+                found.add(value)
+            else:
+                found |= _used(value)
+    elif isinstance(spec, list):
+        for value in spec:
+            found |= _used(value)
+    return found
+
+
+class _NativeBuild(_Build):
+    """A spec build that starts with the faults of the last state.
+
+    A fault that is in ``failed`` cannot be added: a part that needs it is not supported.
+    """
+
+    def __init__(self, fault_list: tuple[object, ...], failed: set) -> None:
+        super().__init__()
+        self.faults = list(fault_list)
+        self.index = {id(f): i for i, f in enumerate(fault_list)}
+        self.failed = failed
+
+    def add(self, fault: object) -> int:
+        """Return the model index of a fault; append it if it is new."""
+        if id(fault) in self.failed:
+            raise _Unsupported("fault")
+        return super().add(fault)
+
+
+def _closure(features: list[object]) -> list:
+    """Return the faults that the features use, with their cutters."""
+    from ...utils._fault_block import with_cutters
+    from ..features.fault._fault_segment import FaultSegment
+
+    seeds: list = []
+    for feature in features:
+        if getattr(feature, "faults_enabled", False):
+            seeds.extend(feature.faults)
+        for region in getattr(feature, "regions", None) or []:
+            seeds.extend(getattr(region, "faults", None) or [])
+            inner = getattr(region, "feature", None)
+            if type(inner) is FaultSegment:
+                seeds.append(inner)
+    return with_cutters(seeds)
+
+
+def _revision(objects: Callable[[], Iterable]) -> int:
+    """Return the revision of an object list; -1 if the objects cannot be read."""
+    try:
+        return revision_of(objects())
+    except (TypeError, IndexError, AttributeError):
+        return -1
+
+
+def _feature_spec(feature: object, build: _Build, cutters: dict[int, tuple[int, ...]]) -> dict:
+    """Return the native feature dict of a feature, or raise ``_Unsupported``."""
+    from ..features._geological_feature import GeologicalFeature
+
+    for name in ("evaluate_value", "evaluate_gradient"):
+        if getattr(type(feature), name) is not getattr(GeologicalFeature, name):
+            raise _Unsupported("feature")
+    field = _grid(feature, build.refs, build.grids)
+    order = (
+        build.indices(feature.faults, feature) if getattr(feature, "faults_enabled", False) else []
+    )
+    regions = [_region(r, build) for r in feature.regions]
+    done: set = set()
+    for i in order:
+        if not all(c in done for c in cutters[i]):
+            raise _Unsupported("restore order")
+        done.add(i)
+    return {"name": str(feature.name), "field": field, "faults": order, "regions": regions}
+
+
+def _try_sync(model: object, features: list[object], old: _State | None) -> _State | None:
+    """Make one new state, or return None if the model changed during the copy."""
+    from ...utils import _fault_block as fb
+
+    for feature in features:
+        if getattr(feature, "builder", None) is not None:
+            feature.builder.up_to_date()
+        for region in getattr(feature, "regions", None) or []:
+            builder = getattr(region, "builder", None)
+            if builder is not None:
+                builder.up_to_date()
+    faults = _closure(features)
+
+    def revisions() -> dict[tuple[str, int], int]:
+        out = {("f", id(f)): _revision(lambda f=f: fault_objects(f)) for f in faults}
+        out.update({("g", id(g)): _revision(lambda g=g: feature_objects(g)) for g in features})
+        return out
+
+    epoch = current_epoch()
+    before = revisions()
+    old_faults = old.faults if old is not None else {}
+    old_features = old.features if old is not None else {}
+    fault_list = old.fault_list if old is not None else ()
+    failed: set = set()
+    reasons: dict[int, str] = {}
+    while True:
+        build = _NativeBuild(fault_list, failed)
+        fault_specs: dict[int, dict] = {}
+        grown = False
+        for fault in faults:
+            if id(fault) in failed:
+                continue
+            entry = old_faults.get(id(fault))
+            redo = (
+                entry is None
+                or entry.index is None
+                or entry.revision != before[("f", id(fault))]
+                or any(id(fault_list[c]) in failed for c in entry.closure)
+            )
+            if not redo:
+                continue
+            try:
+                slot = build.add(fault)
+                fault_specs[slot] = _fault_spec(fault, build)
+            except _ERRORS as error:
+                failed.add(id(fault))
+                reasons[id(fault)] = str(error)
+                grown = True
+                break
+        if not grown:
+            break
+    new_faults: dict[int, _Entry] = dict(old_faults)
+    cutters: dict[int, tuple[int, ...]] = {}
+    for fault in faults:
+        key = id(fault)
+        if key in failed:
+            new_faults[key] = _Entry(fault, None, before[("f", key)], reasons[key], ())
+            continue
+        slot = build.index[key]
+        if slot in fault_specs:
+            used = tuple(sorted(_used(fault_specs[slot])))
+            new_faults[key] = _Entry(fault, slot, before[("f", key)], None, used)
+            cutters[slot] = tuple(fault_specs[slot]["cutters"])
+        else:
+            cutters[slot] = tuple(build.indices(fault[0].faults, fault[0]))
+    nfeatures = old.native.feature_count if old is not None else 0
+    feature_specs: dict[int, dict | None] = {}
+    new_features: dict[int, _Entry] = dict(old_features)
+    for feature in features:
+        key = id(feature)
+        entry = old_features.get(key)
+        rev = before[("g", key)]
+        if (
+            entry is not None
+            and entry.index is not None
+            and entry.revision == rev
+            and not any(id(build.faults[c]) in failed for c in entry.closure)
+        ):
+            continue
+        try:
+            spec = _feature_spec(feature, build, cutters)
+        except _ERRORS as error:
+            new_features[key] = _Entry(feature, None, rev, str(error), ())
+            continue
+        slot = entry.index if entry is not None and entry.index is not None else None
+        if slot is None:
+            slot = nfeatures + len([s for s in feature_specs if s >= nfeatures])
+        feature_specs[slot] = spec
+        new_features[key] = _Entry(feature, slot, rev, None, tuple(sorted(_used(spec))))
+    if revisions() != before:
+        return None
+    for grid in build.grids:
+        grid["values"] = np.asarray(grid["values"], dtype=float)
+    new_list = tuple(build.faults)
+    if old is None:
+        native = _make_native(model, fb, fault_specs, feature_specs)
+    elif fault_specs or feature_specs:
+        changes: dict = {}
+        if fault_specs:
+            changes["faults"] = dict(sorted(fault_specs.items()))
+        if feature_specs:
+            changes["features"] = dict(sorted(feature_specs.items()))
+        native = old.native.updated(changes)
+    else:
+        native = old.native
+    for array in build.refs:
+        array.flags.writeable = False
+    return _State(
+        native,
+        epoch,
+        new_features,
+        new_faults,
+        new_list,
+        old.groups if old is not None else (),
+    )
+
+
+def _make_native(model: object, fb: object, fault_specs: dict, feature_specs: dict) -> object:
+    """Make the first native model of a model."""
+    import loop_model_core
+
+    box = model.bounding_box
+    spec = {
+        "version": 1,
+        "block": {
+            "side_epsilon": fb.BLOCK_SIDE_EPSILON,
+            "extension": fb.BLOCK_EXTENSION,
+            "exact": fb.BLOCK_EXTENSION_EXACT,
+            "limit": fb.BLOCK_EXTENSION_LIMIT,
+            "step": fb.BLOCK_EXTENSION_STEP,
+        },
+        "bounds": {
+            "origin": np.asarray(box.origin, dtype=float).tolist(),
+            "maximum": np.asarray(box.maximum, dtype=float).tolist(),
+        },
+        "faults": [fault_specs[i] for i in range(len(fault_specs))],
+        "features": [feature_specs[i] for i in range(len(feature_specs))],
+        "groups": [],
+    }
+    return loop_model_core.NativeModel(spec)
+
+
+def _sync(model: object, features: list[object]) -> _State:
+    """Copy the changed parts of the model to the native model (3 tries)."""
+    with model._native_lock:
+        unique = list({id(f): f for f in features}.values())
+        for _ in range(3):
+            state = _try_sync(model, unique, model._native)
+            if state is not None:
+                model._native = state
+                return state
+        raise NativeModelStaleError(
+            "The model changed during each of 3 tries to copy it: "
+            + ", ".join(str(f.name) for f in unique)
+        )
+
+
+def _state_for(model: object, features: list[object]) -> _State:
+    """Return a state that holds the features and is not older than the last change."""
+    state = model._native
+    if (
+        state is None
+        or state.epoch != current_epoch()
+        or any(id(f) not in state.features for f in features)
+    ):
+        state = _sync(model, features)
+    return state
+
+
+def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
+    """Evaluate a feature with the native model.
+
+    Parameters
+    ----------
+    feature : GeologicalFeature
+        The feature.
+    points : np.ndarray
+        Array of shape (N, 3).
+
+    Returns
+    -------
+    np.ndarray or None
+        The values, or None if the Python path must be used.
+    """
+    model = feature.model
+    if not native_model_enabled(model):
+        return None
+    state = _state_for(model, [feature])
+    entry = state.features[id(feature)]
+    if entry.index is None:
+        return None
+    return _native_feature_values(
+        state.native,
+        entry.index,
+        np.ascontiguousarray(points, dtype=float),
+        native_threads(),
+    )
+
+
+def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.ndarray | None:
+    """Evaluate the gradient of a feature with the native model.
+
+    Parameters
+    ----------
+    feature : GeologicalFeature
+        The feature.
+    points : np.ndarray
+        Array of shape (N, 3).
+    scale : float
+        Size of the tetrahedron.
+
+    Returns
+    -------
+    np.ndarray or None
+        The gradients, or None if the Python path must be used.
+    """
+    model = feature.model
+    if not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
+        return None
+    state = _state_for(model, [feature])
+    entry = state.features[id(feature)]
+    if entry.index is None:
+        return None
+    grads, count = _native_feature_gradients(
+        state.native,
+        entry.index,
+        np.ascontiguousarray(points, dtype=float),
+        float(scale),
+        native_threads(),
+    )
+    if count > 0:
+        logger.warning(f"{count} points are too close to a fault. Refining the tetrahedron")
+    return grads
+
+
+def _groups(model: object) -> tuple[list, list]:
+    """Return the group features (None if missing) and the unit tuples."""
+    column = model.stratigraphic_column
+    features: list = []
+    units: list = []
+    for g in reversed(column.get_groups()):
+        feature_id = model.feature_name_index.get(g.name, -1)
+        if feature_id >= 0:
+            features.append(model.features[feature_id])
+            units.append(tuple((float(u.min()), float(u.max()), int(u.id)) for u in g.units))
+        else:
+            logger.error(f"Model does not contain {g.name}")
+            features.append(None)
+            units.append(())
+    return features, units
+
+
+def _model_state(model: object) -> _State | None:
+    """Return a state with the groups of the column, or None for the Python path."""
+    if not native_model_enabled(model) or model.stratigraphic_column is None:
+        return None
+    features, units = _groups(model)
+    present = [f for f in features if f is not None]
+    state = _state_for(model, present)
+    if any(state.features[id(f)].index is None for f in present):
+        return None
+    groups = tuple(
+        (None if f is None else state.features[id(f)].index, u) for f, u in zip(features, units)
+    )
+    if groups != state.groups:
+        with model._native_lock:
+            state = _state_for(model, present)
+            native = state.native.updated(
+                {"groups": [{"feature": i, "units": [list(x) for x in u]} for i, u in groups]}
+            )
+            state = dataclasses.replace(state, native=native, groups=groups)
+            model._native = state
+    return state
+
+
+def model_ids(model: object, points: np.ndarray) -> np.ndarray | None:
+    """Evaluate the stratigraphic ids with the native model.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model.
+    points : np.ndarray
+        Array of shape (N, 3).
+
+    Returns
+    -------
+    np.ndarray or None
+        The unit id of each point, or None if the Python path must be used.
+    """
+    state = _model_state(model)
+    if state is None:
+        return None
+    return _native_model_ids(
+        state.native, np.ascontiguousarray(points, dtype=float), native_threads()
+    )
+
+
+def model_gradient(model: object, points: np.ndarray) -> np.ndarray | None:
+    """Evaluate the gradient of the stratigraphic column with the native model.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model.
+    points : np.ndarray
+        Array of shape (N, 3).
+
+    Returns
+    -------
+    np.ndarray or None
+        The gradients, or None if the Python path must be used.
+    """
+    state = _model_state(model)
+    if state is None:
+        return None
+    scale = float(np.min(model.bounding_box.step_vector) / 10)
+    if not (np.isfinite(scale) and scale > 0):
+        return None
+    return _native_model_gradients(
+        state.native, np.ascontiguousarray(points, dtype=float), scale, native_threads()
+    )

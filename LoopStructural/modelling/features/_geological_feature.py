@@ -151,6 +151,11 @@ class GeologicalFeature(BaseFeature):
             return restore(self, points)
         return self._apply_faults(points, block=block, restored_through=restored_through)
 
+    def __getstate__(self) -> dict:
+        """Return the state to pickle, without the native caches of spec 007."""
+        skip = ("_native_chain", "_native_field")
+        return {k: v for k, v in self.__dict__.items() if k not in skip}
+
     @_in_evaluation_scope
     def evaluate_value(
         self, pos: np.ndarray, ignore_regions=False, fillnan=None, *, block=None,
@@ -187,6 +192,12 @@ class GeologicalFeature(BaseFeature):
         if pos.shape[1] != 3:
             raise LoopValueError("Need Nx3 array of xyz points to evaluate value")
         block = check_block(block)
+        if block is None and not restored_through and not ignore_regions and fillnan is None:
+            from ..core import _native_model
+
+            native = _native_model.feature_value(self, pos)
+            if native is not None:
+                return native
         # TODO need to add a generic type checker for all methods
         # if evaluation_points is not a numpy array try and convert
         # otherwise error
@@ -266,6 +277,13 @@ class GeologicalFeature(BaseFeature):
             except ValueError:
                 logger.error("element_scale_parameter must be a float")
                 element_scale_parameter = 1
+
+        if block is None and not restored_through and not ignore_regions:
+            from ..core import _native_model
+
+            native = _native_model.feature_gradient(self, pos, element_scale_parameter)
+            if native is not None:
+                return native
 
         if self.builder is not None:
             self.builder.up_to_date()

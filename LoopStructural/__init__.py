@@ -64,6 +64,10 @@ class LoopStructuralConfig:
     native_faults : bool, optional
         Turns the native fault kernel on (True) or off (False). If None, the
         environment variable ``LOOPSTRUCTURAL_NATIVE_FAULTS`` decides.
+    native_model : bool, optional
+        Turns the native model on (True) or off (False). If None, the
+        environment variable ``LOOPSTRUCTURAL_NATIVE_MODEL`` decides. The native
+        fault kernel (``native_faults``) must also be on.
     native_threads : int, optional
         The number of threads for the native fault kernel. If None, the kernel
         uses its default (0).
@@ -77,6 +81,7 @@ class LoopStructuralConfig:
    
     nelements: int = 10_000
     native_faults: bool | None = None
+    native_model: bool | None = None
     native_threads: int | None = None
 
 from .geometry import BoundingBox

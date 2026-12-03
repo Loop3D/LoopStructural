@@ -4,6 +4,7 @@ Main entry point for creating a geological model
 
 from __future__ import annotations
 
+import threading
 import warnings
 
 import numpy as np
@@ -34,6 +35,7 @@ from ..features._feature_converters import (
 from ..features._feature_converters import (
     convert_feature_to_structural_frame as _convert_feature_to_structural_frame,
 )
+from . import _native_model
 from ._feature_registry import FeatureBuilderRegistry
 from ._model_exporter import ModelExporter
 from ._model_feature_factory import ModelFeatureFactory
@@ -151,6 +153,26 @@ class GeologicalModel:
         self.position_tolerance = None
         self._dtm = None
         self._explicit_relations = False
+        self._init_native_state()
+
+    def _init_native_state(self) -> None:
+        """Set the private attributes of the native model."""
+        self._native = None
+        self._native_lock = threading.RLock()
+        self._source_revisions = {}
+        self._box_revision = None
+        if "_native_model_enabled" not in self.__dict__:
+            self._native_model_enabled = None
+
+    def __getstate__(self) -> dict:
+        """Return the state to pickle, without the native model."""
+        skip = ("_native", "_native_lock", "_source_revisions", "_box_revision")
+        return {k: v for k, v in self.__dict__.items() if k not in skip}
+
+    def __setstate__(self, state: dict) -> None:
+        """Set the state and make the private attributes of the native model."""
+        self.__dict__.update(state)
+        self._init_native_state()
 
     @public_api(tier="stable")
     def to_dict(self):
@@ -1346,6 +1368,9 @@ class GeologicalModel:
             logger.warning("No stratigraphic column defined")
             return strat_id
 
+        ids = _native_model.model_ids(self, xyz)
+        if ids is not None:
+            return ids.astype(int)
         # one scope for all groups: they share the restorations of equal fault sets
         with evaluation_scope(self):
             for g in reversed(self.stratigraphic_column.get_groups()):
@@ -1379,6 +1404,9 @@ class GeologicalModel:
         # evaluate_model.
         xyz = np.array(points)
         grad = np.zeros(xyz.shape)
+        native = _native_model.model_gradient(self, xyz)
+        if native is not None:
+            return native
         # one scope for all groups: they share the restorations of equal fault sets
         with evaluation_scope(self):
             for g in reversed(self.stratigraphic_column.get_groups()):

@@ -246,7 +246,7 @@
     `read_points` and `guarded`; `Err(String)` becomes `ValueError`. Add
     `m.add("NATIVE_MODEL_VERSION", 1)` and the class to the module.
 
-- [ ] T013 [US1] [M] Python glue, routing, switch and pickle of the native model (D6, D7, D9, FR-011).
+- [x] T013 [US1] [M] Python glue, routing, switch and pickle of the native model (D6, D7, D9, FR-011).
   - Files: `LoopStructural/modelling/core/_native_model.py`, `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/features/_geological_feature.py`, `LoopStructural/__init__.py`
   - Needs: T009, T011, T012
   - Wave: 5
@@ -400,7 +400,7 @@
 
 ## Phase 7: Finish
 
-- [ ] T021 [P] [US1] [M] CI: run the native model tests with the switch on and off, and smoke-test the wheel (FR-010, SC-004).
+- [x] T021 [P] [US1] [M] CI: run the native model tests with the switch on and off, and smoke-test the wheel (FR-010, SC-004).
   - Files: `.github/workflows/native.yml`, `.github/workflows/model-core-wheels.yml`
   - Needs: T012
   - Wave: 5
@@ -415,7 +415,7 @@
     group, and checks that `feature_values(0, np.array([[0.5, 0.5, 0.5]]), 1)`
     is finite. Keep the present smoke check.
 
-- [ ] T022 [P] [US1] [S] Document `NativeModel` in the package README.
+- [x] T022 [P] [US1] [S] Document `NativeModel` in the package README.
   - Files: `packages/loop_model_core/README.md`
   - Needs: T012
   - Wave: 5

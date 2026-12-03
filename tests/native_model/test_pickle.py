@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import pickle
+import dill as pickle  # the library serialises models with dill (lambdas in the interpolator)
 
 import numpy as np
 import pytest
