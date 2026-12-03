@@ -300,6 +300,8 @@ def _try_sync(model: object, features: list[object], old: _State | None) -> _Sta
             and entry.index is not None
             and entry.revision == rev
             and not any(id(build.faults[c]) in failed for c in entry.closure)
+            # A new fault spec can change the cutters, and so the order, of the entry.
+            and not any(c in fault_specs for c in entry.closure)
         ):
             continue
         try:
