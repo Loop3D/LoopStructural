@@ -8,6 +8,12 @@
   {
    "wave": 1,
    "base": "dd4e73da0f72b4bd16781ff154daa76e5b525f9b",
+   "commit": "22a3cecbf8148189310e77517e641db8aff4328b",
+   "review": "pass"
+  },
+  {
+   "wave": 2,
+   "base": "22a3cecb",
    "commit": null,
    "review": "pending"
   }
@@ -36,6 +42,36 @@
     "model": "haiku",
     "result": "pass"
    }
+  ],
+  "T005": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T006": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T010": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T011": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T017": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -43,7 +79,12 @@
   "rejected": 0,
   "dropped": 0,
   "fixed": 0,
-  "open_minor": []
+  "open_minor": [
+   "bump_revision sets _epoch after next() with no lock; two threads can leave _epoch below the largest number given (check in T013/T014 fast path)",
+   "T017: spec says solver lu but repo logs 'Unknown solver lu using cg'; both models use cg",
+   "T017 tests skip until T012/T013 (native_on); real check in T018",
+   "T011 test_version_mismatch assumes flag _native_model._version_warned"
+  ]
  },
  "baseline_ruff_errors": 34
 }

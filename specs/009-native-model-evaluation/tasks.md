@@ -98,7 +98,7 @@
 
 ## Phase 2: Foundation (native evaluation and revisions)
 
-- [ ] T005 [P] [Found] [M] Rust test: native model evaluation (D2, D11).
+- [x] T005 [P] [Found] [M] Rust test: native model evaluation (D2, D11).
   - Files: `packages/loop_model_core/tests/model_eval.rs`
   - Needs: T003
   - Wave: 2
@@ -115,7 +115,7 @@
     (6) 2000 points with `threads` 0 and 1 give equal results; (7) an
     index out of range or a `None` feature gives `Err`.
 
-- [ ] T006 [P] [Found] [M] Test: revision bump points (D4, FR-006).
+- [x] T006 [P] [Found] [M] Test: revision bump points (D4, FR-006).
   - Files: `tests/native_model/test_revisions.py`
   - Needs: T002, T004
   - Wave: 2
@@ -191,7 +191,7 @@
 
 ## Phase 3: Story 1, evaluate a built model natively (priority: P1)
 
-- [ ] T010 [P] [US1] [M] Test: the Python class `NativeModel` (D3).
+- [x] T010 [P] [US1] [M] Test: the Python class `NativeModel` (D3).
   - Files: `tests/native_model/test_native_model_class.py`
   - Needs: T003, T004
   - Wave: 2
@@ -209,7 +209,7 @@
     other than the next index raises; `model_ids` dtype is int64;
     `feature_gradients` returns `(array (N, 3), int)`.
 
-- [ ] T011 [P] [US1] [M] Test: native evaluation of the analytic cases, the switch and pickle (FR-002, FR-008, FR-011).
+- [x] T011 [P] [US1] [M] Test: native evaluation of the analytic cases, the switch and pickle (FR-002, FR-008, FR-011).
   - Files: `tests/native_model/test_evaluation.py`, `tests/native_model/test_settings.py`, `tests/native_model/test_pickle.py`
   - Needs: T004
   - Wave: 2
@@ -324,7 +324,7 @@
 
 ## Phase 5: Story 3, change, then evaluate again (priority: P1)
 
-- [ ] T017 [P] [US3] [M] Test: change scenarios against a model built from the start (SC-005, FR-012, OP5).
+- [x] T017 [P] [US3] [M] Test: change scenarios against a model built from the start (SC-005, FR-012, OP5).
   - Files: `tests/native_model/test_changes.py`
   - Needs: T004
   - Wave: 2
