@@ -5,12 +5,19 @@
 use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::{PyDict, PyList};
 
 use crate::fault::{
     BlockSettings, Extension, Fault, FaultChain, GridField, Profile, Profile1, Region, Side,
 };
+use crate::model::build::{
+    BuildReport, Data, Equality, FaultShell, FeatureShell, Grid, Inputs, Job, NativeBuildError,
+    Orthogonal, Pairs, Reference, Rows, Table, Target,
+};
 use crate::model::{Bounds, Feature, Group, Model, Unit};
+use loop_interpolation_core::{
+    BorderRegularisationWeights, Precision, RegularisationWeights, Settings,
+};
 use std::sync::Arc;
 
 // Fault kernel
@@ -86,17 +93,23 @@ fn indices(ctx: &str, key: &str, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResu
 
 /// Read a grid dict.
 fn parse_grid(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<GridField> {
+    parse_grid_with(ctx, v, true)
+}
+
+/// Read a grid dict. Without `values`, the key `values` is not allowed and the field has none.
+fn parse_grid_with(ctx: &str, v: &Bound<'_, PyAny>, with_values: bool) -> PyResult<GridField> {
+    let keys = [
+        "origin",
+        "nsteps",
+        "step_vector",
+        "local_origin",
+        "local_rotation",
+        "values",
+    ];
     let d = fields(
         ctx,
         as_dict(ctx, v)?,
-        &[
-            "origin",
-            "nsteps",
-            "step_vector",
-            "local_origin",
-            "local_rotation",
-            "values",
-        ],
+        &keys[..if with_values { 6 } else { 5 }],
     )?;
     let k = |i: usize, key: &str| need(ctx, key, &d[i]);
     let origin = fixed::<3>(ctx, "origin", &k(0, "origin")?)?;
@@ -131,8 +144,12 @@ fn parse_grid(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<GridField> {
         }
         _ => None,
     };
-    let values = floats(ctx, "values", &k(5, "values")?)?;
-    if values.len() != nsteps.iter().product::<usize>() {
+    let values = if with_values {
+        floats(ctx, "values", &k(5, "values")?)?
+    } else {
+        Vec::new()
+    };
+    if with_values && values.len() != nsteps.iter().product::<usize>() {
         return Err(bad(
             ctx,
             format!(
@@ -224,8 +241,33 @@ fn parse_region(ctx: &str, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Reg
     }
 }
 
-/// Read a fault dict.
+/// Read a fault dict. The frame is read as a list of 3 grids.
 fn parse_fault(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Fault> {
+    let (shell, ctx, frame) = parse_shell(i, v, nfaults)?;
+    let frame: Vec<Bound<'_, PyAny>> = frame
+        .extract()
+        .map_err(|_| bad(&ctx, "'frame' must be a list of 3 grids"))?;
+    if frame.len() != 3 {
+        return Err(bad(&ctx, "'frame' must be a list of 3 grids"));
+    }
+    let grid = |j: usize| parse_grid(&format!("{ctx} key 'frame'[{j}]"), &frame[j]);
+    Ok(Fault {
+        frame: [grid(0)?, grid(1)?, grid(2)?],
+        cutters: shell.cutters,
+        regions: shell.regions,
+        profile: shell.profile,
+        displacement: shell.displacement,
+        steps: shell.steps,
+    })
+}
+
+/// Read the parts of a fault dict that are not the frame. Return the shell (with index `i`),
+/// the text for errors and the value of the key `frame`.
+fn parse_shell<'py>(
+    i: usize,
+    v: &Bound<'py, PyAny>,
+    nfaults: usize,
+) -> PyResult<(FaultShell, String, Bound<'py, PyAny>)> {
     let probe = format!("faults[{i}]");
     let d = fields(
         &probe,
@@ -249,14 +291,6 @@ fn parse_fault(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Fault
     };
     let ctx = format!("fault {i} '{name}'");
     let k = |j: usize, key: &str| need(&ctx, key, &d[j]);
-    let frame: Vec<Bound<'_, PyAny>> = k(3, "frame")?
-        .extract()
-        .map_err(|_| bad(&ctx, "'frame' must be a list of 3 grids"))?;
-    if frame.len() != 3 {
-        return Err(bad(&ctx, "'frame' must be a list of 3 grids"));
-    }
-    let grid = |j: usize| parse_grid(&format!("{ctx} key 'frame'[{j}]"), &frame[j]);
-    let frame = [grid(0)?, grid(1)?, grid(2)?];
     let rctx = format!("{ctx} key 'regions'");
     let lists: Vec<Vec<Bound<'_, PyAny>>> = k(5, "regions")?
         .extract()
@@ -282,8 +316,8 @@ fn parse_fault(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Fault
         .ok()
         .filter(|&s| s > 0)
         .ok_or_else(|| bad(&ctx, "'steps' must be a positive integer"))?;
-    Ok(Fault {
-        frame,
+    let shell = FaultShell {
+        index: i,
         cutters: indices(&ctx, "cutters", &k(4, "cutters")?, nfaults)?,
         regions: [region(0)?, region(1)?, region(2)?],
         profile: Profile {
@@ -294,7 +328,9 @@ fn parse_fault(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Fault
         },
         displacement: float(&ctx, "displacement", &k(1, "displacement")?)?,
         steps,
-    })
+    };
+    let frame = k(3, "frame")?;
+    Ok((shell, ctx, frame))
 }
 
 /// Read the spec of a fault chain.
@@ -388,8 +424,12 @@ fn per_fault<T: Copy>(name: &str, a: &[T], n: usize) -> PyResult<()> {
 }
 
 fn read_sides(sides: &PyReadonlyArray1<'_, i8>, n: usize) -> PyResult<Vec<Side>> {
-    let s = sides.as_array().to_vec();
-    per_fault("sides", &s, n)?;
+    side_codes(&sides.as_array().to_vec(), n)
+}
+
+/// Read the side codes 2, 0, 1 and -1, one for each fault.
+fn side_codes(s: &[i8], n: usize) -> PyResult<Vec<Side>> {
+    per_fault("sides", s, n)?;
     s.iter()
         .map(|&v| match v {
             2 => Ok(Side::Free),
@@ -813,10 +853,465 @@ fn update_model(old: &Model, changes: &Bound<'_, PyAny>) -> PyResult<Model> {
     Ok(model)
 }
 
+// Native build
+// ---------------------------------------------------------------------------
+
+/// Read a 2-D float64 table with `cols` columns.
+fn table(ctx: &str, key: &str, v: &Bound<'_, PyAny>, cols: usize) -> PyResult<Table> {
+    let a = v.extract::<PyReadonlyArray2<'_, f64>>().map_err(|_| {
+        bad(
+            ctx,
+            format!("'{key}' must be a float64 array with 2 dimensions"),
+        )
+    })?;
+    if a.shape()[1] != cols {
+        return Err(bad(ctx, format!("'{key}' must have {cols} columns")));
+    }
+    Ok(Table {
+        cols,
+        values: a.as_array().iter().copied().collect(),
+    })
+}
+
+/// Read a list or an int64 array of row indices.
+fn row_list(ctx: &str, key: &str, v: &Bound<'_, PyAny>) -> PyResult<Vec<usize>> {
+    if let Ok(a) = v.extract::<PyReadonlyArray1<'_, i64>>() {
+        return a
+            .as_array()
+            .iter()
+            .map(|&i| usize::try_from(i).ok())
+            .collect::<Option<_>>()
+            .ok_or_else(|| bad(ctx, format!("'{key}' must have no negative index")));
+    }
+    v.extract::<Vec<usize>>()
+        .map_err(|_| bad(ctx, format!("'{key}' must be a list of row indices")))
+}
+
+/// Read `{"rows": ..., "weights": ...}`.
+fn parse_rows(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<Rows> {
+    let d = fields(ctx, as_dict(ctx, v)?, &["rows", "weights"])?;
+    Ok(Rows {
+        rows: row_list(ctx, "rows", &need(ctx, "rows", &d[0])?)?,
+        weights: floats(ctx, "weights", &need(ctx, "weights", &d[1])?)?,
+    })
+}
+
+/// Read the solver settings dict. A key that is not known raises `ValueError`.
+fn parse_settings(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<Settings> {
+    let mut s = Settings::default();
+    for (k, x) in as_dict(ctx, v)?.iter() {
+        let key: String = k.extract().map_err(|_| bad(ctx, "keys must be text"))?;
+        let uint = || {
+            x.extract::<u64>()
+                .map_err(|_| bad(ctx, format!("'{key}' must be a non-negative integer")))
+        };
+        match key.as_str() {
+            "precision" => {
+                s.precision = match x.extract::<String>().as_deref() {
+                    Ok("f64") => Precision::F64,
+                    Ok("f32") => Precision::F32,
+                    _ => return Err(bad(ctx, "'precision' must be \"f64\" or \"f32\"")),
+                }
+            }
+            "tol" => s.tol = float(ctx, &key, &x)?,
+            "max_iter" => s.max_iter = uint()? as usize,
+            "budget_bytes" => s.budget_bytes = if x.is_none() { None } else { Some(uint()?) },
+            "rho" => s.rho = float(ctx, &key, &x)?,
+            "inner_max_iter" => s.inner_max_iter = uint()? as usize,
+            "inner_tol" => s.inner_tol = float(ctx, &key, &x)?,
+            "admm_abs_tol" => s.admm_abs_tol = float(ctx, &key, &x)?,
+            "admm_rel_tol" => s.admm_rel_tol = float(ctx, &key, &x)?,
+            other => return Err(bad(ctx, format!("unknown setting '{other}'"))),
+        }
+    }
+    Ok(s)
+}
+
+/// Read the solver inputs of a job (the result of `problem_inputs`).
+fn parse_inputs(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<Inputs> {
+    let ctx = &format!("{ctx} key 'inputs'");
+    let d = fields(
+        ctx,
+        as_dict(ctx, v)?,
+        &[
+            "value",
+            "gradient",
+            "normal",
+            "tangent",
+            "interface",
+            "value_bound",
+            "pair_bound",
+            "regularisation",
+            "border",
+            "directional",
+            "ridge_factor",
+            "settings",
+        ],
+    )?;
+    let k = |i: usize, key: &str| need(ctx, key, &d[i]);
+    let rows = |i: usize, key: &str| parse_rows(&format!("{ctx} key '{key}'"), &k(i, key)?);
+    let interface = match &d[4] {
+        Some(v) if !v.is_none() => {
+            let c = &format!("{ctx} key 'interface'");
+            let f = fields(c, as_dict(c, v)?, &["rows", "weight"])?;
+            Some((
+                row_list(c, "rows", &need(c, "rows", &f[0])?)?,
+                float(c, "weight", &need(c, "weight", &f[1])?)?,
+            ))
+        }
+        Some(_) => None,
+        None => return Err(bad(ctx, "missing key 'interface'")),
+    };
+    let pc = &format!("{ctx} key 'pair_bound'");
+    let pd = fields(
+        pc,
+        as_dict(pc, &k(6, "pair_bound")?)?,
+        &["a", "b", "lower", "upper", "weights"],
+    )?;
+    let pf = |i: usize, key: &str| floats(pc, key, &need(pc, key, &pd[i])?);
+    let pair_bound = Pairs {
+        a: row_list(pc, "a", &need(pc, "a", &pd[0])?)?,
+        b: row_list(pc, "b", &need(pc, "b", &pd[1])?)?,
+        lower: pf(2, "lower")?,
+        upper: pf(3, "upper")?,
+        weights: pf(4, "weights")?,
+    };
+    let rc = &format!("{ctx} key 'regularisation'");
+    let r = fields(
+        rc,
+        as_dict(rc, &k(7, "regularisation")?)?,
+        &["dxx", "dyy", "dzz", "dxy", "dxz", "dyz"],
+    )?;
+    let rf = |i: usize, key: &str| float(rc, key, &need(rc, key, &r[i])?);
+    let regularisation = RegularisationWeights {
+        dxx: rf(0, "dxx")?,
+        dyy: rf(1, "dyy")?,
+        dzz: rf(2, "dzz")?,
+        dxy: rf(3, "dxy")?,
+        dxz: rf(4, "dxz")?,
+        dyz: rf(5, "dyz")?,
+    };
+    let bc = &format!("{ctx} key 'border'");
+    let b = fields(bc, as_dict(bc, &k(8, "border")?)?, &["dx", "dy", "dz"])?;
+    let bf = |i: usize, key: &str| float(bc, key, &need(bc, key, &b[i])?);
+    let border = BorderRegularisationWeights {
+        dx: bf(0, "dx")?,
+        dy: bf(1, "dy")?,
+        dz: bf(2, "dz")?,
+    };
+    let dc = &format!("{ctx} key 'directional'");
+    let items: Vec<Bound<'_, PyAny>> = k(9, "directional")?
+        .extract()
+        .map_err(|_| bad(dc, "must be a list"))?;
+    let directional = items
+        .iter()
+        .map(|x| {
+            let f = fields(dc, as_dict(dc, x)?, &["vectors", "weight"])?;
+            Ok((
+                floats(dc, "vectors", &need(dc, "vectors", &f[0])?)?,
+                float(dc, "weight", &need(dc, "weight", &f[1])?)?,
+            ))
+        })
+        .collect::<PyResult<_>>()?;
+    let ridge_factor = match &d[10] {
+        Some(v) if !v.is_none() => Some(float(ctx, "ridge_factor", v)?),
+        Some(_) => None,
+        None => return Err(bad(ctx, "missing key 'ridge_factor'")),
+    };
+    Ok(Inputs {
+        value: rows(0, "value")?,
+        gradient: rows(1, "gradient")?,
+        normal: rows(2, "normal")?,
+        tangent: rows(3, "tangent")?,
+        interface,
+        value_bound: rows(5, "value_bound")?,
+        pair_bound,
+        regularisation,
+        border,
+        directional,
+        ridge_factor,
+        settings: parse_settings(&format!("{ctx} key 'settings'"), &k(11, "settings")?)?,
+    })
+}
+
+/// Read the 7 data tables of a job.
+fn parse_data(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<Data> {
+    let ctx = &format!("{ctx} key 'data'");
+    let keys = [
+        "value",
+        "gradient",
+        "normal",
+        "tangent",
+        "interface",
+        "inequality",
+        "inequality_pairs",
+    ];
+    let cols = [5, 7, 7, 7, 5, 5, 4];
+    let d = fields(ctx, as_dict(ctx, v)?, &keys)?;
+    let t = |i: usize| table(ctx, keys[i], &need(ctx, keys[i], &d[i])?, cols[i]);
+    Ok(Data {
+        value: t(0)?,
+        gradient: t(1)?,
+        normal: t(2)?,
+        tangent: t(3)?,
+        interface: t(4)?,
+        inequality: t(5)?,
+        inequality_pairs: t(6)?,
+    })
+}
+
+/// Read an index of a feature or a fault.
+fn plain_index(ctx: &str, key: &str, v: &Bound<'_, PyAny>) -> PyResult<usize> {
+    v.extract::<usize>()
+        .map_err(|_| bad(ctx, format!("'{key}' must be a non-negative integer")))
+}
+
+/// Read a job target or a reference: `{"feature": i}` or `{"fault": k, "coordinate": c}`.
+fn parse_target(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<Reference> {
+    let d = fields(ctx, as_dict(ctx, v)?, &["feature", "fault", "coordinate"])?;
+    match (&d[0], &d[1], &d[2]) {
+        (Some(f), None, None) => Ok(Reference::Feature(plain_index(ctx, "feature", f)?)),
+        (None, Some(f), Some(c)) => Ok(Reference::FaultMember {
+            fault: plain_index(ctx, "fault", f)?,
+            coordinate: plain_index(ctx, "coordinate", c)?,
+        }),
+        _ => Err(bad(ctx, "use 'feature', or 'fault' and 'coordinate'")),
+    }
+}
+
+/// Read a (N, 3) array of points as a flat list of floats.
+fn flat_points(ctx: &str, key: &str, v: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
+    Ok(table(ctx, key, v, 3)?.values)
+}
+
+/// Read one job dict.
+fn parse_job(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Job> {
+    let probe = format!("jobs[{i}]");
+    let d = fields(
+        &probe,
+        as_dict(&probe, v)?,
+        &[
+            "target",
+            "name",
+            "grid",
+            "faults",
+            "vector_faults",
+            "data",
+            "inputs",
+            "orthogonal",
+            "equality",
+            "warm_start",
+            "feature",
+        ],
+    )?;
+    let name: String = need(&probe, "name", &d[1])?
+        .extract()
+        .map_err(|_| bad(&probe, "'name' must be text"))?;
+    let ctx = format!("job {i} '{name}'");
+    let k = |j: usize, key: &str| need(&ctx, key, &d[j]);
+    let target = match parse_target(&format!("{ctx} key 'target'"), &k(0, "target")?)? {
+        Reference::Feature(i) => Target::Feature(i),
+        Reference::FaultMember { fault, coordinate } => Target::FaultMember { fault, coordinate },
+    };
+    let gf = parse_grid_with(&format!("{ctx} key 'grid'"), &k(2, "grid")?, false)?;
+    let grid = Grid {
+        origin: gf.origin,
+        nsteps: gf.nsteps,
+        step_vector: gf.step_vector,
+        local_origin: gf.local_origin,
+        local_rotation: gf.local_rotation,
+    };
+    let list = |j: usize, key: &str| -> PyResult<Vec<Bound<'_, PyAny>>> {
+        k(j, key)?
+            .extract()
+            .map_err(|_| bad(&ctx, format!("'{key}' must be a list")))
+    };
+    let oc = format!("{ctx} key 'orthogonal'");
+    let orthogonal = list(7, "orthogonal")?
+        .iter()
+        .map(|o| {
+            let f = fields(
+                &oc,
+                as_dict(&oc, o)?,
+                &["reference", "points", "weight", "scale"],
+            )?;
+            Ok(Orthogonal {
+                reference: parse_target(&oc, &need(&oc, "reference", &f[0])?)?,
+                points: flat_points(&oc, "points", &need(&oc, "points", &f[1])?)?,
+                weight: float(&oc, "weight", &need(&oc, "weight", &f[2])?)?,
+                scale: float(&oc, "scale", &need(&oc, "scale", &f[3])?)?,
+            })
+        })
+        .collect::<PyResult<_>>()?;
+    let ec = format!("{ctx} key 'equality'");
+    let equality = list(8, "equality")?
+        .iter()
+        .map(|e| {
+            let f = fields(
+                &ec,
+                as_dict(&ec, e)?,
+                &["host", "scale", "weight", "surface_points"],
+            )?;
+            let pts = flat_points(&ec, "surface_points", &need(&ec, "surface_points", &f[3])?)?;
+            Ok(Equality {
+                host: plain_index(&ec, "host", &need(&ec, "host", &f[0])?)?,
+                scale: float(&ec, "scale", &need(&ec, "scale", &f[1])?)?,
+                weight: float(&ec, "weight", &need(&ec, "weight", &f[2])?)?,
+                surface_points: pts.as_chunks::<3>().0.to_vec(),
+            })
+        })
+        .collect::<PyResult<_>>()?;
+    let feature = match &d[10] {
+        Some(f) if !f.is_none() => {
+            let c = format!("{ctx} key 'feature'");
+            let f = fields(&c, as_dict(&c, f)?, &["faults", "regions"])?;
+            let regions: Vec<Bound<'_, PyAny>> = need(&c, "regions", &f[1])?
+                .extract()
+                .map_err(|_| bad(&c, "'regions' must be a list"))?;
+            Some(FeatureShell {
+                order: indices(&c, "faults", &need(&c, "faults", &f[0])?, nfaults)?,
+                regions: regions
+                    .iter()
+                    .map(|r| parse_region(&c, r, nfaults))
+                    .collect::<PyResult<_>>()?,
+            })
+        }
+        _ => None,
+    };
+    Ok(Job {
+        target,
+        name,
+        grid,
+        order: indices(&ctx, "faults", &k(3, "faults")?, nfaults)?,
+        vector_order: indices(&ctx, "vector_faults", &k(4, "vector_faults")?, nfaults)?,
+        data: parse_data(&ctx, &k(5, "data")?)?,
+        inputs: parse_inputs(&ctx, &k(6, "inputs")?)?,
+        orthogonal,
+        equality,
+        warm_start: k(9, "warm_start")?
+            .extract()
+            .map_err(|_| bad(&ctx, "'warm_start' must be a bool"))?,
+        feature,
+    })
+}
+
+/// Make a float64 (n, cols) array from a table.
+fn table_array<'py>(py: Python<'py>, t: Table, cols: usize) -> PyResult<Bound<'py, PyAny>> {
+    let n = t.values.len().checked_div(cols).unwrap_or(0);
+    Ok(PyArray1::from_vec(py, t.values)
+        .reshape([n, cols])?
+        .into_any())
+}
+
+/// Make the report dict of one job.
+fn report_dict<'py>(py: Python<'py>, r: BuildReport) -> PyResult<Bound<'py, PyDict>> {
+    let d = PyDict::new(py);
+    let target = PyDict::new(py);
+    match r.target {
+        Target::Feature(i) => target.set_item("feature", i)?,
+        Target::FaultMember { fault, coordinate } => {
+            target.set_item("fault", fault)?;
+            target.set_item("coordinate", coordinate)?;
+        }
+    }
+    d.set_item("target", target)?;
+    d.set_item("name", r.name)?;
+    d.set_item("converged", r.converged)?;
+    d.set_item("iterations", r.iterations)?;
+    d.set_item("residual", r.residual)?;
+    d.set_item("warm_start", r.warm_start)?;
+    d.set_item("seconds", r.seconds)?;
+    d.set_item("warnings", r.warnings)?;
+    let excluded = PyDict::new(py);
+    for (name, n) in r.excluded {
+        excluded.set_item(name, n)?;
+    }
+    d.set_item("excluded", excluded)?;
+    let data = PyDict::new(py);
+    let x = r.data;
+    for (key, t) in [
+        ("value", x.value),
+        ("gradient", x.gradient),
+        ("normal", x.normal),
+        ("tangent", x.tangent),
+        ("interface", x.interface),
+        ("inequality", x.inequality),
+        ("inequality_pairs", x.inequality_pairs),
+    ] {
+        let cols = t.cols;
+        data.set_item(key, table_array(py, t, cols)?)?;
+    }
+    d.set_item("data", data)?;
+    d.set_item("values", PyArray1::from_vec(py, r.values))?;
+    Ok(d)
+}
+
+/// Make the Python error of a failed build. The text names the job.
+fn build_error(e: NativeBuildError) -> PyErr {
+    match e {
+        NativeBuildError::Cycle(names) => PyValueError::new_err(format!(
+            "dependency cycle between jobs: {}",
+            names.join(", ")
+        )),
+        NativeBuildError::Invalid { job, reason } => {
+            PyValueError::new_err(format!("job '{job}': {reason}"))
+        }
+        NativeBuildError::Solve { job, reason } => {
+            PyRuntimeError::new_err(format!("job '{job}': {reason}"))
+        }
+    }
+}
+
+/// Apply `f` to each point. Use the pool with the feature `parallel` for a large batch.
+fn par_map<T: Send>(
+    points: &[[f64; 3]],
+    threads: usize,
+    f: impl Fn([f64; 3]) -> T + Sync + Send,
+) -> Vec<T> {
+    #[cfg(feature = "parallel")]
+    if points.len() >= crate::model::PAR_MIN_POINTS {
+        use rayon::prelude::*;
+        return crate::fault::pool::pool(threads)
+            .install(|| points.par_iter().map(|&p| f(p)).collect());
+    }
+    let _ = threads;
+    points.iter().map(|&p| f(p)).collect()
+}
+
 /// A snapshot of a model for native evaluation. It is read only after it is made.
 #[pyclass(name = "NativeModel", frozen)]
 struct PyNativeModel {
     inner: Model,
+}
+
+impl PyNativeModel {
+    /// The feature at `index`, or an error text.
+    fn feature_of(&self, index: usize) -> Result<&Feature, String> {
+        match self.inner.features.get(index) {
+            Some(Some(f)) => Ok(f),
+            Some(None) => Err(format!("feature {index} is not supported")),
+            None => Err(format!("feature index {index} is out of range")),
+        }
+    }
+
+    /// The sides and the restored flags of a call. `None`: free and not restored.
+    fn state(
+        &self,
+        sides: Option<Vec<i8>>,
+        restored: Option<Vec<bool>>,
+    ) -> PyResult<Option<(Vec<Side>, Vec<bool>)>> {
+        if sides.is_none() && restored.is_none() {
+            return Ok(None);
+        }
+        let n = self.inner.chain.faults.len();
+        let sides = match sides {
+            Some(s) => side_codes(&s, n)?,
+            None => vec![Side::Free; n],
+        };
+        let restored = restored.unwrap_or_else(|| vec![false; n]);
+        per_fault("restored", &restored, n)?;
+        Ok(Some((sides, restored)))
+    }
 }
 
 #[pymethods]
@@ -849,38 +1344,195 @@ impl PyNativeModel {
     }
 
     /// Return the values of a feature at the points. Return an (N,) array.
+    ///
+    /// `sides` (codes 2, 0, 1, -1) and `restored` have one value for each fault.
+    /// `None` means free and not restored.
+    #[pyo3(signature = (feature, points, threads, sides=None, restored=None))]
     fn feature_values<'py>(
         &self,
         py: Python<'py>,
         feature: usize,
         points: PyReadonlyArray2<'py, f64>,
         threads: usize,
+        sides: Option<Vec<i8>>,
+        restored: Option<Vec<bool>>,
     ) -> PyResult<Bound<'py, PyArray1<f64>>> {
         let pts = read_points(&points)?;
-        let out = guarded(py, || self.inner.feature_values(feature, &pts, threads))?
-            .map_err(PyValueError::new_err)?;
+        let state = self.state(sides, restored)?;
+        let out = guarded(py, || match &state {
+            None => self.inner.feature_values(feature, &pts, threads),
+            Some((sides, restored)) => {
+                let f = self.feature_of(feature)?;
+                Ok(par_map(&pts, threads, |p| {
+                    self.inner.feature_value(f, p, sides, restored)
+                }))
+            }
+        })?
+        .map_err(PyValueError::new_err)?;
         Ok(PyArray1::from_vec(py, out))
     }
 
     /// Return the gradients of a feature at the points and the count of points that
     /// straddle a fault. Return a tuple of an (N, 3) array and an int.
+    ///
+    /// `sides` and `restored` are as in `feature_values`.
+    #[pyo3(signature = (feature, points, scale, threads, sides=None, restored=None))]
     fn feature_gradients<'py>(
         &self,
-        py: Python<'py>,
         feature: usize,
         points: PyReadonlyArray2<'py, f64>,
         scale: f64,
         threads: usize,
+        sides: Option<Vec<i8>>,
+        restored: Option<Vec<bool>>,
     ) -> PyResult<(Bound<'py, PyAny>, usize)> {
+        let py = points.py();
         if !(scale.is_finite() && scale > 0.0) {
             return Err(PyValueError::new_err("'scale' must be finite and > 0"));
         }
         let pts = read_points(&points)?;
-        let (out, count) = guarded(py, || {
-            self.inner.feature_gradients(feature, &pts, scale, threads)
+        let state = self.state(sides, restored)?;
+        let (out, count) = guarded(py, || match &state {
+            None => self.inner.feature_gradients(feature, &pts, scale, threads),
+            Some((sides, restored)) => {
+                let f = self.feature_of(feature)?;
+                let jumping: Vec<bool> = (0..self.inner.chain.faults.len())
+                    .map(|i| f.order.contains(&i))
+                    .collect();
+                let (mut grads, count) = crate::fault::gradient::feature_gradient_threads(
+                    &self.inner.chain,
+                    &f.field,
+                    &pts,
+                    &f.order,
+                    sides,
+                    restored,
+                    &jumping,
+                    scale,
+                    threads,
+                );
+                for (g, &p) in grads.iter_mut().zip(&pts) {
+                    let inside = f
+                        .regions
+                        .iter()
+                        .all(|r| r.contains(&self.inner.chain, p, sides, restored));
+                    if !inside {
+                        *g = [f64::NAN; 3];
+                    }
+                }
+                Ok((grads, count))
+            }
         })?
         .map_err(PyValueError::new_err)?;
         Ok((rows_array(py, out)?, count))
+    }
+
+    /// Move the points through the faults in `order`. Return an (N, 3) array.
+    ///
+    /// `sides` and `restored` have one value for each fault.
+    fn restore<'py>(
+        &self,
+        order: Vec<i64>,
+        points: PyReadonlyArray2<'py, f64>,
+        reverse: bool,
+        sides: Vec<i8>,
+        restored: Vec<bool>,
+        threads: usize,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let py = points.py();
+        let n = self.inner.chain.faults.len();
+        let pts = read_points(&points)?;
+        let sides = side_codes(&sides, n)?;
+        per_fault("restored", &restored, n)?;
+        let order = order
+            .iter()
+            .map(|&i| {
+                usize::try_from(i).ok().filter(|&i| i < n).ok_or_else(|| {
+                    PyValueError::new_err(format!(
+                        "'order' has index {i}; the model has {n} faults"
+                    ))
+                })
+            })
+            .collect::<PyResult<Vec<_>>>()?;
+        let out = guarded(py, || {
+            self.inner
+                .chain
+                .restore_batch(&order, &pts, reverse, &sides, &restored, threads)
+        })?;
+        rows_array(py, out)
+    }
+
+    /// Build the jobs in dependency order. Return a new model and one report dict for each
+    /// job. This model does not change. A bad job raises `ValueError`; a solver error
+    /// raises `RuntimeError`.
+    ///
+    /// A fault dict is a 007 fault dict with `"frame": None`. Its model index is the key
+    /// `index`; without the key, the position in the sorted fault targets of the jobs.
+    fn build_features<'py>(
+        &self,
+        py: Python<'py>,
+        jobs: Vec<Bound<'py, PyAny>>,
+        faults: Vec<Bound<'py, PyAny>>,
+        threads: usize,
+    ) -> PyResult<(Self, Bound<'py, PyList>)> {
+        // The fault indices of the jobs, for shells with no `index` key.
+        let mut targets: Vec<usize> = jobs
+            .iter()
+            .filter_map(|j| {
+                let t = j.cast::<PyDict>().ok()?.get_item("target").ok()??;
+                t.cast::<PyDict>()
+                    .ok()?
+                    .get_item("fault")
+                    .ok()??
+                    .extract()
+                    .ok()
+            })
+            .collect();
+        targets.sort_unstable();
+        targets.dedup();
+        let mut indexes = Vec::with_capacity(faults.len());
+        let mut plain = Vec::with_capacity(faults.len());
+        for (i, f) in faults.iter().enumerate() {
+            // Take the key out of a copy: the fault parser has a closed key set.
+            let copy = as_dict("faults", f)?.copy()?;
+            let index = match copy.get_item("index")? {
+                Some(v) => {
+                    copy.del_item("index")?;
+                    plain_index(&format!("faults[{i}]"), "index", &v)?
+                }
+                None => *targets.get(i).ok_or_else(|| {
+                    bad(&format!("faults[{i}]"), "has no fault target in the jobs")
+                })?,
+            };
+            indexes.push(index);
+            plain.push(copy);
+        }
+        let nfaults = self
+            .inner
+            .chain
+            .faults
+            .len()
+            .max(indexes.iter().map(|i| i + 1).max().unwrap_or(0));
+        let mut shells = Vec::with_capacity(faults.len());
+        for (i, f) in plain.iter().enumerate() {
+            let (mut shell, ctx, frame) = parse_shell(i, f, nfaults)?;
+            if !frame.is_none() {
+                return Err(bad(&ctx, "'frame' must be None"));
+            }
+            shell.index = indexes[i];
+            shells.push(shell);
+        }
+        let jobs = jobs
+            .iter()
+            .enumerate()
+            .map(|(i, j)| parse_job(i, j, nfaults))
+            .collect::<PyResult<Vec<_>>>()?;
+        let (model, reports) = guarded(py, || self.inner.build_features(jobs, shells, threads))?
+            .map_err(build_error)?;
+        let list = PyList::empty(py);
+        for r in reports {
+            list.append(report_dict(py, r)?)?;
+        }
+        Ok((Self { inner: model }, list))
     }
 
     /// Return the unit id at each point, -1 if none. Return an (N,) int64 array.
@@ -919,7 +1571,7 @@ fn loop_model_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyFaultChain>()?;
     m.add_class::<PyGridField>()?;
     m.add_class::<PyNativeModel>()?;
-    m.add("NATIVE_MODEL_VERSION", 1)?;
+    m.add("NATIVE_MODEL_VERSION", 2)?;
     m.add("FAULT_KERNEL_VERSION", 1)?;
     Ok(())
 }

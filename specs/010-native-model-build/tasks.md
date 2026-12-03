@@ -188,7 +188,7 @@
     converge: <n> iterations, residual <r>."`. A `CoreError` gives
     `Solve { job, reason }` and no new snapshot.
 
-- [ ] T009 [Found] [M] Rust: Python methods `build_features`, `restore` and `sides` arguments; version 2 (D8).
+- [x] T009 [Found] [M] Rust: Python methods `build_features`, `restore` and `sides` arguments; version 2 (D8).
   - Files: `packages/loop_model_core/src/python.rs`
   - Needs: T008
   - Wave: 5
@@ -352,7 +352,7 @@
 ## Phase 6: Update orchestration and gate
 
 - [ ] T018 [US1] [M] Python: native build in `GeologicalModel.update()` (D9, FR-003, FR-004, FR-009, OP4).
-  - Files: `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/core/_native_model.py`
+  - Files: `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/core/_native_model.py`, `tests/native_model/test_native_model_class.py`
   - Needs: T014, T015, T016, T017
   - Wave: 7
   - Done when: `pytest tests/native_build -q` passes (not `golden_slow`), and `pytest tests/native_model -q` passes.
@@ -362,7 +362,7 @@
     `__setstate__`; not pickled differently). `_native_model.py`: add
     `adopt(model, native, built) -> None` (a new `_State` with the built
     entries at their revision after the write-back; epoch
-    `current_epoch()`); `REQUIRED_NATIVE_MODEL_VERSION = 2`. The build
+    `current_epoch()`); `REQUIRED_NATIVE_MODEL_VERSION = 2`; in `tests/native_model/test_native_model_class.py` `test_version` asserts 2 (T009 raised the extension to 2). The build
     of `_native_build.build(model, features)` holds the walk and the
     flush; `update()` calls it. On an exception: restore `model._native`,
     each saved `c` and up-to-date flag, mark the rebuilt builders stale
