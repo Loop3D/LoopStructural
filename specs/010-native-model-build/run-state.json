@@ -59,6 +59,12 @@
       "base": "b785d406373d0987cc0d469f3e74a8fbc0950927",
       "commit": "6124dd211c13e36ae3bda74462b5103d3acfff18",
       "review": "pass"
+    },
+    {
+      "wave": 6,
+      "base": "6124dd211c13e36ae3bda74462b5103d3acfff18",
+      "commit": "9dc686181fe496db8de04589e79666591e6bc247",
+      "review": "pass (round 2)"
     }
   ],
   "runs": {
@@ -194,7 +200,8 @@
       "W5: fault shell error texts name no job/index",
       "W5: sides/restored variants duplicate eval.rs logic",
       "W6: _equality_rows host evaluation before adopt",
-      "W6: 'fresh parent' branch of _guard untested"
+      "W6: 'fresh parent' branch of _guard untested",
+      "W6: _fresh false for FaultBuilder parents (unconformity over faulted parent falls back to Python); use GeologicalFeature._first_stale; test_make_job weak assertion"
     ]
   }
 }
