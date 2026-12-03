@@ -50,11 +50,7 @@ pub fn orthogonal_rows(model: &Model, grid: &Grid, spec: &Orthogonal) -> Vec<f64
     let sides = vec![Side::Free; n];
     let restored = vec![false; n];
     let jumping: Vec<bool> = (0..n).map(|i| order.contains(&i)).collect();
-    let local: Vec<[f64; 3]> = spec
-        .points
-        .chunks_exact(3)
-        .map(|c| [c[0], c[1], c[2]])
-        .collect();
+    let local: Vec<[f64; 3]> = spec.points.as_chunks::<3>().0.to_vec();
     let world: Vec<[f64; 3]> = local.iter().map(|&p| to_world(grid, p)).collect();
     let (grads, _) = crate::fault::gradient::feature_gradient_threads(
         chain, field, &world, order, &sides, &restored, &jumping, spec.scale, 0,
