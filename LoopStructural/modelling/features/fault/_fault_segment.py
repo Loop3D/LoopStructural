@@ -27,6 +27,15 @@ class FaultSegment(StructuralFrame):
     Class for representing a slip event of a fault
     """
 
+    _TRACKED_ATTRIBUTES = StructuralFrame._TRACKED_ATTRIBUTES | {
+        "displacement",
+        "steps",
+        "_faultfunction",
+        "fault_offset",
+        "splay",
+        "abut",
+    }
+
     def __init__(
         self,
         name: str,

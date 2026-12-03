@@ -20,6 +20,12 @@
   {
    "wave": 3,
    "base": "1fc2fc2a5591031e0ce91d5afdede09d2532e387",
+   "commit": "6de9e8b1c4bb508f4422c7328de22da09f25532e",
+   "review": "pass"
+  },
+  {
+   "wave": 4,
+   "base": "6de9e8b1c4bb508f4422c7328de22da09f25532e",
    "commit": null,
    "review": "pending"
   }
@@ -90,6 +96,18 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T009": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T012": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -105,7 +123,8 @@
    "w2: test_nan_and_outside_points_equal lacks native-ran assert",
    "w2: test_changes helper keys build_arguments['regularisation'] / model['fault'] unchecked",
    "w2: test_revisions shares module-level model",
-   "w2: D11 no-change epoch + _RevisionList cases not covered"
+   "w2: D11 no-change epoch + _RevisionList cases not covered",
+   "T009 deviation from plan D4: profile __setattr__ skips up_to_date only when True (add_cstr sets False); shared regions list bumps only first owner (frame)"
   ]
  },
  "baseline_ruff_errors": 34

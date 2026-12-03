@@ -169,7 +169,7 @@
     the setter; keep them. Name the test filter words in the test names of
     T006 if they differ.
 
-- [ ] T009 [Found] [M] Bump revisions in features, faults, profiles and builders (D4).
+- [x] T009 [Found] [M] Bump revisions in features, faults, profiles and builders (D4).
   - Files: `LoopStructural/modelling/core/_change_tracking.py`, `LoopStructural/modelling/features/_base_geological_feature.py`, `LoopStructural/modelling/features/fault/_fault_segment.py`, `LoopStructural/modelling/features/_unconformity_feature.py`, `LoopStructural/modelling/features/_structural_frame.py`, `LoopStructural/modelling/features/fault/_fault_function.py`, `LoopStructural/modelling/features/builders/_base_builder.py`
   - Needs: T008
   - Wave: 4
@@ -227,7 +227,7 @@
     `NATIVE_MODEL_VERSION = 99` (one warning, Python path) each give
     `model._native is None` after an evaluation. `test_pickle.py`: D11 row.
 
-- [ ] T012 [US1] [M] Rust: the Python class `NativeModel` (D3).
+- [x] T012 [US1] [M] Rust: the Python class `NativeModel` (D3).
   - Files: `packages/loop_model_core/src/python.rs`
   - Needs: T007, T010
   - Wave: 4

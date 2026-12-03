@@ -1,5 +1,7 @@
 from contextvars import ContextVar
 
+from loop_common._revision_counter import bump_revision
+
 from LoopStructural.utils import getLogger
 
 logger = getLogger(__name__)
@@ -13,6 +15,20 @@ _CHECKED: ContextVar = ContextVar("loopstructural_builders_checked", default=Non
 
 
 class BaseBuilder:
+    _revision: int = 0
+    _up_to_date_flag: bool = False
+
+    @property
+    def _up_to_date(self) -> bool:
+        return self._up_to_date_flag
+
+    @_up_to_date.setter
+    def _up_to_date(self, value: bool) -> None:
+        # a new build result (False to True) and a stale mark both change the entry
+        if not value or not self._up_to_date_flag:
+            self._revision = bump_revision()
+        self._up_to_date_flag = value
+
     def __init__(self, model, name: str = "Feature"):
         """Base builder that provides a template for
         implementing different builders.

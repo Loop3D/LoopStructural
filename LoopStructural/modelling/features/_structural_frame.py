@@ -14,6 +14,8 @@ logger = getLogger(__name__)
 
 
 class StructuralFrame(BaseFeature):
+    _TRACKED_ATTRIBUTES = BaseFeature._TRACKED_ATTRIBUTES | {"features"}
+
     @public_api(tier="stable")
     def __init__(self, name: str, features: list, fold=None, model=None):
         """

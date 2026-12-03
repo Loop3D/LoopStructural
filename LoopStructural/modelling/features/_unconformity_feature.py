@@ -6,6 +6,8 @@ from ...modelling.features import FeatureType, GeologicalFeature
 class UnconformityFeature(GeologicalFeature):
     """ """
 
+    _TRACKED_ATTRIBUTES = GeologicalFeature._TRACKED_ATTRIBUTES | {"value", "sign", "parent"}
+
     def __init__(self, feature: GeologicalFeature, value: float, sign=True, onlap=False):
         """
 

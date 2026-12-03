@@ -1,6 +1,6 @@
 //! Python bindings (PyO3) for the fault kernel. Compiled only with the feature `python`.
 //!
-//! The module `loop_model_core` has two classes, `FaultChain` and `GridField`.
+//! The module `loop_model_core` has three classes: `FaultChain`, `GridField` and `NativeModel`.
 
 use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
@@ -10,6 +10,8 @@ use pyo3::types::PyDict;
 use crate::fault::{
     BlockSettings, Extension, Fault, FaultChain, GridField, Profile, Profile1, Region, Side,
 };
+use crate::model::{Bounds, Feature, Group, Model, Unit};
+use std::sync::Arc;
 
 // Fault kernel
 // ---------------------------------------------------------------------------
@@ -597,10 +599,327 @@ impl PyGridField {
     }
 }
 
+/// Read a feature dict.
+fn parse_feature(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Feature> {
+    let probe = format!("features[{i}]");
+    let d = fields(
+        &probe,
+        as_dict(&probe, v)?,
+        &["name", "field", "faults", "regions"],
+    )?;
+    let name: String = match &d[0] {
+        Some(n) => n
+            .extract()
+            .map_err(|_| bad(&probe, "'name' must be text"))?,
+        None => String::new(),
+    };
+    let ctx = format!("feature {i} '{name}'");
+    let regions: Vec<Bound<'_, PyAny>> = need(&ctx, "regions", &d[3])?
+        .extract()
+        .map_err(|_| bad(&ctx, "'regions' must be a list"))?;
+    Ok(Feature {
+        name,
+        field: parse_grid(&format!("{ctx} key 'field'"), &need(&ctx, "field", &d[1])?)?,
+        order: indices(&ctx, "faults", &need(&ctx, "faults", &d[2])?, nfaults)?,
+        regions: regions
+            .iter()
+            .map(|r| parse_region(&format!("{ctx} key 'regions'"), r, nfaults))
+            .collect::<PyResult<_>>()?,
+    })
+}
+
+/// Read the groups list.
+fn parse_groups(v: &Bound<'_, PyAny>, nfeatures: usize) -> PyResult<Vec<Group>> {
+    let items: Vec<Bound<'_, PyAny>> = v
+        .extract()
+        .map_err(|_| bad("spec", "'groups' must be a list"))?;
+    items
+        .iter()
+        .enumerate()
+        .map(|(i, g)| {
+            let ctx = format!("groups[{i}]");
+            let d = fields(&ctx, as_dict(&ctx, g)?, &["feature", "units"])?;
+            let feature = match &d[0] {
+                Some(f) if !f.is_none() => Some(index(&ctx, "feature", f, nfeatures)?),
+                Some(_) => None,
+                None => return Err(bad(&ctx, "missing key 'feature'")),
+            };
+            let rows: Vec<Vec<f64>> = need(&ctx, "units", &d[1])?
+                .extract()
+                .map_err(|_| bad(&ctx, "'units' must be a list of [min, max, id]"))?;
+            let units = rows
+                .iter()
+                .map(|r| match r[..] {
+                    [min, max, id] if id.fract() == 0.0 => Ok(Unit {
+                        min,
+                        max,
+                        id: id as i64,
+                    }),
+                    _ => Err(bad(&ctx, "'units' must be a list of [min, max, id]")),
+                })
+                .collect::<PyResult<_>>()?;
+            Ok(Group { feature, units })
+        })
+        .collect()
+}
+
+/// Read a bounds dict.
+fn parse_bounds(v: &Bound<'_, PyAny>) -> PyResult<Bounds> {
+    let ctx = "key 'bounds'";
+    let d = fields(ctx, as_dict(ctx, v)?, &["origin", "maximum"])?;
+    Ok(Bounds {
+        origin: fixed::<3>(ctx, "origin", &need(ctx, "origin", &d[0])?)?,
+        maximum: fixed::<3>(ctx, "maximum", &need(ctx, "maximum", &d[1])?)?,
+    })
+}
+
+/// The entries of a changes dict by index, and the new count.
+type Changes<'py> = (Vec<(usize, Bound<'py, PyAny>)>, usize);
+
+/// Read the integer keys of a dict in increasing order. With `old` entries, a key
+/// is a replace (below the count) or the next index (append); the new count is returned.
+fn change_keys<'py>(ctx: &str, v: &Bound<'py, PyAny>, old: usize) -> PyResult<Changes<'py>> {
+    let mut items: Vec<(usize, Bound<'py, PyAny>)> = as_dict(ctx, v)?
+        .iter()
+        .map(|(k, x)| {
+            k.extract::<usize>()
+                .map(|k| (k, x))
+                .map_err(|_| bad(ctx, "keys must be integers"))
+        })
+        .collect::<PyResult<_>>()?;
+    items.sort_by_key(|(k, _)| *k);
+    let mut count = old;
+    for (k, _) in &items {
+        if *k == count {
+            count += 1;
+        } else if *k > count {
+            return Err(bad(ctx, format!("index {k} is not the next index {count}")));
+        }
+    }
+    Ok((items, count))
+}
+
+/// Replace or append the entries of `items` in `list`.
+fn apply_changes<T: Clone>(list: &mut Vec<T>, items: Vec<(usize, T)>) {
+    for (k, x) in items {
+        if k < list.len() {
+            list[k] = x;
+        } else {
+            list.push(x);
+        }
+    }
+}
+
+/// Read the spec of a model.
+fn parse_model(spec: &Bound<'_, PyAny>) -> PyResult<Model> {
+    let d = fields(
+        "spec",
+        as_dict("spec", spec)?,
+        &["version", "block", "bounds", "faults", "features", "groups"],
+    )?;
+    let version = need("spec", "version", &d[0])?
+        .extract::<i64>()
+        .map_err(|_| bad("spec", "'version' must be an integer"))?;
+    if version != 1 {
+        return Err(bad("spec", format!("unsupported version {version}; use 1")));
+    }
+    let chain_spec = PyDict::new(spec.py());
+    chain_spec.set_item("version", 1)?;
+    chain_spec.set_item("block", need("spec", "block", &d[1])?)?;
+    chain_spec.set_item("faults", need("spec", "faults", &d[3])?)?;
+    let chain = parse_chain(chain_spec.as_any())?;
+    let nfaults = chain.faults.len();
+    let items: Vec<Bound<'_, PyAny>> = need("spec", "features", &d[4])?
+        .extract()
+        .map_err(|_| bad("spec", "'features' must be a list"))?;
+    let features = items
+        .iter()
+        .enumerate()
+        .map(|(i, f)| {
+            if f.is_none() {
+                Ok(None)
+            } else {
+                parse_feature(i, f, nfaults).map(|f| Some(Arc::new(f)))
+            }
+        })
+        .collect::<PyResult<Vec<_>>>()?;
+    Ok(Model {
+        groups: Arc::new(parse_groups(
+            &need("spec", "groups", &d[5])?,
+            features.len(),
+        )?),
+        bounds: parse_bounds(&need("spec", "bounds", &d[2])?)?,
+        chain,
+        features,
+    })
+}
+
+/// Make a new model from `old` and a changes dict.
+fn update_model(old: &Model, changes: &Bound<'_, PyAny>) -> PyResult<Model> {
+    let d = fields(
+        "changes",
+        as_dict("changes", changes)?,
+        &["faults", "features", "groups", "bounds"],
+    )?;
+    let mut model = old.clone();
+    let present = |i: usize| d[i].as_ref().filter(|v| !v.is_none());
+    let fault_items = match present(0) {
+        Some(v) => change_keys("changes key 'faults'", v, old.chain.faults.len())?,
+        None => (Vec::new(), old.chain.faults.len()),
+    };
+    let feature_items = match present(1) {
+        Some(v) => change_keys("changes key 'features'", v, old.features.len())?,
+        None => (Vec::new(), old.features.len()),
+    };
+    let (nfaults, nfeatures) = (fault_items.1, feature_items.1);
+    let faults = fault_items
+        .0
+        .iter()
+        .map(|(k, f)| parse_fault(*k, f, nfaults).map(|f| (*k, Arc::new(f))))
+        .collect::<PyResult<Vec<_>>>()?;
+    apply_changes(&mut model.chain.faults, faults);
+    let features = feature_items
+        .0
+        .iter()
+        .map(|(k, f)| {
+            let f = if f.is_none() {
+                None
+            } else {
+                Some(Arc::new(parse_feature(*k, f, nfaults)?))
+            };
+            Ok((*k, f))
+        })
+        .collect::<PyResult<Vec<_>>>()?;
+    apply_changes(&mut model.features, features);
+    match present(2) {
+        Some(v) => model.groups = Arc::new(parse_groups(v, nfeatures)?),
+        None => {
+            // Kept groups must name a feature that still exists.
+            if model
+                .groups
+                .iter()
+                .any(|g| g.feature.is_some_and(|f| f >= nfeatures))
+            {
+                return Err(bad(
+                    "changes",
+                    "a group names a feature that does not exist",
+                ));
+            }
+        }
+    }
+    if let Some(v) = present(3) {
+        model.bounds = parse_bounds(v)?;
+    }
+    Ok(model)
+}
+
+/// A snapshot of a model for native evaluation. It is read only after it is made.
+#[pyclass(name = "NativeModel", frozen)]
+struct PyNativeModel {
+    inner: Model,
+}
+
+#[pymethods]
+impl PyNativeModel {
+    /// Make a model from a spec dict. A bad spec raises `ValueError`.
+    #[new]
+    fn new(spec: &Bound<'_, PyAny>) -> PyResult<Self> {
+        Ok(Self {
+            inner: parse_model(spec)?,
+        })
+    }
+
+    /// Return a new model with the changes. This model does not change.
+    fn updated(&self, changes: &Bound<'_, PyAny>) -> PyResult<Self> {
+        Ok(Self {
+            inner: update_model(&self.inner, changes)?,
+        })
+    }
+
+    /// The count of faults.
+    #[getter]
+    fn fault_count(&self) -> usize {
+        self.inner.chain.faults.len()
+    }
+
+    /// The count of feature entries.
+    #[getter]
+    fn feature_count(&self) -> usize {
+        self.inner.features.len()
+    }
+
+    /// Return the values of a feature at the points. Return an (N,) array.
+    fn feature_values<'py>(
+        &self,
+        py: Python<'py>,
+        feature: usize,
+        points: PyReadonlyArray2<'py, f64>,
+        threads: usize,
+    ) -> PyResult<Bound<'py, PyArray1<f64>>> {
+        let pts = read_points(&points)?;
+        let out = guarded(py, || self.inner.feature_values(feature, &pts, threads))?
+            .map_err(PyValueError::new_err)?;
+        Ok(PyArray1::from_vec(py, out))
+    }
+
+    /// Return the gradients of a feature at the points and the count of points that
+    /// straddle a fault. Return a tuple of an (N, 3) array and an int.
+    fn feature_gradients<'py>(
+        &self,
+        py: Python<'py>,
+        feature: usize,
+        points: PyReadonlyArray2<'py, f64>,
+        scale: f64,
+        threads: usize,
+    ) -> PyResult<(Bound<'py, PyAny>, usize)> {
+        if !(scale.is_finite() && scale > 0.0) {
+            return Err(PyValueError::new_err("'scale' must be finite and > 0"));
+        }
+        let pts = read_points(&points)?;
+        let (out, count) = guarded(py, || {
+            self.inner.feature_gradients(feature, &pts, scale, threads)
+        })?
+        .map_err(PyValueError::new_err)?;
+        Ok((rows_array(py, out)?, count))
+    }
+
+    /// Return the unit id at each point, -1 if none. Return an (N,) int64 array.
+    fn model_ids<'py>(
+        &self,
+        py: Python<'py>,
+        points: PyReadonlyArray2<'py, f64>,
+        threads: usize,
+    ) -> PyResult<Bound<'py, PyArray1<i64>>> {
+        let pts = read_points(&points)?;
+        let out =
+            guarded(py, || self.inner.model_ids(&pts, threads))?.map_err(PyValueError::new_err)?;
+        Ok(PyArray1::from_vec(py, out))
+    }
+
+    /// Return the gradient of the model at the points. Return an (N, 3) array.
+    fn model_gradients<'py>(
+        &self,
+        py: Python<'py>,
+        points: PyReadonlyArray2<'py, f64>,
+        scale: f64,
+        threads: usize,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        if !(scale.is_finite() && scale > 0.0) {
+            return Err(PyValueError::new_err("'scale' must be finite and > 0"));
+        }
+        let pts = read_points(&points)?;
+        let out = guarded(py, || self.inner.model_gradients(&pts, scale, threads))?
+            .map_err(PyValueError::new_err)?;
+        rows_array(py, out)
+    }
+}
+
 #[pymodule]
 fn loop_model_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyFaultChain>()?;
     m.add_class::<PyGridField>()?;
+    m.add_class::<PyNativeModel>()?;
+    m.add("NATIVE_MODEL_VERSION", 1)?;
     m.add("FAULT_KERNEL_VERSION", 1)?;
     Ok(())
 }

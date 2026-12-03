@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABCMeta, abstractmethod
 
 import numpy as np
+from loop_common._revision_counter import bump_revision
 
 from ....utils import getLogger
 
@@ -21,6 +22,15 @@ smooth_peak.tip_ends = (1, -1)
 
 
 class FaultProfileFunction(metaclass=ABCMeta):
+    _revision: int = 0
+
+    def __setattr__(self, name, value):
+        object.__setattr__(self, name, value)
+        # ``solve()`` writes derived values only; an ``up_to_date`` of True is one of them
+        if name in ("w", "_revision") or (name == "up_to_date" and value):
+            return
+        object.__setattr__(self, "_revision", bump_revision())
+
     def __init__(self):
         self.lim = [-1, 1]
 
@@ -252,6 +262,15 @@ class Zeros(FaultProfileFunction):
 
 
 class FaultDisplacement:
+    _revision: int = 0
+
+    def __setattr__(self, name, value):
+        object.__setattr__(self, name, value)
+        # ``solve()`` writes derived values only; an ``up_to_date`` of True is one of them
+        if name in ("w", "_revision") or (name == "up_to_date" and value):
+            return
+        object.__setattr__(self, "_revision", bump_revision())
+
     def __init__(
         self,
         hw: FaultProfileFunction | None = None,

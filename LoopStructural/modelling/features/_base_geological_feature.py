@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABCMeta, abstractmethod
 
 import numpy as np
+from loop_common._revision_counter import bump_revision
 
 from LoopStructural.geometry import VectorPoints
 from LoopStructural.modelling.features import FeatureType
@@ -11,6 +12,7 @@ from LoopStructural.utils._fault_block import block_kwargs, is_in, restore_throu
 from LoopStructural.utils.regions import BaseRegion
 from LoopStructural.utils.typing import NumericInput
 
+from ..core._change_tracking import _RevisionList
 from ._evaluation import evaluation_scope
 
 logger = getLogger(__name__)
@@ -45,6 +47,25 @@ class BaseFeature(metaclass=ABCMeta):
     """
     Base class for geological features.
     """
+
+    # A change of one of these attributes bumps ``_revision`` (D4).
+    _revision: int = 0
+    _TRACKED_ATTRIBUTES = frozenset({"name", "regions", "_faults", "faults_enabled", "builder"})
+
+    def __setattr__(self, name: str, value) -> None:
+        # a list that is already wrapped is kept: the frame members share one regions list
+        wrap = name in ("regions", "_faults") and isinstance(value, list)
+        if wrap and type(value) is not _RevisionList:
+            value = _RevisionList(value, owner=self)
+        object.__setattr__(self, name, value)
+        if name in type(self)._TRACKED_ATTRIBUTES:
+            object.__setattr__(self, "_revision", bump_revision())
+
+    def __setstate__(self, state: dict) -> None:
+        self.__dict__.update(state)
+        for name in ("regions", "_faults"):
+            if isinstance(self.__dict__.get(name), list):
+                self.__dict__[name] = _RevisionList(self.__dict__[name], owner=self)
 
     def __init__(
         self,
