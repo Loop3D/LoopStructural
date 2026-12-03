@@ -1,0 +1,33 @@
+{
+  "box_size": 5400.0,
+  "case": "ex_basic_2_surface_modelling",
+  "data_sha256": "c9471cd62a7a710c9153a079608ad67e2e5d7f85b5ba20a4dd998a79339a0dcb",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "7088d85c647e498528183715663583e41dc5d61df916e4e4b832e7cc490c19b4",
+  "reference_sha256": "c782da3be19f233aefbaa27a70c76748ecd08e133be7703e8aa51b86090ce9eb",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/1_basic/plot_2_surface_modelling.py",
+  "tags": [],
+  "version": 1
+}

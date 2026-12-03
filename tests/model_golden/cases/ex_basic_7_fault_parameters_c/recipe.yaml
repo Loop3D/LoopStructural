@@ -1,0 +1,113 @@
+model:
+  bounding_box:
+    local_origin: [0.0, 0.0, 0.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [1000.0, 1000.0, 200.0]
+    nsteps: [37, 37, 8]
+    origin: [0.0, 0.0, 0.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - cut_by: []
+    faults: []
+    kind: foliation
+    name: strati2
+    regions: []
+    settings: {buffer: 0.0, cpw: 1.0, interpolatortype: FDI, nelements: 10000, 
+        npw: 1.0, regularisation: 1.0, tol: 1.0000000000000001e-07}
+  - abuts: []
+    cut_by:
+    - {feature: strati2, keep: below, value: 0.0}
+    displacement: 50.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: fault
+    profile: {type: BaseFault}
+    regions: []
+    settings:
+      fault_buffer: 0.2
+      fault_center: [700, 500, 0]
+      fault_dip: 90
+      fault_dip_anisotropy: 0.0
+      fault_trace_anisotropy: 0.0
+      force_mesh_geometry: false
+      intermediate_axis: 300
+      interpolatortype: FDI
+      major_axis: 500
+      minor_axis: 100
+      points: false
+    splays: []
+    steps: 10
+  - cut_by:
+    - {feature: strati2, keep: below, value: 0.0}
+    faults: [fault]
+    kind: foliation
+    name: strati
+    regions: []
+    settings: {buffer: 0.0, cpw: 1.0, interpolatortype: FDI, nelements: 10000, 
+        npw: 1.0, regularisation: 1.0, tol: 1.0000000000000001e-07}
+  - cut_by:
+    - {feature: strati, keep: below, value: 0.0}
+    - {feature: strati2, keep: below, value: 0.0}
+    - {feature: nconf, keep: above, value: 0.0}
+    faults: [fault]
+    kind: foliation
+    name: strati3
+    regions: []
+    settings: {buffer: 0.0, cpw: 1.0, interpolatortype: FDI, nelements: 10000, 
+        npw: 1.0, regularisation: 1.0, tol: 1.0000000000000001e-07}
+  - cut_by:
+    - {feature: strati, keep: below, value: 0.0}
+    - {feature: strati2, keep: below, value: 0.0}
+    faults: [fault]
+    kind: foliation
+    name: nconf
+    regions: []
+    settings: {buffer: 0.0, cpw: 1.0, interpolatortype: FDI, nelements: 10000, 
+        npw: 1.0, regularisation: 1.0, tol: 1.0000000000000001e-07}
+  - cut_by:
+    - {feature: nconf, keep: below, value: 0.0}
+    faults: [fault]
+    kind: foliation
+    name: strati4
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
+        regularisation: 1.0, tol: 1.0000000000000001e-07}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - {colour: grey, id: 0, max_value: 0, min_value: -.inf, name: Basement, 
+        thickness: .inf, uuid: 9854dda6-9361-4fb9-a5dd-31d9753937e8}
+    - {name: Base Unconformity, unconformity_type: erode, uuid: 
+        2f6f2342-6054-45da-8b51-24da2ce6d87d}
+    - {colour: red, id: 0, max_value: 2.0, min_value: 0, name: series1, 
+        thickness: 2.0, uuid: 533e6c31-8dc5-4c51-bb9d-0ab3c307e923}
+    - {colour: red, id: 1, max_value: 5.0, min_value: 2.0, name: series2, 
+        thickness: 3.0, uuid: 6399b43a-6a82-46d5-81f7-587c9bb8b929}
+    - {colour: red, id: 2, max_value: 10.0, min_value: 5.0, name: series3, 
+        thickness: 5.0, uuid: f8dacfeb-d20a-44c3-b047-e5680a637344}
+    - {name: strati2_unconformity, unconformity_type: erode, uuid: 
+        c2a7aa45-60ed-4dfc-a745-dc8eba69bade}
+    - {colour: blue, id: 3, max_value: 0, min_value: -.inf, name: series2, 
+        thickness: .inf, uuid: 12f60748-d3c2-4a69-a3fb-b903c158df19}
+    - {colour: blue, id: 4, max_value: .inf, min_value: 0, name: series3, 
+        thickness: .inf, uuid: 6eb746f8-6005-4f83-b7bb-406ac0ee11c7}
+    - {name: strati_unconformity, unconformity_type: erode, uuid: 
+        cbfd0adb-3237-4b0c-a4eb-64f6a1f27b3d}
+    - colour: [0.9719999051157054, 0.7402509509834302, 0.1627663766890296]
+      id: 5
+      max_value: 0
+      min_value: -.inf
+      name: series4
+      thickness: .inf
+      uuid: fa497089-bdb3-4039-8294-4521dd37cdcf
+    group_mapping: {Group_0: strati4, Group_1: strati, Group_2: strati2}
+  unconformities:
+  - {feature: strati2, type: erosional, value: 0.0}
+  - {feature: strati, type: erosional, value: 0.0}
+  - {feature: nconf, type: onlap, value: 0.0}
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

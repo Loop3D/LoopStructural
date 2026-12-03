@@ -330,7 +330,7 @@ def capture(model: GeologicalModel, levels: Optional[Dict[str, List[float]]] = N
    values with `spacing=step`; NaN cells are filled with
    `level + 1e6 * (finite max - finite min + 1)` first. Shift the vertices
    by `origin + 0.5 * step`. Keep a vertex only if the feature value at the
-   vertex is finite and `|f(p) - level| / |grad f(p)| <= 0.5 * min(step)`.
+   vertex is finite and `|f(p) - level| / |grad f(p)| <= 0.01 * min(step)` (changed from 0.5: with 0.5 a faulted model keeps off-surface vertices up to 5 m, and a reference fails against itself).
    If more than 2000 vertices stay, keep
    `np.sort(np.random.default_rng(0).choice(n, 2000, replace=False))`.
 5. Misfit of each measured feature, from `feature.get_data()`: value misfit

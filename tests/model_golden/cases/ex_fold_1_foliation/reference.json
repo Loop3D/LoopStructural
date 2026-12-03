@@ -1,0 +1,35 @@
+{
+  "box_size": 10000.0,
+  "case": "ex_fold_1_foliation",
+  "data_sha256": "3526767150316476c7cf0ad4112ae5bd2d0398504e45fcace86ed85b602da9ad",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "9bbd14ccb9b1f8ddf27cfa9c04cca0ff93c5f8c6980ceb000e09390198e3db6d",
+  "reference_sha256": "2042d47cd228fe3c4f7f2f9e7cf66152a36d4921d79e22625772a4cd69f645fe",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/2_fold/plot_1_adding_folds_to_surfaces.py",
+  "tags": [
+    "p1"
+  ],
+  "version": 1
+}

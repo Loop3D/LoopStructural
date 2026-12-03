@@ -1,0 +1,35 @@
+{
+  "box_size": 1000.0,
+  "case": "an_erosional_unconformity",
+  "data_sha256": "1b439d82a27a84d8a700aba5247ec15e7ba6c082fcea78581b82987f8e5b51b1",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "1fb347000af7921a618087ffacc354ea37d2bc5b7bd031a674f6489f3f8dec61",
+  "reference_sha256": "828a0334e155b21418d3916b289a162040b4c688940d15f49a0fd89fc1cbacd3",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "analytic",
+  "tags": [
+    "unconformity"
+  ],
+  "version": 1
+}

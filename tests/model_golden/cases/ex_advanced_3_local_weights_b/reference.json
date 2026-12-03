@@ -1,0 +1,33 @@
+{
+  "box_size": 5400.0,
+  "case": "ex_advanced_3_local_weights_b",
+  "data_sha256": "c9471cd62a7a710c9153a079608ad67e2e5d7f85b5ba20a4dd998a79339a0dcb",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "ccd21a33df113b01da1cc53c8b88fcc933c3a3df54480fa02d4583d3e552b288",
+  "reference_sha256": "ff3f1772fafe3f955a05875dcbe4c1d16603a8861c8d7f00f6a3d6498c3c4bf1",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/4_advanced/plot_3_local_weights.py",
+  "tags": [],
+  "version": 1
+}

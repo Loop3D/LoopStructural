@@ -1,0 +1,198 @@
+model:
+  bounding_box:
+    local_origin: [519572.569, 7489723.89, -4800.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [551978.745, 7516341.01, 1200.0]
+    nsteps: [41, 34, 8]
+    origin: [519572.569, 7489723.89, -4800.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - abuts: []
+    cut_by: []
+    displacement: 90.48575714705343
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: Fault_2997
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 84.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: Fault_3496
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 98.01101917761947
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: Fault_3498
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 84.4739703254439
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: Fault_7439
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 88.47256501865093
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: Fault_12647
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 34.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: Fault_12658
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - cut_by: []
+    faults: [Fault_12658, Fault_12647, Fault_7439, Fault_3498, Fault_3496, 
+        Fault_2997]
+    kind: foliation
+    name: supergroup_0
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
+        regularisation: 1.0, tol: 3.2406175999999977e-06}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - colour: [0.8276232841575254, 0.6220421096553053, 0.1572523150716949]
+      id: 0
+      max_value: 0
+      min_value: -.inf
+      name: Pyradie_Formation
+      thickness: .inf
+      uuid: 3f12ad3a-a5da-4a23-9c0b-b32a53767ac6
+    - colour: [0.4964222021335509, 0.26668973585571343, 0.1748794928660684]
+      id: 1
+      max_value: 236.0
+      min_value: 0
+      name: Bunjinah_Formation
+      thickness: 236.0
+      uuid: b5325451-d759-41d3-8970-34c11166e6ad
+    - colour: [0.3102906585017873, 0.6522854559857133, 0.652789606570739]
+      id: 2
+      max_value: 472.0
+      min_value: 236.0
+      name: Fortescue_Group
+      thickness: 236.0
+      uuid: 7850bddc-3864-47dc-a31c-56cafa9d5abc
+    - colour: [0.9531315967297723, 0.7411165362719103, 0.7998900909143775]
+      id: 3
+      max_value: 1072.0
+      min_value: 472.0
+      name: Jeerinah_Formation
+      thickness: 600.0
+      uuid: d69dade5-444b-4a87-9ddd-5839b8f2ba04
+    - colour: [0.255184058739619, 0.9947785028074404, 0.2952705707220413]
+      id: 4
+      max_value: 1224.0
+      min_value: 1072.0
+      name: Marra_Mamba_Iron_Formation
+      thickness: 152.0
+      uuid: 67d47594-7f49-4176-9f7e-35fbb128fdc8
+    - colour: [0.6591489223356052, 0.7065380601756012, 0.4282495450656615]
+      id: 5
+      max_value: 1460.0
+      min_value: 1224.0
+      name: Wittenoom_Formation
+      thickness: 236.0
+      uuid: 7998791c-3c7a-4b39-8c36-b16c1817c835
+    - colour: [0.21382483867657076, 0.5439275711976818, 0.06991598258980325]
+      id: 6
+      max_value: 1684.5
+      min_value: 1460.0
+      name: Mount_McRae_Shale_and_Mount_Sylvia_Formation
+      thickness: 224.5
+      uuid: a557604c-4ec6-487e-b28a-a5407822609f
+    - colour: [0.09414785067325182, 0.614837446525735, 0.33213129029116095]
+      id: 7
+      max_value: 2241.5
+      min_value: 1684.5
+      name: Brockman_Iron_Formation
+      thickness: 557.0
+      uuid: adb4a794-8be7-41fe-8529-a4368e98e1ce
+    - colour: [0.718377053503764, 0.76435370289625, 0.9453048050691554]
+      id: 8
+      max_value: 2483.0
+      min_value: 2241.5
+      name: Weeli_Wolli_Formation
+      thickness: 241.5
+      uuid: 94f734e5-fdbb-4f87-821f-db4634090e0c
+    - colour: [0.9969660363493209, 0.7848767050579555, 0.6223028706443113]
+      id: 9
+      max_value: 2872.0
+      min_value: 2483.0
+      name: Woongarra_Rhyolite
+      thickness: 389.0
+      uuid: f4bd2753-1c60-425a-a243-4566de66c153
+    - colour: [0.2914549056187644, 0.42610063355345784, 0.47434217787083677]
+      id: 10
+      max_value: 3038.5
+      min_value: 2872.0
+      name: Boolgeeda_Iron_Formation
+      thickness: 166.5
+      uuid: 82370ee4-02ee-42ee-991d-4984b9e8ffc4
+    - colour: [0.8765499399562807, 0.23549680190172195, 0.834216118093817]
+      id: 11
+      max_value: 3200.5
+      min_value: 3038.5
+      name: Turee_Creek_Group
+      thickness: 162.0
+      uuid: 3f3a591c-12a5-42c9-b76d-79d1114e1baf
+    - {name: supergroup_0unconformity, unconformity_type: erode, uuid: 
+        3196acfa-4b72-4cbe-954a-7d12191c606d}
+    group_mapping: {Group_0: supergroup_0}
+  unconformities:
+  - {feature: supergroup_0, type: erosional, value: 0.0}
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

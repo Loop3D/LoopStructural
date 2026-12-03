@@ -16,6 +16,8 @@ GRID_CELLS: Tuple[int, int, int] = (100, 100, 50)
 VALUE_CELLS: Tuple[int, int, int] = (20, 20, 20)
 DISPLACEMENT_CELLS: Tuple[int, int, int] = (20, 20, 10)
 MAX_SURFACE_VERTICES: int = 2000
+# Vertices across a fault jump are interpolated off the surface; only near-exact ones are kept.
+SURFACE_KEEP_CELL: float = 0.01
 
 
 @dataclass
@@ -201,7 +203,7 @@ def _surface(feature, grid: np.ndarray, level: float, origin, step) -> Optional[
     f = np.asarray(feature.evaluate_value(verts), dtype=float)
     g = np.linalg.norm(np.asarray(feature.evaluate_gradient(verts), dtype=float), axis=1)
     with np.errstate(divide="ignore", invalid="ignore"):
-        keep = np.isfinite(f) & (np.abs(f - level) / g <= 0.5 * step.min())
+        keep = np.isfinite(f) & (np.abs(f - level) / g <= SURFACE_KEEP_CELL * step.min())
     verts = verts[keep]
     if len(verts) > MAX_SURFACE_VERTICES:
         pick = np.random.default_rng(0).choice(len(verts), MAX_SURFACE_VERTICES, replace=False)
@@ -213,7 +215,8 @@ def _misfit(feature) -> Tuple[float, float]:
     """Return the RMS value misfit and the mean orientation misfit in degrees."""
     value_err: List[np.ndarray] = []
     angles: List[np.ndarray] = []
-    for item in feature.get_data():
+    # A feature can have no data. Then the misfit is NaN (plan D4).
+    for item in feature.get_data() or []:
         xyz = np.asarray(item.locations, dtype=float)
         if len(xyz) == 0:
             continue

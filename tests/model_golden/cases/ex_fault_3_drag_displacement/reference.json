@@ -1,0 +1,35 @@
+{
+  "box_size": 10.0,
+  "case": "ex_fault_3_drag_displacement",
+  "data_sha256": "91754fecae1b47a0eca6400b5adbbe2afbda403659bbea0765cd7d3a9a738515",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "6ff278d5c585ffd5067ec564cdb6f3222ee32c99afdfb603c9fb4a7a73b6e43e",
+  "reference_sha256": "e7867ca6124561a275852c3cc47534f00f6a327f3ec94ce0daedcfdf881cd91c",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/3_fault/plot_3_define_fault_displacement.py",
+  "tags": [
+    "fault"
+  ],
+  "version": 1
+}

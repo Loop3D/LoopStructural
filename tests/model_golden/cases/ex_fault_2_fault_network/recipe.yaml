@@ -1,0 +1,48 @@
+model:
+  bounding_box:
+    local_origin: [-2.1602848101265812, -1.584335443037975, -0.7560126582278475]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [0.3517405063291137, 3.1318037974683506, 0.7560126582278475]
+    nsteps: [21, 39, 13]
+    origin: [-2.1602848101265812, -1.584335443037975, -0.7560126582278475]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - abuts:
+    - {fault: fault_2, side: -1}
+    cut_by: []
+    displacement: 0.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: fault_1
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 0.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: fault_2
+    profile: {type: BaseFault}
+    regions: []
+    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
+        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
+        interpolatortype: FDI, points: false}
+    splays: []
+    steps: 10
+  position_tolerance: null
+  stratigraphic_column:
+    elements: []
+    group_mapping: {}
+  unconformities: []
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

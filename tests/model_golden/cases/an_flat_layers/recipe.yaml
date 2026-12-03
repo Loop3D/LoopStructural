@@ -1,0 +1,61 @@
+model:
+  bounding_box:
+    local_origin: [0.0, 0.0, 0.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [1000.0, 1000.0, 500.0]
+    nsteps: [28, 28, 14]
+    origin: [0.0, 0.0, 0.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - cut_by: []
+    faults: []
+    kind: foliation
+    name: strati
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
+        regularisation: 1.0, tol: 1.0000000000000001e-07}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - colour: [0.6274758554825154, 0.6159281802447397, 0.7547961186419148]
+      id: 0
+      max_value: 100.0
+      min_value: 0
+      name: unit_0
+      thickness: 100.0
+      uuid: 43388b1c-0d1d-4ebb-bf44-8c90084cac62
+    - colour: [0.022128655511483464, 0.04824918554552671, 0.04793982744283398]
+      id: 1
+      max_value: 200.0
+      min_value: 100.0
+      name: unit_1
+      thickness: 100.0
+      uuid: 71a62bb6-8f6c-4afc-a321-b3818ef9fda1
+    - colour: [0.7125151009326123, 0.201644395879656, 0.5080284321778183]
+      id: 2
+      max_value: 300.0
+      min_value: 200.0
+      name: unit_2
+      thickness: 100.0
+      uuid: e74a95b2-734c-4253-a63f-e270de47c195
+    - colour: [0.24282742136418178, 0.6915799346648976, 0.3472101872878396]
+      id: 3
+      max_value: 400.0
+      min_value: 300.0
+      name: unit_3
+      thickness: 100.0
+      uuid: 5546fd67-384c-40cb-9dd9-eae389e72683
+    - colour: [0.6561741978569645, 0.10298760119685091, 0.05470658001505058]
+      id: 4
+      max_value: .inf
+      min_value: 400.0
+      name: unit_4
+      thickness: .inf
+      uuid: 892f90ec-effb-42d6-8ff6-6b253b3f7342
+    group_mapping: {Group_0: strati}
+  unconformities: []
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

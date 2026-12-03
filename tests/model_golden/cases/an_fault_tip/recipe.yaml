@@ -1,0 +1,63 @@
+model:
+  bounding_box:
+    local_origin: [0.0, 0.0, 0.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [1000.0, 1000.0, 500.0]
+    nsteps: [28, 28, 14]
+    origin: [0.0, 0.0, 0.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - abuts: []
+    cut_by: []
+    displacement: 100.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: fault
+    profile:
+      gx:
+        negative: {type: zeros}
+        positive: {type: ones}
+        type: composite
+      gy: {type: ones}
+      gz: {type: smooth_peak}
+      scale: 1.0
+      type: displacement
+    regions: []
+    settings:
+      fault_buffer: 0.2
+      fault_center: [500.0, 500.0, 250.0]
+      fault_dip: 90
+      fault_dip_anisotropy: 0.0
+      fault_normal_vector: [0.8660254037844386, 0.0, 0.5000000000000001]
+      fault_slip_vector: [0.5, 0.0, -0.8660254037844386]
+      fault_trace_anisotropy: 0.0
+      force_mesh_geometry: false
+      intermediate_axis: 2000.0
+      interpolatortype: FDI
+      major_axis: 300.0
+      minor_axis: 1000.0
+      points: false
+    splays: []
+    steps: 10
+  - cut_by: []
+    faults: [fault]
+    kind: foliation
+    name: strati
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
+        regularisation: 1.0, tol: 1.0000000000000001e-07}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - {colour: grey, id: 0, max_value: 0, min_value: -.inf, name: Basement, 
+        thickness: .inf, uuid: 0b4340a4-9301-4c97-941f-30a4993697ca}
+    - {name: Base Unconformity, unconformity_type: erode, uuid: 
+        13335a94-84a5-4331-a50f-dcb9a090290f}
+    group_mapping: {}
+  unconformities: []
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

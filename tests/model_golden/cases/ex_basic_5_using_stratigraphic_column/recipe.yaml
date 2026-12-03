@@ -1,0 +1,72 @@
+model:
+  bounding_box:
+    local_origin: [548800.0, 7816600.0, -11010.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [552500.0, 7822000.0, -8400.0]
+    nsteps: [22, 32, 16]
+    origin: [548800.0, 7816600.0, -11010.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - cut_by: []
+    faults: []
+    kind: foliation
+    name: strati2
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000.0, npw: 1.0, 
+        regularisation: 1.0, tol: 5.4e-07}
+  - cut_by:
+    - {feature: strati2, keep: below, value: 1.0}
+    faults: []
+    kind: foliation
+    name: strati
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000.0, npw: 1.0, 
+        regularisation: 1.0, tol: 5.4e-07}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - colour: [0.022397340771261987, 0.022138972439989302, 0.8106363283830647]
+      id: 1
+      max_value: 60
+      min_value: 0
+      name: unit2
+      thickness: 60
+      uuid: 09de7e43-90e9-48de-be7d-8782b2ea4dda
+    - colour: [0.3417183310699342, 0.06879894838517342, 0.28934554282572666]
+      id: 2
+      max_value: 250
+      min_value: 60
+      name: unit3
+      thickness: 190
+      uuid: d767ba56-bed1-4c89-9d80-a04afe1b8793
+    - colour: [0.08234930976773391, 0.9151474500170828, 0.45126734670202284]
+      id: 3
+      max_value: 330
+      min_value: 250
+      name: unit4
+      thickness: 80
+      uuid: b490c8c8-84b7-4ad0-81f4-4c8961777983
+    - colour: [0.3701274435195159, 0.3693467097865908, 0.5214264864405013]
+      id: 4
+      max_value: .inf
+      min_value: 330
+      name: unit5
+      thickness: .inf
+      uuid: 86def88e-6621-44fc-b5ae-252685c272cb
+    - {name: strati_unconformity, unconformity_type: erode, uuid: 
+        22dfc452-15a7-4cde-b3a2-a75ca782dbf4}
+    - colour: [0.4685117984663292, 0.18429891727157488, 0.9195693354540508]
+      id: 0
+      max_value: 9
+      min_value: 0
+      name: unit1
+      thickness: 9
+      uuid: ce2ad5c2-3b42-4abd-8f7c-783d11b09748
+    group_mapping: {Group_0: strati2, Group_1: strati}
+  unconformities:
+  - {feature: strati2, type: erosional, value: 1.0}
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

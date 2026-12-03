@@ -1,0 +1,113 @@
+model:
+  bounding_box:
+    local_origin: [519572.569, 7489723.89, -4800.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [551978.745, 7516341.01, 1200.0]
+    nsteps: [41, 34, 8]
+    origin: [519572.569, 7489723.89, -4800.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - cut_by: []
+    faults: []
+    kind: foliation
+    name: supergroup_0
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
+        regularisation: 1.0, tol: 3.2406175999999977e-06}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - colour: [0.0654552392430311, 0.37175312225838886, 0.487798393017009]
+      id: 0
+      max_value: 0
+      min_value: -.inf
+      name: Pyradie_Formation
+      thickness: .inf
+      uuid: 852179d0-dbab-4d55-b1a2-1bbd630ed8e6
+    - colour: [0.2607650550229177, 0.7542091641632326, 0.3031914413328033]
+      id: 1
+      max_value: 236.0
+      min_value: 0
+      name: Bunjinah_Formation
+      thickness: 236.0
+      uuid: 53d5265a-58db-480b-9ab4-775f7532d49a
+    - colour: [0.09493051216927173, 0.9271256721535808, 0.9625015905815472]
+      id: 2
+      max_value: 472.0
+      min_value: 236.0
+      name: Fortescue_Group
+      thickness: 236.0
+      uuid: 4ee24692-ee91-4bde-a60e-a7e4af6d6b83
+    - colour: [0.5214601687328408, 0.2083343563524428, 0.5354204402038892]
+      id: 3
+      max_value: 1072.0
+      min_value: 472.0
+      name: Jeerinah_Formation
+      thickness: 600.0
+      uuid: 49a8f2de-8825-4d24-a716-bab12ad28480
+    - colour: [0.823822471878118, 0.6854759776744753, 0.6791861289578199]
+      id: 4
+      max_value: 1224.0
+      min_value: 1072.0
+      name: Marra_Mamba_Iron_Formation
+      thickness: 152.0
+      uuid: 95beded5-7ca9-4988-a5d5-ca2d4b587718
+    - colour: [0.9119633006683077, 0.7956439481768863, 0.9349811979218786]
+      id: 5
+      max_value: 1460.0
+      min_value: 1224.0
+      name: Wittenoom_Formation
+      thickness: 236.0
+      uuid: 32908712-6f77-4dea-95dc-08b98f0e7730
+    - colour: [0.5654019268440397, 0.997630359181239, 0.06496340519275168]
+      id: 6
+      max_value: 1684.5
+      min_value: 1460.0
+      name: Mount_McRae_Shale_and_Mount_Sylvia_Formation
+      thickness: 224.5
+      uuid: fb3a99c9-c4e2-4acd-8122-352d00d327eb
+    - colour: [0.1647410715447022, 0.062486800010083, 0.8025447128922882]
+      id: 7
+      max_value: 2241.5
+      min_value: 1684.5
+      name: Brockman_Iron_Formation
+      thickness: 557.0
+      uuid: 4cd4652f-d343-4bea-a75d-e1e5fb354a2e
+    - colour: [0.9105451821872128, 0.5828134049098902, 0.3702536485752156]
+      id: 8
+      max_value: 2483.0
+      min_value: 2241.5
+      name: Weeli_Wolli_Formation
+      thickness: 241.5
+      uuid: ead5356d-0a53-474d-b460-2a8b3c17b76b
+    - colour: [0.9222091930694264, 0.05257224613855993, 0.8395669418014227]
+      id: 9
+      max_value: 2872.0
+      min_value: 2483.0
+      name: Woongarra_Rhyolite
+      thickness: 389.0
+      uuid: f613df5d-a432-475b-aefc-5f977fb5de23
+    - colour: [0.030976978610668615, 0.3139202739498612, 0.39729882365565994]
+      id: 10
+      max_value: 3038.5
+      min_value: 2872.0
+      name: Boolgeeda_Iron_Formation
+      thickness: 166.5
+      uuid: f24b1245-655f-402c-9aed-e5f4834b3da7
+    - colour: [0.04264117020627345, 0.32823446164957015, 0.07382951807575522]
+      id: 11
+      max_value: 3200.5
+      min_value: 3038.5
+      name: Turee_Creek_Group
+      thickness: 162.0
+      uuid: 4df543ef-d2a7-4b5c-abb4-f3af9f54b4d9
+    - {name: supergroup_0unconformity, unconformity_type: erode, uuid: 
+        29db45e9-6bb0-4d4b-8f72-3488729c029e}
+    group_mapping: {Group_0: supergroup_0}
+  unconformities:
+  - {feature: supergroup_0, type: erosional, value: 0.0}
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

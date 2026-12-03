@@ -1,0 +1,84 @@
+name: "Model golden suite"
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  example-gallery:
+    name: Example gallery
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYVISTA_OFF_SCREEN: "true"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - uses: awalsh128/cache-apt-pkgs-action@v1.1.3
+        with:
+          packages: libosmesa6-dev libgl1-mesa-dev
+          version: 3.0
+      - name: Install PyVista and dependencies
+        run: pip install -e .[docs]
+      - name: Install custom OSMesa VTK variant
+        run: |
+          pip uninstall vtk -y
+          pip install vtk-osmesa==9.3.0 --index-url https://gitlab.kitware.com/api/v4/projects/13/packages/pypi/simple
+      - name: Run example gallery
+        run: pytest -m example_gallery tests/examples -v
+
+  # The example round trips take about 33 min in one process and about 9 min
+  # in 3 shards. Shards 1 and 2 select round trips by example name. Shard 3
+  # runs all other golden_slow tests, so each test runs in exactly one shard.
+  # The model_golden golden_slow cases are in shard 3, the lightest shard.
+  golden-slow:
+    name: Golden slow (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            select: "basic_ or fold_"
+          - shard: 2
+            select: "fault_1 or fault_2 or fault_3 or fault_4"
+          - shard: 3
+            select: "not (basic_ or fold_ or fault_1 or fault_2 or fault_3 or fault_4)"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install dependencies
+        run: pip install -e .[all,tests]
+      - name: Run golden slow tests
+        run: pytest -m golden_slow tests/model_golden tests/integration -k "${{ matrix.select }}" -v
+        # The select values are fixed text in this file, not user input.
+
+  reference-reason:
+    name: Reference reason
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      PR_BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check reference reason
+        run: python -m tests.model_golden.reference_reason --base origin/${{ github.base_ref }}

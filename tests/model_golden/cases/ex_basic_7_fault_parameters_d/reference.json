@@ -1,0 +1,36 @@
+{
+  "box_size": 1000.0,
+  "case": "ex_basic_7_fault_parameters_d",
+  "data_sha256": "a7703d3bc5ecce0e6bda8c344a585f175eecf07633f109f84eaf8a37abac2ccf",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "f21e98383f187470ebff39d2086971006bc017d58f952ab775546047d396868d",
+  "reference_sha256": "d8df1989bd7dcf124eb41399cb47def8334730a2bcc0b5e2c973e15efce0cb6e",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/1_basic/plot_7_fault_parameters.py",
+  "tags": [
+    "fault",
+    "unconformity"
+  ],
+  "version": 1
+}

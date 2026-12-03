@@ -1,0 +1,36 @@
+{
+  "box_size": 1000.0,
+  "case": "an_fold",
+  "data_sha256": "f6190d6905e685569c513b36abb88f4dc1fa8482b32d0b01b4622d0180a0e69a",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "64571189f2eb754470423355e01ae6ab8ab729cb76159d2e51a753cecb3fee23",
+  "reference_sha256": "45e95a2833b43be3dc9def0fa1f165fc43b21c903617e4aefbf3ae795e693be3",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "analytic",
+  "tags": [
+    "fold",
+    "p1"
+  ],
+  "version": 1
+}

@@ -1,0 +1,35 @@
+{
+  "box_size": 10.0,
+  "case": "ex_fault_4_minor_axis_3",
+  "data_sha256": "91754fecae1b47a0eca6400b5adbbe2afbda403659bbea0765cd7d3a9a738515",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "3cd63f8608b6724e639d7973e19b783500789ad81dd22cbb61be9a9a5f9d5e16",
+  "reference_sha256": "a4d80a3fd5af11869f0ef5b58e9d9e967b9c3b848d197465440d3d5fdfac6926",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/3_fault/plot_4_updating_fault_geometry.py",
+  "tags": [
+    "fault"
+  ],
+  "version": 1
+}

@@ -1,0 +1,35 @@
+{
+  "box_size": 5400.0,
+  "case": "ex_basic_5_using_stratigraphic_column",
+  "data_sha256": "64aa9d9b02118564f678aec02fea220e4d99e5d57fa32b9f98991bed52b79c12",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "7a48e219b105c06085472251bd7cd7b12d85fd55b122ca2e122e0681abfde2eb",
+  "reference_sha256": "062171ecc5a49dfabb8ab74ca0b0502cf74d9381884a706d7e84f0ee944f471b",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/1_basic/plot_5_using_stratigraphic_column.py",
+  "tags": [
+    "unconformity"
+  ],
+  "version": 1
+}

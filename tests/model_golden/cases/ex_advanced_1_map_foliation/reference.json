@@ -1,0 +1,33 @@
+{
+  "box_size": 32406.175999999978,
+  "case": "ex_advanced_1_map_foliation",
+  "data_sha256": "bb2b604f35dfc16a242dfe1e76a9d37e81674c0261fb49ad4374c667b33a7021",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "58cfa3f152dfc7e170bee8ffbe49b3383403d486958c55987931faa60e6f9bea",
+  "reference_sha256": "b44ebc1cf4fc846c9c03643d708308a44e2d9feeb73ba6aa0b90d4ccc86c6d9f",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/4_advanced/plot_1_model_from_geological_map.py",
+  "tags": [],
+  "version": 1
+}

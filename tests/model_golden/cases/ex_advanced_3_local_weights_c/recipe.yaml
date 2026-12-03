@@ -1,0 +1,30 @@
+model:
+  bounding_box:
+    local_origin: [548800.0, 7816600.0, -11010.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [552500.0, 7822000.0, -8400.0]
+    nsteps: [22, 32, 16]
+    origin: [548800.0, 7816600.0, -11010.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - cut_by: []
+    faults: []
+    kind: foliation
+    name: strati
+    regions: []
+    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
+        regularisation: 1.0, tol: 5.4e-07}
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - {colour: grey, id: 0, max_value: 0, min_value: -.inf, name: Basement, 
+        thickness: .inf, uuid: 195dd557-c647-45c6-89ba-1614d7c06cff}
+    - {name: Base Unconformity, unconformity_type: erode, uuid: 
+        7d18a73a-0944-4b5a-b15d-654216dfa9e6}
+    group_mapping: {}
+  unconformities: []
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

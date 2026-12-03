@@ -162,3 +162,14 @@ def test_resolve_orientation_floor() -> None:
     """The re-solve orientation floor is the angle of a slope of 1e-3."""
     assert TIERS["re-solve"].orientation_floor_deg == pytest.approx(0.0573, abs=1e-4)
     assert measures.TIERS["same-field"].excuse_id_boundaries is True
+
+
+def test_misfit_without_data_is_nan() -> None:
+    """A feature with no data gives a NaN misfit and does not fail."""
+
+    class _NoData:
+        def get_data(self):
+            return None
+
+    value, angle = measures._misfit(_NoData())
+    assert np.isnan(value) and np.isnan(angle)

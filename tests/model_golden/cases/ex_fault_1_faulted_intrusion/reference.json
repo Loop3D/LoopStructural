@@ -1,0 +1,35 @@
+{
+  "box_size": 10000.0,
+  "case": "ex_fault_1_faulted_intrusion",
+  "data_sha256": "157d318671548dc9b16215bcfa6e068ed60be39c6cfd07b9caeef10d6d1e79d6",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "initial references (spec 008)",
+  "recipe_sha256": "169dcd8a1c4b17b2e71b94361316bcf99ebf876d818f36fa824b7f67784f6e7d",
+  "reference_sha256": "f24f20e93c64f0233641800204ad35b0f25bf0b755c6057ae0ba881bc14e4810",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "examples/3_fault/plot_1_faulted_intrusion.py",
+  "tags": [
+    "fault"
+  ],
+  "version": 1
+}
