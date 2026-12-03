@@ -557,7 +557,7 @@ class GeologicalFeatureBuilder(BaseBuilder):
             # Use copies. Do not change the support arrays in place.
             # Grow from the first support, not from a grown one: a rebuild after
             # a change must give the same support as a first build.
-            if self._support_base is None:
+            if getattr(self, "_support_base", None) is None:
                 self._support_base = (
                     self.interpolator.support.origin.copy(),
                     self.interpolator.support.maximum.copy(),

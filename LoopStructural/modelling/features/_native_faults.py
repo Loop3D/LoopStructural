@@ -87,8 +87,12 @@ def native_threads() -> int:
     return max(int(setting), 0)
 
 
-class _Unsupported(Exception):
-    """Raised when a model part cannot go to the native kernel."""
+try:
+    _Unsupported  # noqa: B018  Keep the same class when the module is reloaded.
+except NameError:
+
+    class _Unsupported(Exception):
+        """Raised when a model part cannot go to the native kernel."""
 
 
 def _grid(member: object, refs: list, grids: list) -> dict:
@@ -311,6 +315,11 @@ def chain_for(feature: object) -> tuple | None:
     spec = {"version": 1, "block": block, "faults": build.specs}
     token = (tuple(block.items()), tuple(id(f) for f in build.faults), _freeze(build.specs))
     if cached is not None and cached[1] == token:
+        # Store the new epoch, so that the fast path works again.
+        try:
+            feature._native_chain = (epoch, *cached[1:])
+        except AttributeError:
+            pass
         return cached[3], cached[4], cached[5]
     for grid in build.grids:
         grid["values"] = np.asarray(grid["values"], dtype=float)
@@ -409,6 +418,11 @@ def field_for(feature: object) -> object | None:
         return None
     token = _freeze(grid)
     if cached is not None and cached[1] == token:
+        # Store the new epoch, so that the fast path works again.
+        try:
+            feature._native_field = (epoch, *cached[1:])
+        except AttributeError:
+            pass
         return cached[3]
     grid["values"] = np.asarray(grid["values"], dtype=float)
     field = _core.GridField(grid)

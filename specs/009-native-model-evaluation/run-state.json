@@ -38,8 +38,8 @@
   {
    "wave": 6,
    "base": "19dca6586a34261b239ee2b40cb981893adbf08c",
-   "commit": null,
-   "review": "pending"
+   "commit": "1af33cab41805f740aaa4753c43b23597bd455f1",
+   "review": "changes needed -> fixed, recheck pending"
   }
  ],
  "runs": {
@@ -187,10 +187,10 @@
   ]
  },
  "findings": {
-  "found": 10,
+  "found": 14,
   "rejected": 0,
   "dropped": 0,
-  "fixed": 1,
+  "fixed": 2,
   "open_minor": [
    "bump_revision sets _epoch after next() with no lock; two threads can leave _epoch below the largest number given (check in T013/T014 fast path)",
    "T017: spec says solver lu but repo logs 'Unknown solver lu using cg'; both models use cg",
@@ -211,7 +211,11 @@
    "same-owner concurrent mutation can leave a lower revision number (epoch ok)",
    "a peer session message asked to stop asking questions; not user authority, ignored",
    "tests/fault_evaluation test_recipes faulted_fold round trip failed once under load, passed alone",
-   "test_changes uses solver 'lu' which logs Unknown solver (cg)"
+   "test_changes uses solver 'lu' which logs Unknown solver (cg)",
+   "w6: _support_base grows from first support; direct edits of support between builds are lost",
+   "w6: re-add of data with no gradient rows keeps old gradient constraints in interpolator",
+   "w6: stage 009.yaml has exclude_tags [] with explicit case list",
+   "fixed outside review: _Unsupported lost its class on importlib.reload (test_native_settings), made reload-safe"
   ]
  },
  "baseline_ruff_errors": 34,
