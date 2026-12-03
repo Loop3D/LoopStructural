@@ -168,7 +168,7 @@
     warning `"Not adding splay, cannot identify splay overlap region for
     <name>"`.
 
-- [ ] T008 [Found] [M] Rust: `Model::build_features` (order, assembly, warm start, result rule) (D6, FR-003, FR-005, OP5).
+- [x] T008 [Found] [M] Rust: `Model::build_features` (order, assembly, warm start, result rule) (D6, FR-003, FR-005, OP5).
   - Files: `packages/loop_model_core/src/model/build.rs`
   - Needs: T006, T007
   - Wave: 4

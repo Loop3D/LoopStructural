@@ -22,7 +22,8 @@
     "Wave 2: three orphan pytest runs of earlier workers (pids 1482889, 1488933, 1514595) keep load ~50-70 on 20 cores; kill denied by the permission classifier, so not retried. 'pytest packages/loop_interpolation -k native' cannot finish in 600 s; deferred to the final gate. T003 added thin wrappers _add_data/_add_inequalities/_add_extra_rows (existing tests call them with stubs): accepted. T017 uses 98% class-id match for PositiveRegion case: to tighten at T018 check. T016/T017 tests skip until NATIVE_MODEL_VERSION is 2.",
     "T007/T005: test orthogonal_rows_are_orthogonal_to_the_gradient was wrong (plan D6 step 5: row vector is the unit reference gradient). Plan wins; the test is changed to assert parallel + unit length. T008 must derive excluded counts from row counts (orthogonal: points/3 - rows/7) and handle splay empty-Vec warning.",
     "T014 assumptions to check at T018/T019: test_splay reads builders[0].interpolator._native_equality['fault_a_equality'] of fault_b after native write-back; test_build spies _native_model._make_native and _native_build.write_back; 94-fault restore case not written (an_fault_throw/tip used). The T018 worker must match plan D9 or the test is changed in T019.",
-    "W3 review major: orthogonal_rows/splay_rows return structs OrthogonalRows{rows,excluded}, SplayRows{rows,excluded,no_overlap}. Review minors: NaN-iv and cols<6 fixed; duplicated to_world helpers left (open_minor)."
+    "W3 review major: orthogonal_rows/splay_rows return structs OrthogonalRows{rows,excluded}, SplayRows{rows,excluded,no_overlap}. Review minors: NaN-iv and cols<6 fixed; duplicated to_world helpers left (open_minor).",
+    "T008 choices accepted: excluded counts only when n>0; only splay and not-converged warnings in report; warm start needs all finite previous values; fault-gap filler in chain.faults; Feature index must be < features.len()."
   ],
   "waves": [
     {
@@ -135,6 +136,12 @@
       }
     ],
     "T014": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T008": [
       {
         "model": "sonnet",
         "result": "pass"
