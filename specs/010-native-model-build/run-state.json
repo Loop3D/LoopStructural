@@ -27,6 +27,12 @@
       "base": "49dc0e26f367b79a1d6b090e2fe04d19f77112bd",
       "commit": "5b67dea4c9adc92c40e64fd6a7a9b9b5240e98b3",
       "review": "pass"
+    },
+    {
+      "wave": 2,
+      "base": "5b67dea4c9adc92c40e64fd6a7a9b9b5240e98b3",
+      "commit": "d8ba062d81fecd8dc9fc980eb1f7c47a068dfbda",
+      "review": "pass"
     }
   ],
   "runs": {
@@ -113,7 +119,10 @@
     "open_minor": [
       "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
       "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",
-      "W1: baseline native 94f slower than cg (noisy)"
+      "W1: baseline native 94f slower than cg (noisy)",
+      "W2: T003 sends orthogonal/equality rows after interface/inequality rows (order change, untested); consider reordering at final review",
+      "W2: T017 region/lambda checks loose (98%, no dependent feature); no OP5 keep-previous check",
+      "W2: T005 D3 test does not distinguish order vs vector_order"
     ]
   }
 }
