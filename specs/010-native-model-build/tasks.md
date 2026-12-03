@@ -72,7 +72,7 @@
     splay_rows(...)` stubs (signatures are yours; T007 can change them).
     If the sdist misses the solver crate, stop and report.
 
-- [ ] T003 [Found] [M] Python: add `_native.problem_inputs` and `_send`, with a test (D4, OP2).
+- [x] T003 [Found] [M] Python: add `_native.problem_inputs` and `_send`, with a test (D4, OP2).
   - Files: `packages/loop_interpolation/src/loop_interpolation/_native.py`, `tests/native_build/test_problem_inputs.py`
   - Needs: T004
   - Wave: 2
@@ -111,7 +111,7 @@
 
 ## Phase 2: Foundation (native build in Rust, builder split)
 
-- [ ] T005 [Found] [M] Rust test: native build (D3, D6, D13).
+- [x] T005 [Found] [M] Rust test: native build (D3, D6, D13).
   - Files: `packages/loop_model_core/tests/model_build.rs`
   - Needs: T002
   - Wave: 2
@@ -263,7 +263,7 @@
     change the tolerance: stop and report (008 OP2 rule). The recipe must
     hold `splays: [fault_a]` on `fault_b`.
 
-- [ ] T013 [US1] [S] Add the stage file `010.yaml` (D11, FR-011).
+- [x] T013 [US1] [S] Add the stage file `010.yaml` (D11, FR-011).
   - Files: `tests/model_golden/stages/010.yaml`
   - Needs: T012
   - Wave: 2
@@ -312,7 +312,7 @@
 
 ## Phase 4: Story 2, change a setting and build again (priority: P1)
 
-- [ ] T016 [P] [US2] [M] Tests: update, warm start and builder edits (D13, FR-004, FR-005, FR-008).
+- [x] T016 [P] [US2] [M] Tests: update, warm start and builder edits (D13, FR-004, FR-005, FR-008).
   - Files: `tests/native_build/test_update.py`
   - Needs: T004, T011
   - Wave: 2
@@ -331,7 +331,7 @@
 
 ## Phase 5: Story 3, settings that the native build does not support (priority: P2)
 
-- [ ] T017 [P] [US3] [M] Tests: unsupported settings, log and failed builds (D13, FR-007, FR-009, SC-006).
+- [x] T017 [P] [US3] [M] Tests: unsupported settings, log and failed builds (D13, FR-007, FR-009, SC-006).
   - Files: `tests/native_build/test_unsupported.py`, `tests/native_build/test_failure.py`
   - Needs: T004, T011
   - Wave: 2

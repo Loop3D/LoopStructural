@@ -18,9 +18,17 @@
     "T012: ANALYTIC_CASES is in tests/model_golden/cases.py (plan error): added cases.py, test_analytic.py, test_cases.py to Files of T012. First worker run failed the splay check (errors 22.65, 58.49 vs 1.0): retry on worker-M to find if D12 geometry/data or check is wrong; tolerance is not changed.",
     "T010: accepted use of tuple[...]/| None in annotations with __future__ annotations (ruff UP rules; py39 safe since annotations are lazy). Installed dill in venv for tests/native_model.",
     "T001 baselines (94f cg 516.7s, native 1668.5s; claudius cg 75.2s, native 19.9s) were measured on a loaded machine (stale pytest runs of T010 could not be killed: kill denied). Targets SC-002=25.83s, SC-003=25.83s kept; T022 should re-measure baselines on a quiet machine before the final compare.",
-    "T012: retry fixed the case (data extent, recipe splay entry, strati values z+100 so level 0 is outside box). D12 numbers differ. The Python build was not at fault."
+    "T012: retry fixed the case (data extent, recipe splay entry, strati values z+100 so level 0 is outside box). D12 numbers differ. The Python build was not at fault.",
+    "Wave 2: three orphan pytest runs of earlier workers (pids 1482889, 1488933, 1514595) keep load ~50-70 on 20 cores; kill denied by the permission classifier, so not retried. 'pytest packages/loop_interpolation -k native' cannot finish in 600 s; deferred to the final gate. T003 added thin wrappers _add_data/_add_inequalities/_add_extra_rows (existing tests call them with stubs): accepted. T017 uses 98% class-id match for PositiveRegion case: to tighten at T018 check. T016/T017 tests skip until NATIVE_MODEL_VERSION is 2."
   ],
-  "waves": [],
+  "waves": [
+    {
+      "wave": 1,
+      "base": "49dc0e26f367b79a1d6b090e2fe04d19f77112bd",
+      "commit": "5b67dea4c9adc92c40e64fd6a7a9b9b5240e98b3",
+      "review": "pass"
+    }
+  ],
   "runs": {
     "T012": [
       {
@@ -65,6 +73,36 @@
         "model": "haiku",
         "result": "pass-after-orchestrator-format"
       }
+    ],
+    "T003": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T005": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T013": [
+      {
+        "model": "haiku",
+        "result": "pass"
+      }
+    ],
+    "T016": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T017": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
     ]
   },
   "findings": {
@@ -72,6 +110,10 @@
     "rejected": 0,
     "dropped": 0,
     "fixed": 0,
-    "open_minor": []
+    "open_minor": [
+      "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
+      "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",
+      "W1: baseline native 94f slower than cg (noisy)"
+    ]
   }
 }
