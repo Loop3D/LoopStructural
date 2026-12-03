@@ -398,7 +398,11 @@ fn orthogonal_rows_carry_the_unit_reference_gradient() {
     for r in rows.chunks(7) {
         let (vx, vy, vz) = (r[3], r[4], r[5]);
         // Cross product of (vx, vy, vz) with (1, 2, 0) must vanish.
-        let cross = [vy * 0.0 - vz * 2.0, vz * 1.0 - vx * 0.0, vx * 2.0 - vy * 1.0];
+        let cross = [
+            vy * 0.0 - vz * 2.0,
+            vz * 1.0 - vx * 0.0,
+            vx * 2.0 - vy * 1.0,
+        ];
         for c in cross {
             assert!(c.abs() < 1e-12, "{r:?}");
         }
