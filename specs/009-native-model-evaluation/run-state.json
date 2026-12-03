@@ -39,7 +39,13 @@
    "wave": 6,
    "base": "19dca6586a34261b239ee2b40cb981893adbf08c",
    "commit": "1af33cab41805f740aaa4753c43b23597bd455f1",
-   "review": "changes needed -> fixed, recheck pending"
+   "review": "pass (after 1 fix round)"
+  },
+  {
+   "wave": 7,
+   "base": "e1ad409d",
+   "commit": null,
+   "review": "pending"
   }
  ],
  "runs": {
@@ -184,6 +190,18 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T019": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T023": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -221,6 +239,8 @@
  "baseline_ruff_errors": 34,
  "decisions": [
   "T018: builder file allowed (data_added reset, support base); user answered",
-  "T015: 5 cases excluded from 009.yaml (008 measure limit); exclude_tags set to [] because a 008 test requires cases == cases_without_tags(exclude_tags)"
+  "T015: 5 cases excluded from 009.yaml (008 measure limit); exclude_tags set to [] because a 008 test requires cases == cases_without_tags(exclude_tags)",
+  "wave 7: T019 and T023 run one after the other so that the timing of T023 is not distorted by load",
+  "T023: the 94-fault model has no feature 'strati'; timing uses model['group_0'] (task text said strati)"
  ]
 }

@@ -366,7 +366,7 @@
     not up to date and when new data is added, so that a rebuild adds the
     changed data again (see plan.md Answers).
 
-- [ ] T019 [US3] [M] Test: evaluation and change in two threads (SC-006, FR-009, OP6).
+- [x] T019 [US3] [M] Test: evaluation and change in two threads (SC-006, FR-009, OP6).
   - Files: `tests/native_model/test_threads.py`
   - Needs: T018
   - Wave: 7
@@ -429,7 +429,7 @@
     LoopStructural makes it from the built Python model; the switch is
     `LoopStructuralConfig.native_model` or `LOOPSTRUCTURAL_NATIVE_MODEL`.
 
-- [ ] T023 [US1] [M] Measure SC-002 and SC-003 on the 94-fault model.
+- [x] T023 [US1] [M] Measure SC-002 and SC-003 on the 94-fault model.
   - Files: `benchmarks/native_model/__init__.py`, `benchmarks/native_model/timing.py`, `specs/009-native-model-evaluation/measurements.md`
   - Needs: T014
   - Wave: 7
