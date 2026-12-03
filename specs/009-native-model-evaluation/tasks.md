@@ -267,7 +267,7 @@
     entry. Reuse `native_threads()` and the helpers of `_native_faults.py`;
     do not change that file.
 
-- [ ] T014 [US1] [M] Use the revision epoch in the per-call path of spec 007 (D8, OP7, FR-003).
+- [x] T014 [US1] [M] Use the revision epoch in the per-call path of spec 007 (D8, OP7, FR-003).
   - Files: `LoopStructural/modelling/features/_native_faults.py`, `tests/fault_evaluation/conftest.py`
   - Needs: T013
   - Wave: 6
@@ -285,7 +285,7 @@
     `test_native_` or is `test_concurrency`, so they keep testing the 007
     path.
 
-- [ ] T015 [US1] [M] Register the 009 engines and the stage file of spec 008 (D10, FR-013, SC-001).
+- [x] T015 [US1] [M] Register the 009 engines and the stage file of spec 008 (D10, FR-013, SC-001).
   - Files: `tests/model_golden/engines.py`, `tests/model_golden/stages/009.yaml`, `tests/native_model/test_golden_009.py`, `tests/native_model/test_evaluation.py`
   - Needs: T013
   - Wave: 6
@@ -305,7 +305,7 @@
 
 ## Phase 4: Story 2, the public API does not change (priority: P1)
 
-- [ ] T016 [US2] [S] Test: public types and attributes with the native model on (FR-005).
+- [x] T016 [US2] [S] Test: public types and attributes with the native model on (FR-005).
   - Files: `tests/native_model/test_public_api.py`
   - Needs: T013
   - Wave: 6
@@ -343,8 +343,8 @@
     write `A["strati"].interpolator.c[0] = 1.0` after an evaluation raises
     `ValueError` (OP4).
 
-- [ ] T018 [US3] [M] Apply the stale rules in `update()` (D5, FR-012).
-  - Files: `LoopStructural/modelling/core/_change_tracking.py`, `LoopStructural/modelling/core/geological_model.py`
+- [x] T018 [US3] [M] Apply the stale rules in `update()` (D5, FR-012).
+  - Files: `LoopStructural/modelling/core/_change_tracking.py`, `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/features/builders/_geological_feature_builder.py`
   - Needs: T013, T017
   - Wave: 6
   - Done when: `pytest tests/native_model/test_changes.py -q` passes, and `pytest tests -q` has no new failure.
@@ -361,7 +361,10 @@
     `record_sources(model)`: store each source revision and the box
     revision. `GeologicalModel.update()`: under `self._native_lock`,
     `mark_stale(self)`, the present loop, `record_sources(self)` (also on
-    the progress-bar path before its `return`).
+    the progress-bar path before its `return`). Answer of the maintainer: in
+    `_geological_feature_builder.py` reset `data_added` when the builder is set
+    not up to date and when new data is added, so that a rebuild adds the
+    changed data again (see plan.md Answers).
 
 - [ ] T019 [US3] [M] Test: evaluation and change in two threads (SC-006, FR-009, OP6).
   - Files: `tests/native_model/test_threads.py`
@@ -382,7 +385,7 @@
 
 ## Phase 6: Story 4, features that the native model does not hold (priority: P2)
 
-- [ ] T020 [US4] [M] Test: unsupported features and their dependents (FR-004, FR-007).
+- [x] T020 [US4] [M] Test: unsupported features and their dependents (FR-004, FR-007).
   - Files: `tests/native_model/test_unsupported.py`
   - Needs: T013
   - Wave: 6

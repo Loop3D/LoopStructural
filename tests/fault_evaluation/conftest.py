@@ -38,3 +38,19 @@ def _python_path_for_internals(request, monkeypatch):
     if module_name in PYTHON_PATH_MODULES:
         # The native path does not call apply_to_points. Use Python here.
         monkeypatch.setattr(LoopStructuralConfig, "native_faults", False)
+
+
+@pytest.fixture(autouse=True)
+def _python_model_for_native_path_tests(request, monkeypatch):
+    """Turn off the native model for the tests of the spec 007 path.
+
+    Parameters
+    ----------
+    request : pytest.FixtureRequest
+        The request of the test that uses this fixture.
+    monkeypatch : pytest.MonkeyPatch
+        Patches the configuration for the duration of the test.
+    """
+    module_name = request.module.__name__.rsplit(".", 1)[-1]
+    if module_name.startswith("test_native_") or module_name == "test_concurrency":
+        monkeypatch.setattr(LoopStructuralConfig, "native_model", False)

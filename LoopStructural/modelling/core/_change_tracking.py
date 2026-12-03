@@ -162,11 +162,75 @@ def source_objects(model: object) -> list:
     return sources
 
 
+def _box_revision(model: object) -> tuple:
+    """Return the identity and the revision of the bounding box of a model."""
+    box = model.bounding_box
+    return (id(box), getattr(box, "_revision", 0))
+
+
+def _depends_on(feature: object, source: object) -> bool:
+    """Return True if a feature is built from a source (identity test)."""
+    builder = getattr(feature, "builder", None)
+    if any(f is source for f in getattr(builder, "faults", None) or []):
+        return True
+    if _is_source(feature) and any(
+        any(f is source for f in getattr(m, "faults", None) or []) for m in feature.features[:3]
+    ):
+        return True
+    fold = getattr(builder, "fold", None)
+    return getattr(fold, "foldframe", None) is source
+
+
+def _is_source(feature: object) -> bool:
+    """Return True if a feature is a fault or a structural frame."""
+    from ..features import StructuralFrame
+
+    return isinstance(feature, StructuralFrame)
+
+
 def mark_stale(model: object) -> None:
-    """Mark the builders that a changed source makes stale (T018)."""
-    raise NotImplementedError
+    """Mark the builders that a changed source or box makes stale.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model. A source with no record has not changed (first build).
+        A change of an unconformity is not a source.
+    """
+    recorded = model._box_revision
+    if recorded is not None and recorded != _box_revision(model):
+        for f in model.features:
+            if getattr(f, "builder", None) is not None:
+                f.builder.set_not_up_to_date(model)
+        model._native = None
+        return
+    work = [
+        s
+        for s, objects in source_objects(model)
+        if id(s) in model._source_revisions
+        and model._source_revisions[id(s)] != revision_of(objects)
+    ]
+    seen = set()
+    while work:
+        source = work.pop()
+        if id(source) in seen:
+            continue
+        seen.add(id(source))
+        for g in model.features:
+            if getattr(g, "builder", None) is None or not _depends_on(g, source):
+                continue
+            g.builder.set_not_up_to_date(source)
+            if _is_source(g):
+                work.append(g)
 
 
 def record_sources(model: object) -> None:
-    """Record the revision of each source of a model (T018)."""
-    raise NotImplementedError
+    """Record the revision of each source and of the box of a model.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model.
+    """
+    model._source_revisions = {id(s): revision_of(o) for s, o in source_objects(model)}
+    model._box_revision = _box_revision(model)

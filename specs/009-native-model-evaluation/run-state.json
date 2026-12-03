@@ -33,7 +33,13 @@
    "wave": 5,
    "base": "63184fd033edf3702d5d0810bfdbeaec68eafa2a",
    "commit": "4549ee7ca261f8944cc788bfa99fc72ec7d0e4eb",
-   "review": "fixed-pending-recheck"
+   "review": "pass (after 1 fix round)"
+  },
+  {
+   "wave": 6,
+   "base": "19dca6586a34261b239ee2b40cb981893adbf08c",
+   "commit": null,
+   "review": "pending"
   }
  ],
  "runs": {
@@ -132,6 +138,52 @@
     "model": "haiku",
     "result": "pass"
    }
+  ],
+  "T014": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   },
+   {
+    "model": "sonnet",
+    "result": "fix: block-settings guard"
+   }
+  ],
+  "T015": [
+   {
+    "model": "sonnet",
+    "result": "partial"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T016": [
+   {
+    "model": "haiku",
+    "result": "pass (verified by orchestrator)"
+   }
+  ],
+  "T018": [
+   {
+    "model": "sonnet",
+    "result": "blocked: plan gap"
+   },
+   {
+    "model": "sonnet",
+    "result": "partial"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass (+ _native_model fix worker)"
+   }
+  ],
+  "T020": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
@@ -155,8 +207,16 @@
    "T013 added GeologicalFeature.__getstate__ dropping _native_chain/_native_field (unplanned, needed for dill)",
    "after T013: test_changes 5 fail until T018; fault_evaluation 2 tests (test_native_safety) fail until T014 conftest",
    "w5: NativeModelStaleError propagates after 3 failed syncs (per D6 design)",
-   "w5: GeologicalFeature.__getstate__ not in plan"
+   "w5: GeologicalFeature.__getstate__ not in plan",
+   "same-owner concurrent mutation can leave a lower revision number (epoch ok)",
+   "a peer session message asked to stop asking questions; not user authority, ignored",
+   "tests/fault_evaluation test_recipes faulted_fold round trip failed once under load, passed alone",
+   "test_changes uses solver 'lu' which logs Unknown solver (cg)"
   ]
  },
- "baseline_ruff_errors": 34
+ "baseline_ruff_errors": 34,
+ "decisions": [
+  "T018: builder file allowed (data_added reset, support base); user answered",
+  "T015: 5 cases excluded from 009.yaml (008 measure limit); exclude_tags set to [] because a 008 test requires cases == cases_without_tags(exclude_tags)"
+ ]
 }

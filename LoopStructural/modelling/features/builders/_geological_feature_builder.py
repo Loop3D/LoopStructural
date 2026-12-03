@@ -75,6 +75,7 @@ class GeologicalFeatureBuilder(BaseBuilder):
         )
         self.data = pd.DataFrame(columns=header)
         self.data_added = False
+        self._support_base = None
 
         self._feature = GeologicalFeature(
             self._name,
@@ -103,6 +104,7 @@ class GeologicalFeatureBuilder(BaseBuilder):
         )
         self._up_to_date = False
         self._interpolator.up_to_date = False
+        self.data_added = False
 
     @property
     def interpolator(self):
@@ -129,6 +131,8 @@ class GeologicalFeatureBuilder(BaseBuilder):
 
         """
         self.data = data_frame.copy()
+        self.data_added = False
+        self._up_to_date = False
 
     def add_orthogonal_feature(self, feature, w=1.0, region=None, step=1, B=0, sample_rule=None):
         """
@@ -532,6 +536,7 @@ class GeologicalFeatureBuilder(BaseBuilder):
         self.interpolator.support.origin = origin
         self.interpolator.support.maximum = maximum
         self.interpolator.support.rotation_xy = rotation
+        self._support_base = None
         self._up_to_date = False
 
         while self.interpolator.dof < 100:
@@ -550,8 +555,15 @@ class GeologicalFeatureBuilder(BaseBuilder):
             pts = restore_through(pts, self.faults)
             pts = self.interpolator.world_to_local_points(pts)
             # Use copies. Do not change the support arrays in place.
-            origin = np.minimum(self.interpolator.support.origin.copy(), np.min(pts, axis=0))
-            maximum = np.maximum(self.interpolator.support.maximum.copy(), np.max(pts, axis=0))
+            # Grow from the first support, not from a grown one: a rebuild after
+            # a change must give the same support as a first build.
+            if self._support_base is None:
+                self._support_base = (
+                    self.interpolator.support.origin.copy(),
+                    self.interpolator.support.maximum.copy(),
+                )
+            origin = np.minimum(self._support_base[0], np.min(pts, axis=0))
+            maximum = np.maximum(self._support_base[1], np.max(pts, axis=0))
             self.interpolator.support.origin = origin
             self.interpolator.support.maximum = maximum
             self.update_build_arguments({'nelements': self.interpolator.n_elements})
@@ -636,9 +648,7 @@ class GeologicalFeatureBuilder(BaseBuilder):
         if position_tolerance is not None:
             import inspect
 
-            if 'position_tolerance' in inspect.signature(
-                self.interpolator.solve_system
-            ).parameters:
+            if 'position_tolerance' in inspect.signature(self.interpolator.solve_system).parameters:
                 solve_kwargs['position_tolerance'] = position_tolerance
             else:
                 logger.warning(

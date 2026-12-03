@@ -36,6 +36,7 @@ from ..features._feature_converters import (
     convert_feature_to_structural_frame as _convert_feature_to_structural_frame,
 )
 from . import _native_model
+from ._change_tracking import mark_stale, record_sources
 from ._feature_registry import FeatureBuilderRegistry
 from ._model_exporter import ModelExporter
 from ._model_feature_factory import ModelFeatureFactory
@@ -1651,6 +1652,12 @@ class GeologicalModel:
 
     @public_api(tier="stable")
     def update(self, verbose=False, progressbar=True):
+        with self._native_lock:
+            mark_stale(self)
+            self._update(verbose, progressbar)
+            record_sources(self)
+
+    def _update(self, verbose, progressbar):
         total_dof = 0
         nfeatures = 0
         for f in self.features:

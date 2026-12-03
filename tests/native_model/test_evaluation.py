@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 from tests.model_golden.compare import compare_engines
-from tests.model_golden.engines import ENGINES
 
 CASES = [
     "an_flat_layers",
@@ -16,14 +15,7 @@ CASES = [
     "an_erosional_unconformity",
 ]
 
-# Remove this mark in T015, when the engines are registered.
-needs_engines = pytest.mark.skipif(
-    "native-model" not in ENGINES or "python-evaluation" not in ENGINES,
-    reason="The engines of spec 009 are not registered",
-)
 
-
-@needs_engines
 @pytest.mark.parametrize("case", CASES)
 def test_same_field(native_on, case):
     """The native model and the Python path give the same field."""

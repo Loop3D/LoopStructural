@@ -35,7 +35,8 @@ blocks a task. The maintainer can change a default before the task starts.
 
 ## Answers
 
-(empty)
+- 2026-12-03, T018 (maintainer): add `LoopStructural/modelling/features/builders/_geological_feature_builder.py` to the Files of T018. A rebuild after `set_not_up_to_date` must add the changed data again: reset `data_added` when the builder is set not up to date, and when new data is added. If a gap to a fresh build remains (cg warm start), stop and report it. Do not change a tolerance.
+- 2026-12-03, T015 (maintainer): the same-field comparison of 5 cases fails in the surface_distance measure of spec 008 (3-step Newton projection does not converge on faulted levels; python-vs-python fails too; native values, gradients, NaN patterns and ids are bit-identical to Python). Keep `ex_advanced_1_map_with_faults`, `ex_basic_7_fault_parameters_b`, `ex_basic_7_fault_parameters_d`, `ex_fault_1_faulted_intrusion` and `ex_fold_1_folded_foliation` out of `tests/model_golden/stages/009.yaml`. Record them as a known limit of the 008 measure (T023 measurements.md, T024 ROADMAP). Add a direct value, gradient and id test for them in `test_golden_009.py`. No tolerance and no 008 code changes.
 
 ## Summary
 

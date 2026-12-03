@@ -222,6 +222,11 @@ def _try_sync(model: object, features: list[object], old: _State | None) -> _Sta
     """Make one new state, or return None if the model changed during the copy."""
     from ...utils import _fault_block as fb
 
+    # The new state gets the new epoch, so each entry of the old state is checked too.
+    if old is not None:
+        features = list(
+            {id(f): f for f in [*features, *(e.obj for e in old.features.values())]}.values()
+        )
     for feature in features:
         if getattr(feature, "builder", None) is not None:
             feature.builder.up_to_date()

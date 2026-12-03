@@ -9,6 +9,7 @@ import os
 from collections.abc import Sequence
 
 import numpy as np
+from loop_common._revision_counter import current_epoch
 
 from ...utils import getLogger
 
@@ -282,8 +283,8 @@ def chain_for(feature: object) -> tuple | None:
 
     if not native_enabled() or not getattr(feature, "faults_enabled", False):
         return None
-    if not feature.faults:
-        return None
+    epoch = current_epoch()
+    cached = getattr(feature, "_native_chain", None)
     block = {
         "side_epsilon": fb.BLOCK_SIDE_EPSILON,
         "extension": fb.BLOCK_EXTENSION,
@@ -291,6 +292,11 @@ def chain_for(feature: object) -> tuple | None:
         "limit": fb.BLOCK_EXTENSION_LIMIT,
         "step": fb.BLOCK_EXTENSION_STEP,
     }
+    # The block settings are module constants: no revision bump tracks them.
+    if cached is not None and cached[0] == epoch and cached[1][0] == tuple(block.items()):
+        return cached[3], cached[4], cached[5]
+    if not feature.faults:
+        return None
     build = _Build()
     try:
         # Only the set of faults is needed here, so no order is computed.
@@ -304,14 +310,13 @@ def chain_for(feature: object) -> tuple | None:
         return None
     spec = {"version": 1, "block": block, "faults": build.specs}
     token = (tuple(block.items()), tuple(id(f) for f in build.faults), _freeze(build.specs))
-    cached = getattr(feature, "_native_chain", None)
-    if cached is not None and cached[0] == token:
-        return cached[2], cached[3], cached[4]
+    if cached is not None and cached[1] == token:
+        return cached[3], cached[4], cached[5]
     for grid in build.grids:
         grid["values"] = np.asarray(grid["values"], dtype=float)
     chain = _core.FaultChain(spec)
     try:
-        feature._native_chain = (token, build.refs, chain, build.faults, build.specs)
+        feature._native_chain = (epoch, token, build.refs, chain, build.faults, build.specs)
     except AttributeError:
         pass
     return chain, build.faults, build.specs
@@ -389,6 +394,10 @@ def field_for(feature: object) -> object | None:
 
     if not native_enabled():
         return None
+    epoch = current_epoch()
+    cached = getattr(feature, "_native_field", None)
+    if cached is not None and cached[0] == epoch:
+        return cached[3]
     for name in ("evaluate_value", "evaluate_gradient"):
         if getattr(type(feature), name) is not getattr(GeologicalFeature, name):
             return None
@@ -399,13 +408,12 @@ def field_for(feature: object) -> object | None:
     except (_Unsupported, TypeError, ValueError, IndexError, KeyError, AttributeError):
         return None
     token = _freeze(grid)
-    cached = getattr(feature, "_native_field", None)
-    if cached is not None and cached[0] == token:
-        return cached[2]
+    if cached is not None and cached[1] == token:
+        return cached[3]
     grid["values"] = np.asarray(grid["values"], dtype=float)
     field = _core.GridField(grid)
     try:
-        feature._native_field = (token, refs, field)
+        feature._native_field = (epoch, token, refs, field)
     except AttributeError:
         pass
     return field
