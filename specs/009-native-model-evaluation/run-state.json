@@ -262,5 +262,11 @@
   "T023: the 94-fault model has no feature 'strati'; timing uses model['group_0'] (task text said strati)",
   "T024: QGIS compat job not run, branch not pushed; autouse fixture native_faults_default added in tests/native_model/conftest.py because benchmark tests leave native_faults off"
  ],
- "spec_review": "changes needed -> fixed, recheck pending"
+ "spec_review": "pass (after 1 fix round)",
+ "final_gates": {
+  "ruff": "34 errors, unchanged from base",
+  "pytest": "1 failed (known, also at base), 3584 passed, 17 skipped",
+  "cargo": "fmt ok, clippy ok, tests ok",
+  "black_check": "7 changed Python files would be reformatted (repo line length differs); not reformatted"
+ }
 }
