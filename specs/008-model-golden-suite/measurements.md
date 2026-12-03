@@ -132,3 +132,14 @@ Evidence:
 A separate library fix is needed. Until then, the two cases are `xfail` (non-strict) in `tests/model_golden/test_example_cases.py`.
 
 The cg-versus-native-solver failures of SC-003 are a different matter. See the SC-003 section.
+
+## After spec 008
+
+- Command: `pytest -q` (run with `/tmp/v012/bin/pytest`, from the worktree root). The default run now deselects `golden_slow` and `example_gallery`.
+- Same computer as the "Before" value: 12th Gen Intel(R) Core(TM) i7-12700H, Ubuntu 26.04.1 LTS, Linux 7.0.0-44-generic.
+- Summary line: `1 failed, 3434 passed, 23 skipped, 95 deselected, 1370 warnings in 1213.46s (0:20:13)`
+- Wall time: 1213 s (20 min 13 s).
+- Difference from "Before" (2704.85 s): -1491 s (-24 min 51 s).
+- FR-010 (at most 5 minutes more than before): met locally. The default run is shorter than before.
+- The CI value is checked on the pull request (`tester.yml`, compare with the "CI value" table above).
+- The one failure is `tests/unit/modelling/test_native_fault_frame.py::test_the_native_fault_frame_is_the_cg_fault_frame` (error 9.4e-4 against a limit of 6.2e-4). It also fails when run alone. Spec 008 changes no library file and no file in `tests/unit`. It is not caused by this spec.

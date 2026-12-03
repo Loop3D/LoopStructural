@@ -37,7 +37,13 @@
   },
   {
    "wave": 6,
-   "base": "b6322c18"
+   "base": "b6322c18",
+   "commit": "8cabf504",
+   "review": "pass"
+  },
+  {
+   "wave": 7,
+   "base": "8cabf504"
   }
  ],
  "runs": {
@@ -171,6 +177,12 @@
    {
     "model": "sonnet",
     "result": "pass (8 fault cases fail SC-003, 5 not_supported)"
+   }
+  ],
+  "T019": [
+   {
+    "model": "sonnet",
+    "result": "pass"
    }
   ]
  },

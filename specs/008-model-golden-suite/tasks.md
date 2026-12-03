@@ -353,7 +353,7 @@
 
 ## Phase 7: Finish
 
-- [ ] T019 [Finish] [M] Record the decisions, measure the time after, and run the merge gates.
+- [x] T019 [Finish] [M] Record the decisions, measure the time after, and run the merge gates.
   - Files: `ROADMAP.md`, `specs/008-model-golden-suite/measurements.md`, `tests/model_golden/`, `tests/examples/`
   - Needs: T001, T002, T003, T004, T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018
   - Wave: 7
