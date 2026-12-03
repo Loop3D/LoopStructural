@@ -392,7 +392,9 @@ fn orthogonal_rows_carry_the_unit_reference_gradient() {
         scale: 1.0,
     };
     // Tangent table: x y z vx vy vz w.
-    let rows = orthogonal_rows(&m, &world_grid(), &spec);
+    let out = orthogonal_rows(&m, &world_grid(), &spec);
+    assert_eq!(out.excluded, 0);
+    let rows = out.rows;
     assert_eq!(rows.len(), 3 * 7);
     // Each row vector (vx, vy, vz) is the unit reference gradient, parallel to (1, 2, 0).
     for r in rows.chunks(7) {
@@ -427,13 +429,23 @@ fn splay_rows_select_the_nodes_on_the_low_side() {
         surface_points: vec![[0.0, 0.0, 1.0], [0.1, 0.0, 3.0], [0.2, 0.0, 5.0]],
     };
     // Value table: x y z v w, nodes with z < 1 (z = -5 .. 0), v = x * scale.
-    let rows = splay_rows(&m, &world_grid(), &spec);
+    let out = splay_rows(&m, &world_grid(), &spec);
+    assert!(!out.no_overlap);
+    assert_eq!(out.excluded, 0);
+    let rows = out.rows;
     assert_eq!(rows.len(), 6 * 121 * 5);
     for r in rows.chunks(5) {
         assert!(r[2] < 1.0);
         assert!((r[3] - 2.0 * r[0]).abs() < 1e-12);
         assert_eq!(r[4], 0.5);
     }
+    // Median equal to iv: no splay region.
+    let same = Equality {
+        surface_points: vec![[0.0, 0.0, 1.0], [0.1, 0.0, 1.0], [0.2, 0.0, 1.0]],
+        ..spec
+    };
+    let out = splay_rows(&m, &world_grid(), &same);
+    assert!(out.no_overlap && out.rows.is_empty());
 }
 
 #[test]

@@ -83,6 +83,10 @@ fn restore_table(
     threads: usize,
 ) -> Table {
     let cols = table.cols;
+    // A vector table needs the 3 point and 3 vector columns.
+    if vector_order.is_some() && cols < 6 {
+        return table.clone();
+    }
     let sides = vec![Side::Free; chain.faults.len()];
     let restored = vec![false; chain.faults.len()];
     let row = |src: &[f64], dst: &mut [f64]| {
