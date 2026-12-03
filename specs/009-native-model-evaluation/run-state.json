@@ -50,8 +50,8 @@
   {
    "wave": 8,
    "base": "94dc3b3888fc9e29fb3c0f04e5ee41baffcd59fa",
-   "commit": null,
-   "review": "pending"
+   "commit": "07a6df4812079440d9cf491e987504c143f21bbb",
+   "review": "skipped (single doc task; spec review follows)"
   }
  ],
  "runs": {
