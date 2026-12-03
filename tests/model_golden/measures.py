@@ -205,6 +205,17 @@ def _surface(feature, grid: np.ndarray, level: float, origin, step) -> Optional[
     with np.errstate(divide="ignore", invalid="ignore"):
         keep = np.isfinite(f) & (np.abs(f - level) / g <= SURFACE_KEEP_CELL * step.min())
     verts = verts[keep]
+    # Move each vertex onto the level set of A with Newton steps.
+    for _ in range(3):
+        if not len(verts):
+            break
+        f = np.asarray(feature.evaluate_value(verts), dtype=float)
+        grad = np.asarray(feature.evaluate_gradient(verts), dtype=float)
+        n2 = (grad**2).sum(axis=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            moved = verts - ((f - level) / n2)[:, None] * grad
+        good = np.isfinite(moved).all(axis=1) & (n2 > 0)
+        verts = moved[good]
     if len(verts) > MAX_SURFACE_VERTICES:
         pick = np.random.default_rng(0).choice(len(verts), MAX_SURFACE_VERTICES, replace=False)
         verts = verts[np.sort(pick)]
@@ -383,12 +394,15 @@ def compare_results(
             if name not in feats_b or name not in feats_a:
                 continue
             fa, fb = feats_a[name], feats_b[name]
-            dv = np.abs(fa.evaluate_value(xyz) - fb.evaluate_value(xyz))
+            va_, vb_ = fa.evaluate_value(xyz), fb.evaluate_value(xyz)
+            dv = np.abs(va_ - vb_)
+            dv = np.where(np.isfinite(va_) & ~np.isfinite(vb_), np.inf, dv)  # NaN in B only is a failure
             add("value", name, None, None, float(np.nanmax(dv)) if np.isfinite(dv).any() else 0.0, tol.value_rel * s)
             ga = np.asarray(fa.evaluate_gradient(xyz), dtype=float)
             gb = np.asarray(fb.evaluate_gradient(xyz), dtype=float)
             na = np.linalg.norm(ga, axis=1)
             ok = na > 0
             rel = np.linalg.norm(ga - gb, axis=1)[ok] / na[ok]
+            rel = np.where(np.isfinite(ga[ok]).all(axis=1) & ~np.isfinite(rel), np.inf, rel)
             add("gradient", name, None, None, float(np.nanmax(rel)) if np.isfinite(rel).any() else 0.0, tol.gradient_rel)
     return records

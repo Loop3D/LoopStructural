@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 from LoopStructural import GeologicalModel
+from LoopStructural.modelling.core._recipe_schema import RecipeError
 from tests.model_golden import cases, compare, engines
 from tests.model_golden.cases import BuildCase
 
@@ -183,3 +184,23 @@ def test_main_returns_exit_code_and_writes_report(flat_case, tmp_path):
     )
     assert code == 0
     assert json.loads(path.read_text())["passed"] is True
+
+
+def test_same_field_python_vs_python_passes(flat_case, tmp_path):
+    report = compare.compare_engines("python", "python", tier="same-field", workdir=tmp_path / "w")
+    assert report.passed, report.summary()
+
+
+def test_same_field_recipe_error_is_not_supported(flat_case, tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise RecipeError("feature strati has a P2 support")
+
+    monkeypatch.setattr(compare, "save_solved_fields", boom)
+    report = compare.compare_engines("python", "python", tier="same-field", workdir=tmp_path / "w")
+    assert [r.status for r in report.records] == ["not_supported"]
+    assert report.passed
+
+
+def test_unknown_case_id_raises(flat_case, tmp_path):
+    with pytest.raises(ValueError, match="Unknown case"):
+        compare.compare_engines("python", "python", tier="same-field", cases=["nope"], workdir=tmp_path / "w")

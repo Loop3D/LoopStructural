@@ -2,6 +2,7 @@ name: "Model golden suite"
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - master
@@ -29,7 +30,7 @@ jobs:
           packages: libosmesa6-dev libgl1-mesa-dev
           version: 3.0
       - name: Install PyVista and dependencies
-        run: pip install -e .[docs]
+        run: pip install -e .[docs,tests]
       - name: Install custom OSMesa VTK variant
         run: |
           pip uninstall vtk -y
@@ -37,24 +38,35 @@ jobs:
       - name: Run example gallery
         run: pytest -m example_gallery tests/examples -v
 
-  # The example round trips take about 33 min in one process and about 9 min
-  # in 3 shards. Shards 1 and 2 select round trips by example name. Shard 3
-  # runs all other golden_slow tests, so each test runs in exactly one shard.
-  # The model_golden golden_slow cases are in shard 3, the lightest shard.
+  # Each golden_slow test runs in exactly one shard (75 tests in total).
+  # Shards 1 to 3 run the tests/integration round trips (12, 7 and 6 tests).
+  # Shard 4 runs the 50 tests/model_golden cases. The example cases take about
+  # 2 h in total (about 5 min for each faulted case), so shard 4 has a 120 min
+  # limit. The balance of the shards is not measured.
   golden-slow:
     name: Golden slow (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.timeout }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - shard: 1
+            paths: tests/integration
             select: "basic_ or fold_"
+            timeout: 30
           - shard: 2
+            paths: tests/integration
             select: "fault_1 or fault_2 or fault_3 or fault_4"
+            timeout: 30
           - shard: 3
+            paths: tests/integration
             select: "not (basic_ or fold_ or fault_1 or fault_2 or fault_3 or fault_4)"
+            timeout: 30
+          - shard: 4
+            paths: tests/model_golden
+            select: ""
+            timeout: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,7 +76,7 @@ jobs:
       - name: Install dependencies
         run: pip install -e .[all,tests]
       - name: Run golden slow tests
-        run: pytest -m golden_slow tests/model_golden tests/integration -k "${{ matrix.select }}" -v
+        run: pytest -m golden_slow ${{ matrix.paths }} -k "${{ matrix.select }}" -v
         # The select values are fixed text in this file, not user input.
 
   reference-reason:

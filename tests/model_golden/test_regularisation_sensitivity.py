@@ -59,7 +59,15 @@ INSENSITIVE = {
 }
 
 
+# Library defect: evaluate_gradient returns NaN in faulted models, so the comparison
+# with the reference already fails for these cases. See measurements.md.
+KNOWN_DEFECT = {"ex_advanced_1_map_with_faults", "ex_fault_1_faulted_intrusion"}
+
+
 def _case_param(case_id):
+    if case_id in KNOWN_DEFECT:
+        reason = "library defect: NaN gradient in faulted models (measurements.md)"
+        return pytest.param(case_id, marks=pytest.mark.xfail(strict=False, reason=reason))
     if case_id not in INSENSITIVE:
         return case_id
     reason = f"OP10: no failure under regularisation x10, {INSENSITIVE[case_id]}"

@@ -102,7 +102,7 @@ Result: not passed. 37 records of 8 supported cases failed.
 | ex_basic_7_fault_parameters_d | value_misfit | 2 |
 | ex_fault_1_faulted_intrusion | surface_distance | 1 |
 
-All failed cases have faults. No tolerance or code was changed.
+7 of the 8 cases have faults. The 8th, ex_advanced_3_local_weights_b, has no fault and fails 1 record. No tolerance or code was changed.
 
 ### not_supported records
 
@@ -117,6 +117,11 @@ All 5 have the measure `build`. The native solver does not support the interpola
 | ex_fold_3_p2_fold | P2FoldInterpolator is not supported |
 
 The core works with FiniteDifferenceInterpolator on a uniform structured grid.
+
+## Known weak cases
+
+- ex_basic_5_using_stratigraphic_column: 7 surface levels, 0 stored surfaces, ids all -1. The case checks only the misfit and NaN points.
+- an_erosional_unconformity: 1 stored surface. The `upper` feature is NaN in 60 % of the grid. The analytic cut check covers this case.
 
 ## Known library defect: batch-dependent NaN gradient in faulted models
 

@@ -20,6 +20,8 @@ from LoopStructural.modelling.core._recipe_io import (
     save_solved_fields,
 )
 
+from LoopStructural.modelling.core._recipe_schema import RecipeError
+
 from . import analytic, cases
 from .cases import BuildCase, all_cases
 from .engines import REFERENCE_ENGINE, NotSupported, get_engine
@@ -148,7 +150,10 @@ def compare_case(
         if same:
             who = "python"
             model = get_engine("python").build(recipe, False)
-            save_solved_fields(model, solved_fields_path(recipe), read_recipe_file(recipe))
+            try:
+                save_solved_fields(model, solved_fields_path(recipe), read_recipe_file(recipe))
+            except RecipeError as exc:
+                return build_record("not_supported", "python", exc)
         who = engine_a
         if engine_a == REFERENCE_ENGINE:
             result_a, model_a = CaseResult.load(case.directory / "reference.npz"), None
@@ -217,6 +222,8 @@ def compare_engines(
     if required - set(known):
         raise ValueError(f"Required cases are not cases: {sorted(required - set(known))}")
     ids = sorted(known) if cases is None else list(cases)
+    if set(ids) - set(known):
+        raise ValueError(f"Unknown case ids: {sorted(set(ids) - set(known))}")
     root = Path(workdir) if workdir is not None else Path(tempfile.mkdtemp(prefix="model_golden_"))
     records: List[Record] = []
     for case_id in ids:
