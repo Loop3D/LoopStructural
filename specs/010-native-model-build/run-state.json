@@ -26,7 +26,8 @@
     "T008 choices accepted: excluded counts only when n>0; only splay and not-converged warnings in report; warm start needs all finite previous values; fault-gap filler in chain.faults; Feature index must be < features.len().",
     "T009: fault dicts of build_features take an optional 'index' key (default: i-th smallest job-target fault index); T015 must always send 'index'. T018 Files now include tests/native_model/test_native_model_class.py to set test_version 2 together with REQUIRED_NATIVE_MODEL_VERSION=2. Until T018 the native model falls back to the Python path because the extension is 2 and REQUIRED is 1 (test_version fails at HEAD of wave 5: expected).",
     "T015: 'domain' is NOT rejected (factory sets domain=True on every foliation; D5/OP10 table said reject): only data_region gives 'region'. To re-check at T019 golden gate. T008 limit 'Feature index < features.len()' was wrong vs plan D5 ('new feature gets next free index'): fixed in Rust build.rs (contiguous new indices). prepare_native_job was Python-building faults: root-cause fix under way.",
-    "T015 fix: check_interpolation_geometry(restore=False) for the native job (cause: domain=True -> restore_through built faults in Python). Accepted: native support grows from the unrestored bbox + buffer, so it can be smaller than Python's when a throw pushes restored points out of the box. Parity to be checked by T019 gate (re-solve tier); if it fails, fix then (move growth after native fault build). Files of T015 effectively include _geological_feature_builder.py and build.rs (T008) for these fixes."
+    "T015 fix: check_interpolation_geometry(restore=False) for the native job (cause: domain=True -> restore_through built faults in Python). Accepted: native support grows from the unrestored bbox + buffer, so it can be smaller than Python's when a throw pushes restored points out of the box. Parity to be checked by T019 gate (re-solve tier); if it fails, fix then (move growth after native fault build). Files of T015 effectively include _geological_feature_builder.py and build.rs (T008) for these fixes.",
+    "W6 major fixed: features with an UnconformityFeature region whose parent is not fresh use the Python build ('dependency <name>'); so erosional cases build in Python when the parent is stale. W6 minors kept open: _equality_rows evaluates host before adopt (check at T018/T019 test_native_splay_rows_equal_python); 'domain' deviation."
   ],
   "waves": [
     {
@@ -176,10 +177,10 @@
     ]
   },
   "findings": {
-    "found": 2,
+    "found": 3,
     "rejected": 0,
     "dropped": 0,
-    "fixed": 2,
+    "fixed": 3,
     "open_minor": [
       "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
       "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",
@@ -191,7 +192,9 @@
       "W4: fault-store gap-filler puts phantom faults in chain until lower-index fault is built; own-fault orthogonal reference keeps single-member dependency",
       "W5: python.rs fault 'index' i+1 overflow (use saturating_add)",
       "W5: fault shell error texts name no job/index",
-      "W5: sides/restored variants duplicate eval.rs logic"
+      "W5: sides/restored variants duplicate eval.rs logic",
+      "W6: _equality_rows host evaluation before adopt",
+      "W6: 'fresh parent' branch of _guard untested"
     ]
   }
 }

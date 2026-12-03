@@ -19,11 +19,18 @@ def native_build_on():
 @pytest.fixture
 def case_model():
     def make(case_id: str, native: bool) -> GeologicalModel:
-        model = GeologicalModel.load_recipe(
-            get_case(case_id).recipe_path, solved_fields=False
-        )
+        model = GeologicalModel.load_recipe(get_case(case_id).recipe_path, solved_fields=False)
         model._native_model_enabled = native
         model._native_build_enabled = native
         return model
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def _clear_logged():
+    from LoopStructural.modelling.core import _native_build
+
+    _native_build._LOGGED.clear()
+    yield
+    _native_build._LOGGED.clear()

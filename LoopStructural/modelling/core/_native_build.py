@@ -222,6 +222,33 @@ def _check_builder(builder: object, owner: object) -> None:
             raise _NotNative("region")
 
 
+def _fresh(builder: object, seen: set) -> bool:
+    """Return True if the builder and its fault builders hold a solved field.
+
+    Only flags are read. This function never builds.
+    """
+    if builder is None or id(builder) in seen:
+        return builder is not None
+    seen.add(id(builder))
+    return (
+        bool(builder._up_to_date)
+        and bool(builder.interpolator.up_to_date)
+        and all(_fresh(f.builder, seen) for f in builder.faults)
+    )
+
+
+def _guard(regions: list) -> None:
+    """Raise ``_NotNative`` if a region needs a build of its parent feature.
+
+    The region code of ``_native_faults`` builds the parent. A job must not do this.
+    """
+    from ..features._unconformity_feature import UnconformityFeature
+
+    for region in regions:
+        if type(region) is UnconformityFeature and not _fresh(region.builder, set()):
+            raise _NotNative(f"dependency {region.name}")
+
+
 def _job(
     builder: object,
     owner: object,
@@ -261,6 +288,7 @@ def _job(
     feature = None
     if shell:
         build = _IndexBuild(known)
+        _guard(owner.regions)
         try:
             regions = [_region(r, build) for r in owner.regions]
         except _ERRORS as error:
@@ -400,6 +428,8 @@ def make_fault_jobs(
     known = _Index(state, {**(pending or {}), id(fault): (fault, int(index))})
     saved: list = []
     try:
+        for c in range(3):
+            _guard(fault[c].regions)
         try:
             shell = _fault_spec(fault, _IndexBuild(known), frame=False)
         except _Unsupported as error:
