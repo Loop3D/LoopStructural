@@ -195,6 +195,27 @@ reads it and loads those fields when the file exists.
 `to_recipe_json` and JSON output from `save_recipe` are deprecated. They are
 removed at 2.0.
 
+### Native fault application (spec 007)
+Decision date: 2026-11-27 (spec 007, FR-015).
+
+The native path is an optional Rust kernel in the package `loop-model-core` (module
+`loop_model_core`), separate from the solver core `loop_interpolation_core`.
+The Python path stays the reference and the fallback.
+The `uv.lock` of the repository needs a new lock on master to include `loop-model-core` (spec 007 plan, Answers, T038).
+
+The native path is on by default when the kernel is installed and
+`FAULT_KERNEL_VERSION` matches. To turn it off, set
+`LoopStructuralConfig.native_faults = False` or the environment variable
+`LOOPSTRUCTURAL_NATIVE_FAULTS=0`. The setting wins over the environment
+variable.
+
+The tolerance is 1e-8 times the model box (spec 003 FR-004).
+
+The stages are: S1 computes the restore order once. S2 is the native restore. S3
+gives the native values and gradients. S4 builds the wheels.
+
+See `specs/007-native-fault-kernel/spec.md`.
+
 ## Stage sequence
 
 - [x] **Stage 0 — Planning infra.** This file, release/versioning/compat
@@ -969,3 +990,8 @@ removed at 2.0.
   - CI split: the `golden-slow` job in `model-golden.yml` is a matrix of 4 shards: 3 for the spec 012 round trips (tests/integration) and 1 for tests/model_golden. The spec 012 round trips take about 9 min in 3 shards and about 33 min in one process. The default `pytest` run deselects `golden_slow` and `example_gallery`. The CI value of the default run is checked on the pull request.
   - Known limits, recorded in `specs/008-model-golden-suite/measurements.md`: the analytic tolerances of `an_fault_throw` (2.5 m) and `an_fold` (25 m) are wider than first planned, because the model error is larger. 5 example cases are insensitive to the OP10 regularisation change (`xfail`, not strict). 2 cases (`ex_advanced_1_map_with_faults`, `ex_fault_1_faulted_intrusion`) are `xfail` because of a library defect: `evaluate_gradient` returns NaN for some points in faulted models, depending on batch size. 8 of the 25 `ex_*` cases have unit ids (`ex_advanced_1_map_processor`, `ex_advanced_1_map_with_faults`, `ex_basic_2_surface_modelling`, `ex_basic_6_unconformities_and_faults`, `ex_basic_7_fault_parameters_a` to `d`). The other 17 have ids all -1, because their upstream examples define no usable stratigraphic column: `ex_advanced_1_map_foliation`, `ex_advanced_3_local_weights_a` to `c`, `ex_basic_4_multiple_groups`, `ex_basic_5_using_stratigraphic_column`, `ex_fault_1_fault_only`, `ex_fault_1_faulted_intrusion`, `ex_fault_2_fault_network`, `ex_fault_3_*` (2), `ex_fault_4_*` (2), `ex_fold_*` (4). The surface filter keeps only vertices near the surface (`SURFACE_KEEP_CELL` = 0.01 of the step) because vertices across a fault jump are interpolated off the surface.
   - SC-003 is not passed: 37 records of 8 supported cases fail the re-solve tier between the scipy `cg` build and the native solver. 7 of the 8 cases have faults. The 8th (`ex_advanced_3_local_weights_b`) has no fault and fails 1 record. No tolerance or code was changed.
+- **2026-11-27:** spec 007 S1: restore order computed once for each state of the faults (`restore_order`). SC-001 (94 faults, 500 points, mean time of a cutting fault): 39.1 ms before S1; 13.6 ms after D1a (order cache); 10.7 ms after D1b (one shared restoration for the members of a cut frame). Target is 10 ms, so SC-001 fails by a small margin. D1b: used.
+- **2026-11-27:** spec 007 S2: native fault restoration in `loop_interpolation_core` (`FaultChain`, `FAULT_KERNEL_VERSION = 1`). SC-002 (1 thread, 10 000 points, native time / Python time, target 0.20 or less): fails. The 5 golden models give 0.23 to 0.30. The native restore is 3.3 to 4.3 times faster than Python on 1 thread. SC-003 (20 threads, target 0.03 or less): passes, 0.022 to 0.028 for all 5 models. SC-007 (10 million points, extra memory): passes, native 685 MB and Python 6430 MB. Largest native difference on the golden models: 9.3e-10 m (plugin, 3e-14 of the box); tolerance 1e-8 x box.
+- **2026-11-27:** spec 007 S3: native field values and gradients (`GridField`, `FaultChain.feature_gradient`). SC-004 (94 faults, `evaluate_model` at 5000 points, target 0.5 s or less): passes, 0.059 s with the native path (Python 0.971 s in the same run; 2.09 s on master before spec 007). SC-005 (golden tests with the native path on): passes, 23 of 23. Largest native difference of the field values and gradients: 1.16e-10. Supported features evaluate values, grid gradients and the gradient of a faulted feature (tetrahedron method) natively. A fold feature on a tetrahedral mesh keeps the Python path.
+- **2026-11-27:** spec 007 S4: prebuilt native packages with the fault kernel. SC-008: Linux x86_64 checked locally (wheel, clean install, smoke test and golden tests pass); Linux aarch64, macOS arm64 and Windows x64 need a CI run of `core-wheels.yml`; macOS x86_64 needs a maintainer check. SC-006: the full suite passes with the native path on (3341 passed), off (3341 passed) and not installed (3296 passed). One known failure with the core installed, `test_the_native_fault_frame_is_the_cg_fault_frame`, is also on master. Ruff: no new errors.
+- **2026-11-27:** spec 007 S5: the fault kernel moves to the new package `loop-model-core`, with its own wheels and release; a negative `native_threads` means all cores; subclasses of the supported fault types use the Python path.
