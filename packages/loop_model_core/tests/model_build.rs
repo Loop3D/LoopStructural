@@ -521,3 +521,23 @@ fn failed_solve_leaves_the_model_unchanged() {
     assert!(Arc::ptr_eq(m.features[0].as_ref().unwrap(), &f));
     assert!(m.features[1].is_none());
 }
+
+#[test]
+fn new_feature_indices_extend_the_state() {
+    let m = model(chain(vec![]), vec![None]);
+    let (built, _) = m
+        .build_features(
+            vec![job(Target::Feature(1), "new", small_grid(5), 6)],
+            vec![],
+            1,
+        )
+        .unwrap();
+    assert_eq!(built.features.len(), 2);
+    assert!(built.features[1].is_some());
+    assert_eq!(m.features.len(), 1);
+    let gap = job(Target::Feature(2), "gap", small_grid(5), 6);
+    assert!(matches!(
+        m.build_features(vec![gap], vec![], 1),
+        Err(NativeBuildError::Invalid { .. })
+    ));
+}

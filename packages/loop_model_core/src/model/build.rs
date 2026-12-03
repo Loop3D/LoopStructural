@@ -271,14 +271,31 @@ impl Model {
             return Err(invalid("", "the fault shell indices are not valid".into()));
         }
         let fault_ok = |f: usize| f < n_old || new.contains(&f);
+        // New features extend the feature list contiguously.
+        let nf_old = self.features.len();
+        let new_features: BTreeSet<usize> = jobs
+            .iter()
+            .filter_map(|j| match j.target {
+                Target::Feature(i) if i >= nf_old => Some(i),
+                _ => None,
+            })
+            .collect();
+        if !new_features
+            .iter()
+            .copied()
+            .eq(nf_old..nf_old + new_features.len())
+        {
+            return Err(invalid(
+                "",
+                "the new feature indices are not contiguous".into(),
+            ));
+        }
+        let nf_all = nf_old + new_features.len();
         for (a, job) in jobs.iter().enumerate() {
             if jobs[..a].iter().any(|o| o.target == job.target) {
                 return Err(invalid(&job.name, "the target is built twice".into()));
             }
             match job.target {
-                Target::Feature(i) if i >= self.features.len() => {
-                    return Err(invalid(&job.name, format!("feature {i} does not exist")));
-                }
                 Target::Feature(_) if job.feature.is_none() => {
                     return Err(invalid(&job.name, "a feature job needs a feature".into()));
                 }
@@ -300,7 +317,7 @@ impl Model {
             }
             for o in &job.orthogonal {
                 let ok = match o.reference {
-                    Reference::Feature(i) => i < self.features.len(),
+                    Reference::Feature(i) => i < nf_all,
                     Reference::FaultMember { fault, coordinate } => {
                         fault_ok(fault) && coordinate < 3
                     }
@@ -358,6 +375,17 @@ impl Model {
     ) -> Result<(Model, Vec<BuildReport>), NativeBuildError> {
         self.check_jobs(&jobs, &faults)?;
         let mut work = self.clone();
+        let nf = jobs
+            .iter()
+            .filter_map(|j| match j.target {
+                Target::Feature(i) => Some(i + 1),
+                _ => None,
+            })
+            .max()
+            .unwrap_or(0);
+        if nf > work.features.len() {
+            work.features.resize(nf, None);
+        }
         let mut reports = Vec::with_capacity(jobs.len());
         // The frame members of the faults that are in progress.
         let mut frames: HashMap<usize, [Option<GridField>; 3]> = HashMap::new();
@@ -498,7 +526,11 @@ impl Model {
             }
             // The previous field of the target, from the snapshot before this call.
             let previous: Option<&GridField> = match job.target {
-                Target::Feature(i) => self.features[i].as_ref().map(|f| &f.field),
+                Target::Feature(i) => self
+                    .features
+                    .get(i)
+                    .and_then(|f| f.as_ref())
+                    .map(|f| &f.field),
                 Target::FaultMember { fault, coordinate } => {
                     self.chain.faults.get(fault).map(|f| &f.frame[coordinate])
                 }

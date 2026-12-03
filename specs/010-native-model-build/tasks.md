@@ -292,7 +292,7 @@
     build (nodes and values, 1e-9). Golden: `compare_engines(...,
     stage="010")` with marker `golden_slow`. Use `native_build_on`.
 
-- [ ] T015 [US1] [M] Python: make build jobs and write the results back (D5, D7 write-back, OP1, OP3, OP10).
+- [x] T015 [US1] [M] Python: make build jobs and write the results back (D5, D7 write-back, OP1, OP3, OP10).
   - Files: `LoopStructural/modelling/core/_native_build.py`, `LoopStructural/modelling/features/_native_faults.py`
   - Needs: T003, T009, T010
   - Wave: 6

@@ -215,15 +215,19 @@ def _region(region: object, build: _Build) -> dict:
     raise _Unsupported("region")
 
 
-def _fault_spec(fault: object, build: _Build) -> dict:
-    """Return the spec dict of one fault of the chain."""
+def _fault_spec(fault: object, build: _Build, frame: bool = True) -> dict:
+    """Return the spec dict of one fault of the chain.
+
+    With ``frame=False`` the dict has ``"frame": None``. The fault builder is not
+    run and the grids are not read (the native build makes the frame).
+    """
     from ._geological_feature import GeologicalFeature
     from .fault._fault_function import FaultDisplacement
     from .fault._fault_segment import FaultSegment
 
     if type(fault) is not FaultSegment:
         raise _Unsupported("fault")
-    if fault.builder is not None:
+    if frame and fault.builder is not None:
         fault.builder.up_to_date()
     function = fault.faultfunction
     if type(function) is not FaultDisplacement or int(fault.steps) < 1:
@@ -243,7 +247,7 @@ def _fault_spec(fault: object, build: _Build) -> dict:
         "name": str(fault.name),
         "displacement": float(fault.displacement),
         "steps": int(fault.steps),
-        "frame": [_grid(m, build.refs, build.grids) for m in members],
+        "frame": [_grid(m, build.refs, build.grids) for m in members] if frame else None,
         "cutters": build.indices(members[0].faults, members[0]),
         "regions": [[_region(r, build) for r in m.regions] for m in members],
         "profile": {

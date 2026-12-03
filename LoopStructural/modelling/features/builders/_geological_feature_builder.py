@@ -550,17 +550,19 @@ class GeologicalFeatureBuilder(BaseBuilder):
         while self.interpolator.dof < 100:
             self.interpolator.support.step_vector = self.interpolator.support.step_vector * 0.9
 
-    def check_interpolation_geometry(self, data, buffer=0.3):
+    def check_interpolation_geometry(self, data, buffer=0.3, restore=True):
         """Check the interpolation support geometry
         to data to make sure everything fits
         Apply the fault to the model grid to ensure that the support
         is big enough to capture the faulted feature.
+        If restore is False, the grid is not restored through the faults.
         """
         if self.interpolator.support is not None:
             logger.info(f"Checking interpolation geometry for {self.name}")
             # The grid and the fault restoration are in world coordinates.
             pts = self.model.bounding_box.with_buffer(buffer).regular_grid(local=False)
-            pts = restore_through(pts, self.faults)
+            if restore:
+                pts = restore_through(pts, self.faults)
             pts = self.interpolator.world_to_local_points(pts)
             # Use copies. Do not change the support arrays in place.
             # Grow from the first support, not from a grown one: a rebuild after
@@ -603,7 +605,8 @@ class GeologicalFeatureBuilder(BaseBuilder):
                 logger.info(f'Interpolator nelements {self.interpolator.n_elements}')
                 self._up_to_date = False
         if domain:
-            self.check_interpolation_geometry(None)
+            # The native job must not build or evaluate a fault: no restore.
+            self.check_interpolation_geometry(None, restore=not native)
         self.add_data_to_interpolator(restore=restore, **kwargs)
         if data_region is not None:
             xyz = self.interpolator.get_data_locations()

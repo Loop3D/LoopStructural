@@ -1,0 +1,500 @@
+"""Make the jobs of the native build and write the results back.
+
+The native build is the Rust method ``loop_model_core.NativeModel.build_features``.
+Python makes one job for each feature (and three for each fault) from the builders
+and the interpolators. A feature that the native build does not support uses the
+Python build (``_NotNative``).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+
+import numpy as np
+from loop_interpolation._discrete_interpolator import EQUALITY_WEIGHT
+
+from ...utils import getLogger
+from ..features._native_faults import _Build, _fault_spec, _region, _Unsupported
+from ._native_model import _ERRORS, _State, native_model_enabled
+
+logger = getLogger(__name__)
+
+_LOGGED: set = set()
+
+# Name and column count of the 7 data tables of a job.
+_FAMILIES = {
+    "value": 5,
+    "gradient": 7,
+    "normal": 7,
+    "tangent": 7,
+    "interface": 5,
+    "inequality": 5,
+    "inequality_pairs": 4,
+}
+
+
+class _NotNative(Exception):
+    """A feature uses the Python build. ``str(exc)`` is the setting name."""
+
+
+def native_build_enabled(model: object) -> bool:
+    """Return True if the model uses the native build.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model.
+
+    Returns
+    -------
+    bool
+        True if the native model is on and ``model._native_build_enabled`` is not False.
+    """
+    return (
+        native_model_enabled(model) and getattr(model, "_native_build_enabled", None) is not False
+    )
+
+
+def log_python_build(feature_name: str, setting: str) -> None:
+    """Log one time for each feature and setting that the feature uses the Python build.
+
+    Parameters
+    ----------
+    feature_name : str
+        Name of the feature.
+    setting : str
+        Name of the setting that the native build does not support.
+    """
+    key = (feature_name, setting)
+    if key in _LOGGED:
+        return
+    _LOGGED.add(key)
+    logger.warning(
+        f"Feature '{feature_name}' uses the Python build: "
+        f"the native build does not support '{setting}'"
+    )
+
+
+class _Index:
+    """Model fault indices: the faults of the last state and the faults of this run."""
+
+    def __init__(self, state: _State | None, pending: Mapping[int, tuple] | None) -> None:
+        self.state = state
+        self.pending = dict(pending or {})
+
+    def of(self, fault: object) -> int:
+        """Return the model index of a fault, or raise ``_NotNative``."""
+        if id(fault) in self.pending:
+            return self.pending[id(fault)][1]
+        entry = self.state.faults.get(id(fault)) if self.state is not None else None
+        if entry is None or entry.index is None:
+            raise _NotNative(f"dependency {fault.name}")
+        return entry.index
+
+    def faults(self) -> list:
+        """Return the pairs (fault, index) of the faults that are known."""
+        found = list(self.pending.values())
+        if self.state is not None:
+            for key, entry in self.state.faults.items():
+                if entry.index is not None and key not in self.pending:
+                    found.append((entry.obj, entry.index))
+        return found
+
+
+class _IndexBuild(_Build):
+    """A spec build that takes the fault indices from an ``_Index``."""
+
+    def __init__(self, index: _Index) -> None:
+        super().__init__()
+        self._index = index
+
+    def add(self, fault: object) -> int:
+        """Return the model index of a fault."""
+        return self._index.of(fault)
+
+
+def _setting(error: NotImplementedError) -> str:
+    """Return the setting name in the message of ``check_supported``."""
+    found = re.search(r"(?:setting|keyword) '([^']+)'", str(error))
+    return found.group(1) if found else "interpolator class"
+
+
+def _reference(feature: object, known: _Index) -> dict:
+    """Return the target dict of a frame member that is in the native model."""
+    for fault, index in known.faults():
+        for c in range(3):
+            if fault[c] is feature:
+                return {"fault": index, "coordinate": c}
+    raise _NotNative("orthogonal feature")
+
+
+def _orthogonal(builder: object, known: _Index) -> list:
+    """Return the orthogonal entries of the job of one builder."""
+    interpolator = builder.interpolator
+    model = builder.model
+    scale = float(np.min(model.bounding_box.step_vector) / 10) if model is not None else 1.0
+    out = []
+    for feature, w, region, step, b, sample_rule in builder._orthogonal_features.values():
+        if region is not None or b != 0 or sample_rule is not None:
+            raise _NotNative("orthogonal feature")
+        if w == 0:
+            continue
+        reference = _reference(feature, known)
+        tets = np.arange(interpolator.support.n_elements)[::step]
+        out.append(
+            {
+                "reference": reference,
+                "points": np.ascontiguousarray(interpolator.support.barycentre[tets], dtype=float),
+                "weight": float(w),
+                "scale": scale,
+            }
+        )
+    return out
+
+
+def _equality(builder: object, known: _Index) -> list:
+    """Return the equality entries (splays) of the job of one builder."""
+    out = []
+    for host, region, scale in builder._equality_constraints.values():
+        if getattr(region, "__name__", None) != "default_splay_region":
+            raise _NotNative("splay region")
+        rows = builder.data[["X", "Y", "Z", "val"]].to_numpy(float)
+        out.append(
+            {
+                "host": known.of(host),
+                "scale": float(scale),
+                "weight": float(EQUALITY_WEIGHT),
+                "surface_points": np.ascontiguousarray(rows[rows[:, 3] == 0, :3]),
+            }
+        )
+    return out
+
+
+def _grid_dict(interpolator: object) -> dict:
+    """Return the grid dict (007) of an interpolator, without the values."""
+    support = interpolator.support
+    if not support._has_uniform_lookup():
+        raise _NotNative("support type")
+    box = interpolator.bounding_box
+    return {
+        "origin": np.asarray(support.origin, dtype=float).tolist(),
+        "nsteps": [int(n) for n in support.nsteps],
+        "step_vector": np.asarray(support.step_vector, dtype=float).tolist(),
+        "local_origin": None if box is None else np.asarray(box.local_origin, dtype=float).tolist(),
+        "local_rotation": (
+            None if box is None else np.asarray(box.local_rotation, dtype=float).tolist()
+        ),
+    }
+
+
+def _data(interpolator: object) -> dict:
+    """Return the 7 data tables of an interpolator as float64 arrays."""
+    out = {}
+    for family, cols in _FAMILIES.items():
+        table = interpolator.data.get(family)
+        if table is None or np.size(table) == 0:
+            out[family] = np.zeros((0, cols))
+        else:
+            # The inequality table can have a weight column; the job has none.
+            out[family] = np.ascontiguousarray(np.asarray(table, dtype=float)[:, :cols])
+    return out
+
+
+def _check_builder(builder: object, owner: object) -> None:
+    """Run the support checks that need no setup (D5 table, rows 1 to 5)."""
+    from ..features._unconformity_feature import UnconformityFeature
+    from ..features.builders._geological_feature_builder import GeologicalFeatureBuilder
+
+    if not isinstance(builder, GeologicalFeatureBuilder):
+        raise _NotNative("feature type")
+    if getattr(builder, "fold", None) is not None:
+        raise _NotNative("fold")
+    arguments = builder.build_arguments
+    if arguments.get("solver") not in (None, "cg", "native"):
+        raise _NotNative("solver")
+    if arguments.get("data_region") is not None:
+        raise _NotNative("region")
+    # shortcut: 'domain' is not rejected (the model factory sets it on every
+    # foliation); prepare_native_job grows the support as the Python build does.
+    for region in getattr(owner, "regions", None) or []:
+        if not isinstance(region, UnconformityFeature):
+            raise _NotNative("region")
+
+
+def _job(
+    builder: object,
+    owner: object,
+    state: _State | None,
+    known: _Index,
+    target: dict,
+    name: str,
+    shell: bool,
+    saved: list,
+) -> dict:
+    """Make the job dict of one member builder (D5)."""
+    from loop_interpolation import _native
+
+    from ...utils._fault_block import cutters_first, restore_order, with_cutters
+
+    _check_builder(builder, owner)
+    interpolator = builder.interpolator
+    # Save what prepare_native_job changes, so that the Python build can start again.
+    saved.append((builder, interpolator.solver))
+    # The native build restores the data; the rows must be the raw rows.
+    builder.data_added = False
+    setup, solver_kwargs, tol = builder.prepare_native_job(**builder.build_arguments)
+    try:
+        _native.check_supported(
+            interpolator, getattr(interpolator, "_setup_kwargs", None) or setup, solver_kwargs
+        )
+    except NotImplementedError as error:
+        raise _NotNative(_setting(error)) from error
+    inputs = _native.problem_inputs(
+        interpolator, getattr(interpolator, "_setup_kwargs", None) or setup, solver_kwargs, tol
+    )
+    orthogonal = _orthogonal(builder, known)
+    equality = _equality(builder, known)
+    enabled = bool(getattr(owner, "faults_enabled", False))
+    faults = restore_order(owner.faults, owner=owner) if enabled else []
+    vector_faults = cutters_first(with_cutters(owner.faults)) if enabled else []
+    feature = None
+    if shell:
+        build = _IndexBuild(known)
+        try:
+            regions = [_region(r, build) for r in owner.regions]
+        except _ERRORS as error:
+            raise _NotNative("region") from error
+        for region in regions:
+            region["field"]["values"] = np.asarray(region["field"]["values"], dtype=float)
+        feature = {"faults": [known.of(f) for f in faults], "regions": regions}
+    return {
+        "target": target,
+        "name": name,
+        "grid": _grid_dict(interpolator),
+        "faults": [known.of(f) for f in faults],
+        "vector_faults": [known.of(f) for f in vector_faults],
+        "data": _data(interpolator),
+        "inputs": inputs,
+        "orthogonal": orthogonal,
+        "equality": equality,
+        "warm_start": bool(
+            solver_kwargs.get("warm_start", True) and _has_native_field(state, owner, target)
+        ),
+        "feature": feature,
+    }
+
+
+def _has_native_field(state: _State | None, owner: object, target: dict) -> bool:
+    """Return True if the last state holds a field that can start the solve."""
+    if state is None:
+        return False
+    if "fault" in target:
+        fault = [e for e in state.faults.values() if e.index == target["fault"]]
+        return bool(fault)
+    entry = state.features.get(id(owner))
+    return entry is not None and entry.index is not None
+
+
+def _undo(saved: list) -> None:
+    """Undo the changes of ``prepare_native_job``, so that the Python build can run."""
+    for builder, solver in saved:
+        builder.interpolator.solver = solver
+        builder.data_added = False
+        builder._up_to_date = False
+
+
+def make_job(
+    feature: object,
+    state: _State | None,
+    index: int,
+    pending: Mapping[int, tuple] | None = None,
+) -> dict:
+    """Make the job dict of one foliation.
+
+    Parameters
+    ----------
+    feature : GeologicalFeature
+        The feature to build.
+    state : _State or None
+        The last native state.
+    index : int
+        The native feature index of the feature.
+    pending : mapping, optional
+        The faults that the same call builds: ``id(fault) -> (fault, index)``.
+
+    Returns
+    -------
+    dict
+        The job dict.
+
+    Raises
+    ------
+    _NotNative
+        If the feature uses the Python build. ``str(exc)`` is the setting name.
+    """
+    from ..features._geological_feature import GeologicalFeature
+    from ..features._unconformity_feature import UnconformityFeature
+
+    if (
+        not isinstance(feature, GeologicalFeature)
+        or isinstance(feature, UnconformityFeature)
+        or getattr(feature, "builder", None) is None
+    ):
+        raise _NotNative("feature type")
+    saved: list = []
+    try:
+        return _job(
+            feature.builder,
+            feature,
+            state,
+            _Index(state, pending),
+            {"feature": int(index)},
+            str(feature.name),
+            True,
+            saved,
+        )
+    finally:
+        # The job holds its own rows. A later Python evaluation of this builder
+        # (for example the domain grid of the next feature) must start clean.
+        _undo(saved)
+
+
+def make_fault_jobs(
+    fault: object,
+    state: _State | None,
+    index: int,
+    pending: Mapping[int, tuple] | None = None,
+) -> tuple[dict, list]:
+    """Make the fault shell and the 3 jobs of one fault.
+
+    Parameters
+    ----------
+    fault : FaultSegment
+        The fault to build.
+    state : _State or None
+        The last native state.
+    index : int
+        The native fault index of the fault.
+    pending : mapping, optional
+        The other faults that the same call builds: ``id(fault) -> (fault, index)``.
+
+    Returns
+    -------
+    tuple
+        The fault dict (with ``"frame": None`` and ``"index"``) and the jobs of
+        the coordinates 0, 1 and 2.
+
+    Raises
+    ------
+    _NotNative
+        If the fault uses the Python build. ``str(exc)`` is the setting name.
+    """
+    from ..features.builders._fault_builder import FaultBuilder
+
+    builder = getattr(fault, "builder", None)
+    if not isinstance(builder, FaultBuilder):
+        raise _NotNative("feature type")
+    if len(builder.builders[2].data) == 0:
+        raise _NotNative("fault frame")
+    known = _Index(state, {**(pending or {}), id(fault): (fault, int(index))})
+    saved: list = []
+    try:
+        try:
+            shell = _fault_spec(fault, _IndexBuild(known), frame=False)
+        except _Unsupported as error:
+            raise _NotNative(
+                "fault profile" if str(error) == "profile" else "fault frame"
+            ) from error
+        except _ERRORS as error:
+            raise _NotNative("fault frame") from error
+        shell["index"] = int(index)
+        jobs = [
+            _job(
+                builder.builders[c],
+                fault[c],
+                state,
+                known,
+                {"fault": int(index), "coordinate": c},
+                str(builder.builders[c].name),
+                False,
+                saved,
+            )
+            for c in range(3)
+        ]
+    finally:
+        # The job holds its own rows. A later Python evaluation of this builder
+        # (for example the domain grid of the next feature) must start clean.
+        _undo(saved)
+    return shell, jobs
+
+
+def _equality_rows(builder: object) -> None:
+    """Keep the equality rows of the solve in ``interpolator._native_equality``."""
+    interpolator = builder.interpolator
+    for host, region, scale in builder._equality_constraints.values():
+        try:
+            nodes = interpolator.support.nodes
+            world = interpolator.local_to_world_points(nodes)
+            idc = np.flatnonzero(np.asarray(region(world), dtype=bool))
+            values = np.asarray(host.evaluate_value(world[idc]), dtype=float)
+            ok = np.isfinite(values)
+            interpolator._native_equality[f"{host.name}_equality"] = (
+                nodes[idc[ok]],
+                values[ok] * scale,
+                EQUALITY_WEIGHT,
+            )
+        except (AttributeError, TypeError, ValueError, RuntimeError) as error:
+            logger.warning("native build: no equality rows for %s: %s", host.name, error)
+
+
+def write_back(builder: object, report: dict) -> None:
+    """Write the result of one native job to the builder and its interpolator (D7).
+
+    Parameters
+    ----------
+    builder : GeologicalFeatureBuilder
+        The builder that made the job.
+    report : dict
+        The report dict of the job.
+    """
+    interpolator = builder.interpolator
+    for family, rows in report["data"].items():
+        if len(rows) > 0:
+            interpolator.data[family] = rows
+    values = np.asarray(report["values"], dtype=float)
+    values.flags.writeable = False  # read only, as 009 OP4
+    interpolator.c = values
+    interpolator.up_to_date = True
+    builder.data_added = True
+    builder._up_to_date = True
+    interpolator.latest_native_report = {
+        key: report[key]
+        for key in ("converged", "iterations", "residual", "warm_start", "warnings")
+    }
+    interpolator.latest_solve_timing = {
+        "solver": "native-build",
+        "total": report["seconds"],
+        "iterations": report["iterations"],
+        "warm_start": report["warm_start"],
+        "up_to_date": report["converged"],
+    }
+    # shortcut: the report has one count for each kind, so a builder with several
+    # entries of one kind gets the count under the name of the first entry.
+    excluded = report.get("excluded", {})
+    for key in [k for k in builder.excluded_rows if k.endswith(("_orthogonal", "_equality"))]:
+        del builder.excluded_rows[key]
+    if excluded.get("orthogonal") and builder._orthogonal_features:
+        reference = next(iter(builder._orthogonal_features.values()))[0]
+        builder.excluded_rows.setdefault(f"{reference.name}_orthogonal", {})[
+            "invalid_reference_direction"
+        ] = int(excluded["orthogonal"])
+    if excluded.get("equality") and builder._equality_constraints:
+        host = next(iter(builder._equality_constraints.values()))[0]
+        builder.excluded_rows.setdefault(f"{host.name}_equality", {})["invalid_reference_value"] = (
+            int(excluded["equality"])
+        )
+    for warning in report.get("warnings", []):
+        logger.warning("native build: %s", warning)
+    if builder._equality_constraints:
+        _equality_rows(builder)
