@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "2d4035a9ea6ef9d5c1ee4456f2651d139049d3d51e21d883d4d3ffc5b77b3c60",
-  "reference_sha256": "d1ff5d0c6ca56c59861e949014db0389bcf67422c32f3b2cdf3af6cb6a9dbe42",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "50127a1b586af545f60341234a5f79559ef37d81b640f3c5bf83b21d41e48db4",
+  "reference_sha256": "c4e54be097f56c64403b78e00f92c5081329847a2f97854793d91c06e53c13ce",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_2_surface_modelling.py",
   "tags": [],

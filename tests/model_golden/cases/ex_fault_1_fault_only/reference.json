@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "9bee0b6f420ea13ada53c10c427e8352fef7fd3087b1905870ab8a2ae499602d",
-  "reference_sha256": "0fdd66ce16b98f24130a42e04e17bdbc3d76ad2a1fc850d1faa3add5ce8f3273",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "2afeaef5e5a24d0ed3d8163b9c2cc6f9afb770204bc15856863c014e5e4c8b68",
+  "reference_sha256": "13329a094a66b2f86f4c706ec9571b48af1e7f76b0249fb17a47fe1a05e65c01",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/3_fault/plot_1_faulted_intrusion.py",
   "tags": [

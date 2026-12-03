@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "b04048ea52c6c2be2479013c77988044cb262ef65b436309effb9d4495900528",
-  "reference_sha256": "270481302b893ac4527f895cc11008e83b455fd7b6357ac18d965040e386e0f6",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "b903b91f100701e85796135ce53f62c79baf3fc285593e9ecf17fb22f2d2d02d",
+  "reference_sha256": "7d079b6cb27c7ee5c23de79a39711150386ba232689ed5c7a35ab17058eb0ef4",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/4_advanced/plot_1_model_from_geological_map.py",
   "tags": [

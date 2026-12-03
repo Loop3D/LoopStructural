@@ -1,11 +1,11 @@
 {
   "box_size": 4.716139240506326,
   "case": "ex_fault_2_fault_network",
-  "data_sha256": "a8f48f4e18808495a6f4ea095f285fbe360d77136cc9b1ed873eb502f970b937",
+  "data_sha256": "a41d812ee3d6879b1edf46e9067c8a2c351170c279375267cf2345d5f46501b4",
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
   "recipe_sha256": "07204b164070510ba87f834fe9f1d86cf8b1e1da56422b23229e8f1233dc058d",
-  "reference_sha256": "9c16f02704a734d485b24c8154f587c56511abde3b0f344ef153210b6a7099f9",
+  "reference_sha256": "93016f67e50ae925ceb34fe0f111a12638f07ec063e007787e37765ae6f0dd4b",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/3_fault/plot_2_fault_network.py",
   "tags": [

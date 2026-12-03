@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,8 +23,8 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "7a210f3038121650089aae604cefd8001a7ffa326f7e4589fd0ee287210a6ec9",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "e02e59534cfd9627313bfc4e53edcdb98bfeb365cf1036e8edc16508431a9a37",
   "reference_sha256": "062171ecc5a49dfabb8ab74ca0b0502cf74d9381884a706d7e84f0ee944f471b",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_5_using_stratigraphic_column.py",

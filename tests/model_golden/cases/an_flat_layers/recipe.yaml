@@ -20,41 +20,41 @@ model:
   position_tolerance: null
   stratigraphic_column:
     elements:
-    - colour: [0.6274758554825154, 0.6159281802447397, 0.7547961186419148]
+    - colour: [0.6854419543220384, 0.026094480724193625, 0.19697152198855106]
       id: 0
       max_value: 100.0
       min_value: 0
       name: unit_0
       thickness: 100.0
-      uuid: 43388b1c-0d1d-4ebb-bf44-8c90084cac62
-    - colour: [0.022128655511483464, 0.04824918554552671, 0.04793982744283398]
+      uuid: a9cfcd72-07ac-4d78-a876-fc248a067e26
+    - colour: [0.07022133973269085, 0.9042653040161973, 0.5228327211120822]
       id: 1
       max_value: 200.0
       min_value: 100.0
       name: unit_1
       thickness: 100.0
-      uuid: 71a62bb6-8f6c-4afc-a321-b3818ef9fda1
-    - colour: [0.7125151009326123, 0.201644395879656, 0.5080284321778183]
+      uuid: 4520dfec-dd27-4a77-8422-513618716b98
+    - colour: [0.6864219526645663, 0.5650657660118581, 0.6566176101494365]
       id: 2
       max_value: 300.0
       min_value: 200.0
       name: unit_2
       thickness: 100.0
-      uuid: e74a95b2-734c-4253-a63f-e270de47c195
-    - colour: [0.24282742136418178, 0.6915799346648976, 0.3472101872878396]
+      uuid: 5faec80e-3288-4ac1-8911-e30434c785c9
+    - colour: [0.907093082648223, 0.8555107521023757, 0.47364415999563514]
       id: 3
       max_value: 400.0
       min_value: 300.0
       name: unit_3
       thickness: 100.0
-      uuid: 5546fd67-384c-40cb-9dd9-eae389e72683
-    - colour: [0.6561741978569645, 0.10298760119685091, 0.05470658001505058]
+      uuid: 33c30899-43a3-4765-a885-f1dc864e8e62
+    - colour: [0.8801897462909171, 0.9142645895518394, 0.3853883370931299]
       id: 4
       max_value: .inf
       min_value: 400.0
       name: unit_4
       thickness: .inf
-      uuid: 892f90ec-effb-42d6-8ff6-6b253b3f7342
+      uuid: 5270ba44-c270-4546-b481-2373e6c1d07e
     group_mapping: {Group_0: strati}
   unconformities: []
 schema: LoopStructural.GeologicalModelRecipe

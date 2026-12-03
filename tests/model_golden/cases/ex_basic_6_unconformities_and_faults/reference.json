@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "7c55c49747ae9182d4c86b530bf0b654fc4be70952de1ae55ef4aeae9692878d",
-  "reference_sha256": "0dde2358d791118c0254feb0488fef4ebf952c58f0d7ae0dc5e7f7803c8b290a",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "b7288c51a6c048d72da78fb5c08f0c8754450a34cf0fec6d3c20fc1d3ba62bb5",
+  "reference_sha256": "6cd546ba3287a1ee738aa8439a81a9c99b117d9e4dd76b90bb2d5bccc39899b4",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_6_unconformities_and_faults.py",
   "tags": [

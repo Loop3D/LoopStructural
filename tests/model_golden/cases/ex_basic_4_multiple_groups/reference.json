@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "40ac65a678bdb058cf3d0b682febf9977c361f6ffaba83375e7b189b0e39e4fd",
-  "reference_sha256": "420712e015bece32865e71bb2c42a683981f1e50055f421d85c00de4325d2295",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "1b0762681b5c69cb80301d55b25b1f0e8e9cc29905b65b51ec7e268a631ed37f",
+  "reference_sha256": "28c2c807485b06bc83f4ede0f2e7f77813f045b56c5e575c5477cd9ff6ede7ca",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_4_multiple_groups.py",
   "tags": [

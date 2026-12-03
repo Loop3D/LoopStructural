@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "139722526755106f688d708f41b0f1d24c23777a5b4235c1734d3f7e7efde61c",
-  "reference_sha256": "29a57ee5bc2ffd2d5730ddbd44d13990fce92b10b9cc2975f8bf5ff6208c75c7",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "db1978cff00581debc70e140578b14e14f7be6f1fb75d2c93cfc619d83b9d965",
+  "reference_sha256": "fbc109c5c961bd414ec9b4fcf01b0cef34a5b41f695d66be792933621629ce9c",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/3_fault/plot_3_define_fault_displacement.py",
   "tags": [

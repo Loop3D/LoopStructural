@@ -28,43 +28,43 @@ model:
   position_tolerance: null
   stratigraphic_column:
     elements:
-    - colour: [0.4524032926965187, 0.02153562776834883, 0.16629456406479892]
+    - colour: [0.35938675231178385, 0.8369775909456318, 0.23900658799025143]
       id: 1
       max_value: 60
       min_value: 0
       name: unit2
       thickness: 60
-      uuid: fc935879-27bf-418d-bd76-c5c2de97f541
-    - colour: [0.9685593515953413, 0.08165718489816065, 0.7500579945749201]
+      uuid: f59e07a0-2db0-40a8-b37d-a6043b3a9495
+    - colour: [0.506924425814179, 0.21464089240383677, 0.783218675034302]
       id: 2
       max_value: 250
       min_value: 60
       name: unit3
       thickness: 190
-      uuid: e8439809-9f25-445e-9322-2ff0758a0a63
-    - colour: [0.13263628744588984, 0.16799457237374993, 0.7603861983416738]
+      uuid: 01ccc5d4-da13-480d-bd08-55c6e385fe35
+    - colour: [0.5601362466378323, 0.1527071117667902, 0.7342744165429437]
       id: 3
       max_value: 330
       min_value: 250
       name: unit4
       thickness: 80
-      uuid: 4cbe0ef1-4218-4c67-98a7-0c27e7122d1a
-    - colour: [0.9002842132305844, 0.5230423881954096, 0.906923345556931]
+      uuid: e3ce8685-aa61-404a-a122-c621c8eb39b7
+    - colour: [0.25334987957518973, 0.9829810066225653, 0.5544557793413586]
       id: 4
       max_value: .inf
       min_value: 330
       name: unit5
       thickness: .inf
-      uuid: a5120092-dede-4b0d-9d5f-234ae8657907
+      uuid: 1a365446-7981-4abf-83ca-756aa7f2a27e
     - {name: strati_unconformity, unconformity_type: erode, uuid: 
-        270ff368-23c8-41ec-99e7-f25525a6c00d}
-    - colour: [0.6224956600863432, 0.38426032430040624, 0.5048462141587435]
+        ddadd2fa-f2b3-4c2d-922e-6bbf545f1dbf}
+    - colour: [0.45411751521447874, 0.06665032225175882, 0.6660339705658199]
       id: 0
       max_value: 9
       min_value: 0
       name: unit1
       thickness: 9
-      uuid: 51dafe19-8fef-467b-b479-8823818e9c08
+      uuid: b448050c-1721-4b8e-8709-3dca7055c5cb
     group_mapping: {Group_0: strati2, Group_1: strati}
   unconformities:
   - {feature: strati2, type: erosional, value: 1.0}

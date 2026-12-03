@@ -28,36 +28,36 @@ model:
   position_tolerance: null
   stratigraphic_column:
     elements:
-    - colour: [0.9916063385552714, 0.679827097908562, 0.5201950172680321]
+    - colour: [0.39739063680207, 0.23497295240461535, 0.009484991339498539]
       id: 0
       max_value: 1000.0
       min_value: 0
       name: lower_0
       thickness: 1000.0
-      uuid: c237277b-576a-4276-b02d-cb98fa30401f
-    - colour: [0.7422245963746645, 0.05096874581957522, 0.15477547843577022]
+      uuid: 51e87b30-389a-4009-a79b-b67f92fe9dea
+    - colour: [0.9782951559800038, 0.5065126080730422, 0.33883802983782896]
       id: 1
       max_value: .inf
       min_value: 1000.0
       name: lower_1
       thickness: .inf
-      uuid: c9e6d49b-de33-49f2-8e21-5e6e6ee28c24
+      uuid: e76f795c-cb6b-4deb-85b9-17f605b3afed
     - {name: upper_unconformity, unconformity_type: erode, uuid: 
-        d84a54e1-872d-4b4f-91b2-3908dd31add0}
-    - colour: [0.5484274419799027, 0.276755124452552, 0.5092929480976824]
+        209abb56-ad51-484b-994c-50071c4f5eac}
+    - colour: [0.12690488660913768, 0.19165319923462043, 0.2658277366409413]
       id: 2
       max_value: 100.0
       min_value: 0
       name: upper_0
       thickness: 100.0
-      uuid: 87636c0a-fea6-4eb3-8731-faa8587eddbd
-    - colour: [0.543032802322598, 0.6858467880388981, 0.8095491845907599]
+      uuid: 2222f391-134d-48ab-9b29-fb9b736e821a
+    - colour: [0.5425567344207413, 0.9612341708485311, 0.46578290177011816]
       id: 3
       max_value: .inf
       min_value: 100.0
       name: upper_1
       thickness: .inf
-      uuid: 7f748c57-e1f8-4106-915e-6cc663d00d94
+      uuid: 16329ff8-8240-43c7-96b9-e6fdc577d09a
     group_mapping: {Group_0: upper, Group_1: lower}
   unconformities:
   - {feature: upper, type: erosional, value: 300.0}

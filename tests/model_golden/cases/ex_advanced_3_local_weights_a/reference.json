@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "0e0d311940df626dc46c7ee8f7eec72e55d23b6e8259e56697c6be49d431d719",
-  "reference_sha256": "3a250555f392c56d7e47b2986363b267c490b7eeabd75e43f46cb629406dc96e",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "b40bb24d3ca5899007423f7c2a54b18264b1b18a4bf26703a27d37fb80c025a0",
+  "reference_sha256": "f271af40b30d7ff873a478b187b400199e804a24620f9974d1b2a46ac9dddcfc",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/4_advanced/plot_3_local_weights.py",
   "tags": [],

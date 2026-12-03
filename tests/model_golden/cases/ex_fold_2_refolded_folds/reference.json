@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "fa79a580b7c9726637a5a702a20222fef39944c660dcde6cdf7a3f69f0868e71",
-  "reference_sha256": "113752016eff732221e8ff6d34b9eef4f1a139cbea6275574515ac4dcb8a425a",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "2d99a00c6c2fb81d6c13b6d13ff85fb048315bb111f1bd5cfa112b9edf89015e",
+  "reference_sha256": "c321fd920da20b8f865d5ce35cbe0efb59e3055921bd90455a00d8a502284c59",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/2_fold/plot_2_refolded_folds.py",
   "tags": [

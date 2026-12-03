@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "1df48e673cfa97ec3bb60a23d303984b715d374c1be7b2a899ba373d442d441c",
-  "reference_sha256": "f2e4cebe640f036698a299b77f981ab7f8cb67bf1a37ae6239307ac9a4b4c8b4",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "a618a064c3921083aef3f7726477cf5950b97de79708b8b78568a2aa19241a3b",
+  "reference_sha256": "1b2ca8f5f0d3ef665333748e537cdfab1f88176ada6f5f9d121713111785d89b",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "analytic",
   "tags": [],

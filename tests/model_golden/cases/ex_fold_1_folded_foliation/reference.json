@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
+    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -23,9 +23,9 @@
       "cpu_count": 20
     }
   },
-  "reason": "initial references (spec 008)",
-  "recipe_sha256": "5b0f835ce39adc71b1256f03bac86d4a818ba0f16f712ff4175b62ef2cc926ee",
-  "reference_sha256": "07c9e26ed6e677344ac449e3f295bb025c18042d377f87dd28f4d525fb992e8a",
+  "reason": "regenerate: project vertices onto surface (spec 008 review)",
+  "recipe_sha256": "878dead0f74585be484f75001829161a24f992dad7ab6479c34ecdd1a7795fdb",
+  "reference_sha256": "e97ee08a6e4235fbf62d36359d03e162178d05762f836d12c39b7bed3577ab08",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/2_fold/plot_1_adding_folds_to_surfaces.py",
   "tags": [
