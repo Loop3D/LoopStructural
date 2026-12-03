@@ -32,7 +32,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [Setup] [M] Check the start condition and the node-array writes (Start condition, OP4).
+- [x] T001 [Setup] [M] Check the start condition and the node-array writes (Start condition, OP4).
   - Files: `specs/009-native-model-evaluation/measurements.md`
   - Needs: none
   - Wave: 1
@@ -48,7 +48,7 @@
     right after `self.c = <new array>` in the same function is safe. Any
     other write: stop and report (OP4 default is then wrong). Change no code.
 
-- [ ] T002 [P] [Found] [S] Add the revision counter of `loop-common` with its test (OP8).
+- [x] T002 [P] [Found] [S] Add the revision counter of `loop-common` with its test (OP8).
   - Files: `packages/loop_common/src/loop_common/_revision_counter.py`, `packages/loop_common/tests/test_revision_counter.py`
   - Needs: none
   - Wave: 1
@@ -63,7 +63,7 @@
     increasing numbers; `current_epoch()` equals the last result; 4 threads
     x 1000 calls give 4000 different numbers.
 
-- [ ] T003 [P] [Found] [M] Rust: share faults with `Arc` and add the native model types with stub functions (D1, D2).
+- [x] T003 [P] [Found] [M] Rust: share faults with `Arc` and add the native model types with stub functions (D1, D2).
   - Files: `packages/loop_model_core/src/lib.rs`, `packages/loop_model_core/src/model/mod.rs`, `packages/loop_model_core/src/model/eval.rs`, `packages/loop_model_core/src/fault/mod.rs`, `packages/loop_model_core/src/python.rs`, `packages/loop_model_core/tests/fault_restore.rs`, `packages/loop_model_core/tests/fault_gradient.rs`
   - Needs: none
   - Wave: 1
@@ -78,7 +78,7 @@
     body is `Err("not implemented".into())` (or NaN for
     `feature_value`). No other behaviour change.
 
-- [ ] T004 [P] [Setup] [S] Add the test package `tests/native_model` with its fixtures.
+- [x] T004 [P] [Setup] [S] Add the test package `tests/native_model` with its fixtures.
   - Files: `tests/native_model/__init__.py`, `tests/native_model/conftest.py`
   - Needs: none
   - Wave: 1

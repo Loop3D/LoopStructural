@@ -32,7 +32,7 @@ fn chain() -> FaultChain {
         negative: Box::new(Profile1::Zeros),
     };
     FaultChain {
-        faults: vec![Fault {
+        faults: vec![std::sync::Arc::new(Fault {
             frame: [grid(|x, _, _| x), grid(|_, y, _| y), grid(|_, _, z| z)],
             cutters: vec![],
             regions: [vec![], vec![], vec![]],
@@ -44,7 +44,7 @@ fn chain() -> FaultChain {
             },
             displacement: 0.7,
             steps: 2,
-        }],
+        })],
         block: BlockSettings {
             side_epsilon: 1e-9,
             extension: Extension::Smooth,

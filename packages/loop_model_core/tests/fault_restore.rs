@@ -49,7 +49,7 @@ fn fault(x0: f64, gx: Profile1, displacement: f64, steps: usize) -> Fault {
 
 fn chain(faults: Vec<Fault>) -> FaultChain {
     FaultChain {
-        faults,
+        faults: faults.into_iter().map(std::sync::Arc::new).collect(),
         block: BlockSettings {
             side_epsilon: 1e-9,
             extension: Extension::Smooth,

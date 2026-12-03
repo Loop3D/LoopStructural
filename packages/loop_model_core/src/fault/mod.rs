@@ -17,7 +17,7 @@ pub use region::Region;
 #[derive(Debug, Clone)]
 pub struct FaultChain {
     /// The faults of the chain.
-    pub faults: Vec<Fault>,
+    pub faults: Vec<std::sync::Arc<Fault>>,
     /// The settings for the block displacement.
     pub block: BlockSettings,
 }

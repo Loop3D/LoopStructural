@@ -336,7 +336,7 @@ fn parse_chain(spec: &Bound<'_, PyAny>) -> PyResult<FaultChain> {
     let faults = items
         .iter()
         .enumerate()
-        .map(|(i, f)| parse_fault(i, f, items.len()))
+        .map(|(i, f)| parse_fault(i, f, items.len()).map(std::sync::Arc::new))
         .collect::<PyResult<Vec<_>>>()?;
     Ok(FaultChain { faults, block })
 }
