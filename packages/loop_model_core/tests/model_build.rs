@@ -375,7 +375,7 @@ fn warm_start_needs_equal_grid_and_saves_iterations() {
 }
 
 #[test]
-fn orthogonal_rows_are_orthogonal_to_the_gradient() {
+fn orthogonal_rows_carry_the_unit_reference_gradient() {
     // Plane field with gradient (1, 2, 0).
     let field = grid_field(|x, y, _| x + 2.0 * y);
     let f = Arc::new(Feature {
@@ -394,11 +394,16 @@ fn orthogonal_rows_are_orthogonal_to_the_gradient() {
     // Tangent table: x y z vx vy vz w.
     let rows = orthogonal_rows(&m, &world_grid(), &spec);
     assert_eq!(rows.len(), 3 * 7);
+    // Each row vector (vx, vy, vz) is the unit reference gradient, parallel to (1, 2, 0).
     for r in rows.chunks(7) {
-        let dot = r[3] + 2.0 * r[4];
-        assert!(dot.abs() < 1e-9, "{r:?}");
-        let norm = (r[3] * r[3] + r[4] * r[4] + r[5] * r[5]).sqrt();
-        assert!((norm - 1.0).abs() < 1e-9);
+        let (vx, vy, vz) = (r[3], r[4], r[5]);
+        // Cross product of (vx, vy, vz) with (1, 2, 0) must vanish.
+        let cross = [vy * 0.0 - vz * 2.0, vz * 1.0 - vx * 0.0, vx * 2.0 - vy * 1.0];
+        for c in cross {
+            assert!(c.abs() < 1e-12, "{r:?}");
+        }
+        let norm = (vx * vx + vy * vy + vz * vz).sqrt();
+        assert!((norm - 1.0).abs() < 1e-12, "{r:?}");
     }
 }
 

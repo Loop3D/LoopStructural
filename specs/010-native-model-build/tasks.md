@@ -131,7 +131,7 @@
     on a two-fault chain (D6 step 6); (8) a `Solve` error leaves `self`
     unchanged (`Arc::ptr_eq` on its features).
 
-- [ ] T006 [Found] [M] Rust: restore all data of a feature through its faults (D3, FR-002).
+- [x] T006 [Found] [M] Rust: restore all data of a feature through its faults (D3, FR-002).
   - Files: `packages/loop_model_core/src/model/restore_data.rs`
   - Needs: T005
   - Wave: 3
@@ -148,7 +148,7 @@
     all 7 tables. Parallel: `pool::pool(threads).install` and `par_iter`
     when `rows >= PAR_MIN_POINTS` and the feature `parallel` is on.
 
-- [ ] T007 [Found] [M] Rust: orthogonal rows of a frame and splay rows (D6 steps 5 and 6, C-004).
+- [x] T007 [Found] [M] Rust: orthogonal rows of a frame and splay rows (D6 steps 5 and 6, C-004).
   - Files: `packages/loop_model_core/src/model/constraints.rs`
   - Needs: T005
   - Wave: 3
@@ -274,7 +274,7 @@
     print(cases_without_tags(['fold','p1','p2','region','inequality']))"`
     prints. The list must hold `an_fault_splay`; if not, stop and report.
 
-- [ ] T014 [US1] [M] Tests: data restore, native build, splay and the golden gate (D13, FR-002, FR-003, C-004, SC-001).
+- [x] T014 [US1] [M] Tests: data restore, native build, splay and the golden gate (D13, FR-002, FR-003, C-004, SC-001).
   - Files: `tests/native_build/test_restore_data.py`, `tests/native_build/test_build.py`, `tests/native_build/test_splay.py`, `tests/native_build/test_golden_010.py`
   - Needs: T004, T011, T013
   - Wave: 3
