@@ -10,6 +10,16 @@
    "base": "7ccf53654c735092ea972774f1658a9df4f3e900",
    "commit": "909153a1",
    "review": "pass"
+  },
+  {
+   "wave": 2,
+   "base": "909153a1",
+   "commit": "e9dc8eb9",
+   "review": "pass"
+  },
+  {
+   "wave": 3,
+   "base": "e9dc8eb9"
   }
  ],
  "runs": {
@@ -58,6 +68,38 @@
   "T012": [
    {
     "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T005": [
+   {
+    "model": "sonnet",
+    "result": "blocked (test T004 wrong; fixed)"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T007": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T011": [
+   {
+    "model": "sonnet",
+    "result": "blocked (OP2 tolerance; user widened)"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T016": [
+   {
+    "model": "haiku",
     "result": "pass"
    }
   ]

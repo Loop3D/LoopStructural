@@ -208,8 +208,7 @@
     Tolerances (OP2, box size 1000): depth 1.0; dip and dip direction 0.5
     degrees; throw 1.0; tip offset 1.0; unconformity cut 0; fold depth 5.0.
 
-- [!] T011 [US2] [M] Implement `analytic.py`: 6 analytic models and their checks (FR-005, OP1, OP2).
-  - Blocked: an_fault_throw (tol 1.0, errors 0.66-1.99) and an_fold (tol 5.0, outer horizons 22.8) fail OP2 on this code; tolerance not changed. Maintainer decision needed.
+- [x] T011 [US2] [M] Implement `analytic.py`: 6 analytic models and their checks (FR-005, OP1, OP2).
   - Files: `tests/model_golden/analytic.py`
   - Needs: T010
   - Wave: 3
