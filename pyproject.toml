@@ -52,7 +52,7 @@ jupyter = ["pyvista[all]"]
 inequalities = ["loopsolver"]
 # the Rust solver: solver='native'
 native = ["loop-interpolation[native]", "loop-model-core"]
-tests = ['pytest']
+tests = ['pytest', 'dill']
 dev = ['ruff', 'pytest-benchmark']
 docs = [
     "pyvista[all]",

@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABCMeta, abstractmethod
 
 import numpy as np
-from loop_common._revision_counter import bump_revision
+from loop_common._revision_counter import bump_owner
 
 from LoopStructural.geometry import VectorPoints
 from LoopStructural.modelling.features import FeatureType
@@ -59,7 +59,7 @@ class BaseFeature(metaclass=ABCMeta):
             value = _RevisionList(value, owner=self)
         object.__setattr__(self, name, value)
         if name in type(self)._TRACKED_ATTRIBUTES:
-            object.__setattr__(self, "_revision", bump_revision())
+            bump_owner(self)
 
     def __setstate__(self, state: dict) -> None:
         self.__dict__.update(state)

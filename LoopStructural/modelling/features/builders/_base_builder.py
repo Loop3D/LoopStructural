@@ -1,6 +1,6 @@
 from contextvars import ContextVar
 
-from loop_common._revision_counter import bump_revision
+from loop_common._revision_counter import bump_owner
 
 from LoopStructural.utils import getLogger
 
@@ -26,7 +26,7 @@ class BaseBuilder:
     def _up_to_date(self, value: bool) -> None:
         # a new build result (False to True) and a stale mark both change the entry
         if not value or not self._up_to_date_flag:
-            self._revision = bump_revision()
+            bump_owner(self)
         self._up_to_date_flag = value
 
     def __init__(self, model, name: str = "Feature"):

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
-from loop_common._revision_counter import bump_revision
+from loop_common._revision_counter import bump_owner
 
 
 def _bumping(name: str) -> Callable:
@@ -15,7 +15,7 @@ def _bumping(name: str) -> Callable:
         result = base(self, *args, **kwargs)
         owner = getattr(self, "_owner", None)  # unset while a pickle loads
         if owner is not None:
-            owner._revision = bump_revision()
+            bump_owner(owner)
         # ``__iadd__`` must return the list itself
         return self if name == "__iadd__" else result
 

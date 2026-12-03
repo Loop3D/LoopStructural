@@ -9,7 +9,7 @@ from time import perf_counter
 from typing import Callable
 
 import numpy as np
-from loop_common._revision_counter import bump_revision
+from loop_common._revision_counter import bump_owner
 from loop_common.logging import get_logger as getLogger
 from loop_common.math import get_vectors
 from scipy import sparse  # import sparse.coo_matrix, sparse.bmat, sparse.eye
@@ -64,7 +64,7 @@ class DiscreteInterpolator(GeologicalInterpolator):
     @c.setter
     def c(self, value):
         self._c = value
-        self._revision = bump_revision()
+        bump_owner(self)
 
     @property
     def up_to_date(self):
@@ -74,7 +74,7 @@ class DiscreteInterpolator(GeologicalInterpolator):
     def up_to_date(self, value):
         self._up_to_date = value
         if not value:
-            self._revision = bump_revision()
+            bump_owner(self)
         # a solve or a change to the constraints lets update() solve again
         self._update_failed = False
 

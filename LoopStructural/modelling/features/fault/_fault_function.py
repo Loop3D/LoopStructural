@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABCMeta, abstractmethod
 
 import numpy as np
-from loop_common._revision_counter import bump_revision
+from loop_common._revision_counter import bump_owner
 
 from ....utils import getLogger
 
@@ -29,7 +29,7 @@ class FaultProfileFunction(metaclass=ABCMeta):
         # ``solve()`` writes derived values only; an ``up_to_date`` of True is one of them
         if name in ("w", "_revision") or (name == "up_to_date" and value):
             return
-        object.__setattr__(self, "_revision", bump_revision())
+        bump_owner(self)
 
     def __init__(self):
         self.lim = [-1, 1]
@@ -269,7 +269,7 @@ class FaultDisplacement:
         # ``solve()`` writes derived values only; an ``up_to_date`` of True is one of them
         if name in ("w", "_revision") or (name == "up_to_date" and value):
             return
-        object.__setattr__(self, "_revision", bump_revision())
+        bump_owner(self)
 
     def __init__(
         self,

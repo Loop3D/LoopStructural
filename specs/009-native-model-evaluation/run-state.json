@@ -32,8 +32,8 @@
   {
    "wave": 5,
    "base": "63184fd033edf3702d5d0810bfdbeaec68eafa2a",
-   "commit": null,
-   "review": "pending"
+   "commit": "4549ee7ca261f8944cc788bfa99fc72ec7d0e4eb",
+   "review": "fixed-pending-recheck"
   }
  ],
  "runs": {
@@ -135,10 +135,10 @@
   ]
  },
  "findings": {
-  "found": 6,
+  "found": 10,
   "rejected": 0,
   "dropped": 0,
-  "fixed": 0,
+  "fixed": 1,
   "open_minor": [
    "bump_revision sets _epoch after next() with no lock; two threads can leave _epoch below the largest number given (check in T013/T014 fast path)",
    "T017: spec says solver lu but repo logs 'Unknown solver lu using cg'; both models use cg",
@@ -153,7 +153,9 @@
    "w4: update_model does not recheck group->feature when a feature is replaced by None; NaN unit bounds accepted",
    "T013: orchestrator changed test_pickle.py (T011 file) to dill: plain pickle cannot pickle any built model (lambda region_function)",
    "T013 added GeologicalFeature.__getstate__ dropping _native_chain/_native_field (unplanned, needed for dill)",
-   "after T013: test_changes 5 fail until T018; fault_evaluation 2 tests (test_native_safety) fail until T014 conftest"
+   "after T013: test_changes 5 fail until T018; fault_evaluation 2 tests (test_native_safety) fail until T014 conftest",
+   "w5: NativeModelStaleError propagates after 3 failed syncs (per D6 design)",
+   "w5: GeologicalFeature.__getstate__ not in plan"
   ]
  },
  "baseline_ruff_errors": 34
