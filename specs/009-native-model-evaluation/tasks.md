@@ -134,7 +134,7 @@
     Use `analytic_model("fault_throw")` (`conftest.py`). Class default:
     `GeologicalFeature._revision == 0`.
 
-- [ ] T007 [Found] [M] Rust: implement native model evaluation (D2).
+- [x] T007 [Found] [M] Rust: implement native model evaluation (D2).
   - Files: `packages/loop_model_core/src/model/eval.rs`
   - Needs: T005
   - Wave: 3
@@ -153,7 +153,7 @@
     `crate::fault::pool::pool(threads).install(|| par_iter)`; else serial.
     Make `sides` and `restored` once for each batch.
 
-- [ ] T008 [Found] [M] Bump revisions in the bounding box and the discrete interpolator (D4).
+- [x] T008 [Found] [M] Bump revisions in the bounding box and the discrete interpolator (D4).
   - Files: `packages/loop_common/src/loop_common/geometry/_bounding_box.py`, `packages/loop_interpolation/src/loop_interpolation/_discrete_interpolator.py`
   - Needs: T006
   - Wave: 3

@@ -14,6 +14,12 @@
   {
    "wave": 2,
    "base": "22a3cecb",
+   "commit": "1fc2fc2a5591031e0ce91d5afdede09d2532e387",
+   "review": "pass"
+  },
+  {
+   "wave": 3,
+   "base": "1fc2fc2a5591031e0ce91d5afdede09d2532e387",
    "commit": null,
    "review": "pending"
   }
@@ -72,10 +78,22 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T007": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T008": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
-  "found": 0,
+  "found": 4,
   "rejected": 0,
   "dropped": 0,
   "fixed": 0,
@@ -83,7 +101,11 @@
    "bump_revision sets _epoch after next() with no lock; two threads can leave _epoch below the largest number given (check in T013/T014 fast path)",
    "T017: spec says solver lu but repo logs 'Unknown solver lu using cg'; both models use cg",
    "T017 tests skip until T012/T013 (native_on); real check in T018",
-   "T011 test_version_mismatch assumes flag _native_model._version_warned"
+   "T011 test_version_mismatch assumes flag _native_model._version_warned",
+   "w2: test_nan_and_outside_points_equal lacks native-ran assert",
+   "w2: test_changes helper keys build_arguments['regularisation'] / model['fault'] unchecked",
+   "w2: test_revisions shares module-level model",
+   "w2: D11 no-change epoch + _RevisionList cases not covered"
   ]
  },
  "baseline_ruff_errors": 34

@@ -5,6 +5,7 @@ from itertools import product
 
 import numpy as np
 
+from loop_common._revision_counter import bump_revision
 from loop_common.logging import get_logger as getLogger
 
 # from LoopStructural.utils.exceptions import LoopValueError
@@ -21,6 +22,8 @@ class LoopValueError(ValueError):
 
 
 class BoundingBox:
+    _revision: int = 0
+
     def __init__(
         self,
         origin: np.ndarray | None = None,
@@ -168,6 +171,7 @@ class BoundingBox:
 
         self._world_to_local = world_to_local
         self._local_to_world = np.linalg.inv(world_to_local)
+        self._revision = bump_revision()
 
     def local_enclosure(
         self,
@@ -298,6 +302,7 @@ class BoundingBox:
                 f"Origin has {len(origin)} dimensions but bounding box has {self.dimensions}"
             )
         self._origin = np.asarray(origin, dtype=float)
+        self._revision = bump_revision()
 
     @property
     def maximum(self) -> np.ndarray:
@@ -327,6 +332,7 @@ class BoundingBox:
             Maximum coordinates
         """
         self._maximum = np.asarray(maximum, dtype=float)
+        self._revision = bump_revision()
 
     @property
     def nelements(self):
@@ -390,6 +396,7 @@ class BoundingBox:
         # number of steps is the length of the box / step vector
         nsteps = np.ceil((self.maximum - self.origin) / step_vector).astype(int)
         self.nsteps = nsteps
+        self._revision = bump_revision()
 
     @property
     def corners(self) -> np.ndarray:
