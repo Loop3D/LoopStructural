@@ -174,7 +174,7 @@
     difference near 5. (5) `same-field` with `engine_a="reference"` raises
     `ValueError`. (6) `main([...])` returns 0 or 1 and writes the report.
 
-- [ ] T009 [US3] [M] Implement `compare.py` (FR-006, FR-007, FR-011).
+- [x] T009 [US3] [M] Implement `compare.py` (FR-006, FR-007, FR-011).
   - Files: `tests/model_golden/compare.py`
   - Needs: T005, T007, T008
   - Wave: 4
@@ -246,7 +246,7 @@
     `main` with `changed_reference_files` monkeypatched to one file and
     env `PR_BODY=""` returns 1; with no changed file returns 0.
 
-- [ ] T013 [US1] [M] Implement `regenerate.py`, `reference_reason.py` and the suite README (FR-009, FR-012, SC-006, OP8, OP9).
+- [x] T013 [US1] [M] Implement `regenerate.py`, `reference_reason.py` and the suite README (FR-009, FR-012, SC-006, OP8, OP9).
   - Files: `tests/model_golden/regenerate.py`, `tests/model_golden/reference_reason.py`, `tests/model_golden/README.md`
   - Needs: T005, T007, T012
   - Wave: 4

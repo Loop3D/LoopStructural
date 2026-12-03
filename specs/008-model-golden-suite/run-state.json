@@ -19,7 +19,13 @@
   },
   {
    "wave": 3,
-   "base": "e9dc8eb9"
+   "base": "e9dc8eb9",
+   "commit": "eca5da80",
+   "review": "pass"
+  },
+  {
+   "wave": 4,
+   "base": "eca5da80"
   }
  ],
  "runs": {
@@ -100,6 +106,18 @@
   "T016": [
    {
     "model": "haiku",
+    "result": "pass"
+   }
+  ],
+  "T009": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T013": [
+   {
+    "model": "sonnet",
     "result": "pass"
    }
   ]
