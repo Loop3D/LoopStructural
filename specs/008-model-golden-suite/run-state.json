@@ -31,7 +31,13 @@
   },
   {
    "wave": 5,
-   "base": "5bb80dec"
+   "base": "5bb80dec",
+   "commit": "b6322c18",
+   "review": "changes needed (major: degenerate ex_basic_5; accepted, upstream example has no usable column)"
+  },
+  {
+   "wave": 6,
+   "base": "b6322c18"
   }
  ],
  "runs": {
@@ -146,13 +152,36 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T015": [
+   {
+    "model": "sonnet",
+    "result": "blocked OP10 (user: xfail)"
+   },
+   {
+    "model": "sonnet",
+    "result": "failed 2 NaN-gradient cases (user: xfail)"
+   },
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T018": [
+   {
+    "model": "sonnet",
+    "result": "pass (8 fault cases fail SC-003, 5 not_supported)"
+   }
   ]
  },
  "findings": {
-  "found": 0,
+  "found": 1,
   "rejected": 0,
   "dropped": 0,
   "fixed": 0,
-  "open_minor": []
+  "open_minor": [
+   "dirty=true in reference.json",
+   "shard balance unproven"
+  ]
  }
 }

@@ -278,7 +278,7 @@
     `tests/model_golden/cases/` (`du -sh`); if it is above 50 MB, report it
     and continue.
 
-- [ ] T015 [US1] [M] Test: every example case passes against its reference, and fails with regularisation x 10 (SC-001, SC-004, OP10).
+- [x] T015 [US1] [M] Test: every example case passes against its reference, and fails with regularisation x 10 (SC-001, SC-004, OP10).
   - Files: `tests/model_golden/test_example_cases.py`, `tests/model_golden/test_regularisation_sensitivity.py`
   - Needs: T009, T014
   - Wave: 6
@@ -337,7 +337,7 @@
 
 ## Phase 6: Story 3 evidence
 
-- [ ] T018 [US3] [M] Run the scipy `cg` and `solver="native"` comparison on all cases (SC-003).
+- [x] T018 [US3] [M] Run the scipy `cg` and `solver="native"` comparison on all cases (SC-003).
   - Files: `specs/008-model-golden-suite/measurements.md`
   - Needs: T001, T009, T014
   - Wave: 6
