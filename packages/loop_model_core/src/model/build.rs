@@ -226,13 +226,25 @@ fn dependencies(jobs: &[Job], j: usize) -> BTreeSet<usize> {
             coordinate: c,
         }));
     }
+    let own = match job.target {
+        Target::FaultMember { fault, .. } => Some(fault),
+        _ => None,
+    };
     for o in &job.orthogonal {
-        wanted.push(match o.reference {
-            Reference::Feature(i) => Target::Feature(i),
-            Reference::FaultMember { fault, coordinate } => {
-                Target::FaultMember { fault, coordinate }
+        match o.reference {
+            Reference::Feature(i) => wanted.push(Target::Feature(i)),
+            // Another fault is read from the work copy, which has it only when all 3
+            // members are built. The own fault is not installed yet: wait for the member only.
+            Reference::FaultMember { fault, .. } if Some(fault) != own => {
+                wanted.extend((0..3).map(|c| Target::FaultMember {
+                    fault,
+                    coordinate: c,
+                }));
             }
-        });
+            Reference::FaultMember { fault, coordinate } => {
+                wanted.push(Target::FaultMember { fault, coordinate })
+            }
+        }
     }
     (0..jobs.len())
         .filter(|&k| wanted.contains(&jobs[k].target))

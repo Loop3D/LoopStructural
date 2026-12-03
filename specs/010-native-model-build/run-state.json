@@ -149,10 +149,10 @@
     ]
   },
   "findings": {
-    "found": 1,
+    "found": 2,
     "rejected": 0,
     "dropped": 0,
-    "fixed": 1,
+    "fixed": 2,
     "open_minor": [
       "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
       "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",
@@ -160,7 +160,8 @@
       "W2: T003 sends orthogonal/equality rows after interface/inequality rows (order change, untested); consider reordering at final review",
       "W2: T017 region/lambda checks loose (98%, no dependent feature); no OP5 keep-previous check",
       "W2: T005 D3 test does not distinguish order vs vector_order",
-      "W3: to_world/to_local helpers duplicated in constraints.rs and restore_data.rs"
+      "W3: to_world/to_local helpers duplicated in constraints.rs and restore_data.rs",
+      "W4: fault-store gap-filler puts phantom faults in chain until lower-index fault is built; own-fault orthogonal reference keeps single-member dependency"
     ]
   }
 }

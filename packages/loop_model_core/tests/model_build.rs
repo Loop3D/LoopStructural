@@ -347,6 +347,59 @@ fn jobs_run_in_dependency_order_and_a_cycle_is_an_error() {
 }
 
 #[test]
+fn orthogonal_fault_reference_waits_for_all_members() {
+    let m = model(chain(vec![]), vec![None]);
+    let member = |c: usize| {
+        let mut j = job(
+            Target::FaultMember {
+                fault: 0,
+                coordinate: c,
+            },
+            &format!("fault{c}"),
+            small_grid(5),
+            6,
+        );
+        j.feature = None;
+        j
+    };
+    let mut b = job(Target::Feature(0), "B", small_grid(5), 6);
+    b.orthogonal = vec![Orthogonal {
+        reference: Reference::FaultMember {
+            fault: 0,
+            coordinate: 0,
+        },
+        points: vec![1.0, 1.0, 1.0, 2.0, 1.5, 1.0],
+        weight: 1.0,
+        scale: 1.0,
+    }];
+    let plain = job(Target::Feature(0), "B", small_grid(5), 6);
+    let run = |b: Job| {
+        let jobs = vec![b, member(0), member(1), member(2)];
+        m.build_features(jobs, vec![fault_shell(0)], 1).unwrap().1
+    };
+    let reports = run(b);
+    let fault_member = |c| Target::FaultMember {
+        fault: 0,
+        coordinate: c,
+    };
+    let got: Vec<Target> = reports.iter().map(|r| r.target.clone()).collect();
+    assert_eq!(
+        got,
+        vec![
+            fault_member(0),
+            fault_member(1),
+            fault_member(2),
+            Target::Feature(0)
+        ]
+    );
+    // The orthogonal rows are used: the field differs from the one without them.
+    let with = &report(&reports, &Target::Feature(0)).values;
+    let plain_reports = run(plain);
+    let without = &report(&plain_reports, &Target::Feature(0)).values;
+    assert!(!near(with, without, 1e-9));
+}
+
+#[test]
 fn warm_start_needs_equal_grid_and_saves_iterations() {
     let m0 = model(chain(vec![]), vec![None]);
     let t = Target::Feature(0);
