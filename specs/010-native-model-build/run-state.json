@@ -50,6 +50,12 @@
       "base": "40f8bfba0a077cf8adf081590973710cd5b99a12",
       "commit": "b785d406373d0987cc0d469f3e74a8fbc0950927",
       "review": "pass (round 2)"
+    },
+    {
+      "wave": 5,
+      "base": "b785d406373d0987cc0d469f3e74a8fbc0950927",
+      "commit": "6124dd211c13e36ae3bda74462b5103d3acfff18",
+      "review": "pass"
     }
   ],
   "runs": {
@@ -174,7 +180,10 @@
       "W2: T017 region/lambda checks loose (98%, no dependent feature); no OP5 keep-previous check",
       "W2: T005 D3 test does not distinguish order vs vector_order",
       "W3: to_world/to_local helpers duplicated in constraints.rs and restore_data.rs",
-      "W4: fault-store gap-filler puts phantom faults in chain until lower-index fault is built; own-fault orthogonal reference keeps single-member dependency"
+      "W4: fault-store gap-filler puts phantom faults in chain until lower-index fault is built; own-fault orthogonal reference keeps single-member dependency",
+      "W5: python.rs fault 'index' i+1 overflow (use saturating_add)",
+      "W5: fault shell error texts name no job/index",
+      "W5: sides/restored variants duplicate eval.rs logic"
     ]
   }
 }
