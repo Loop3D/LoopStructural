@@ -1,0 +1,12 @@
+{
+  "spec": "010-native-model-build",
+  "worktree": "/home/lgrose/dev/LoopStructural-010",
+  "branch": "feat/010-native-model-build",
+  "review_mode": "wave",
+  "start_commit": "ca46fdba5668c5b119f425c42197118745365acd",
+  "base_known_failures": {"pytest": ["test_native_fault_frame"], "ruff_errors": 34},
+  "decisions": ["OP1-OP10 of plan.md: take the plan defaults (user: do not ask)", "Python is python3 (no 'python' on PATH)"],
+  "waves": [],
+  "runs": {},
+  "findings": {"found": 0, "rejected": 0, "dropped": 0, "fixed": 0, "open_minor": []}
+}

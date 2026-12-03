@@ -36,7 +36,7 @@ blocks a task. The maintainer can change a default before the task starts.
 
 ## Answers
 
-(empty)
+User instruction: do not stop to ask. All open points OP1 to OP10 use the defaults of the table above. Python on this host is `python3`.
 
 ## Summary
 
