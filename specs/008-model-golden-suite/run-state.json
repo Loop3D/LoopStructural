@@ -25,7 +25,13 @@
   },
   {
    "wave": 4,
-   "base": "eca5da80"
+   "base": "eca5da80",
+   "commit": "5bb80dec",
+   "review": "pass"
+  },
+  {
+   "wave": 5,
+   "base": "5bb80dec"
   }
  ],
  "runs": {
@@ -116,6 +122,26 @@
    }
   ],
   "T013": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
+  ],
+  "T014": [
+   {
+    "model": "sonnet",
+    "result": "blocked (measures None data; fixed)"
+   },
+   {
+    "model": "sonnet",
+    "result": "partial"
+   },
+   {
+    "model": "orchestrator-run regenerate",
+    "result": "pass"
+   }
+  ],
+  "T017": [
    {
     "model": "sonnet",
     "result": "pass"

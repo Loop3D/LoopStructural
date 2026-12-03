@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "3cd63f8608b6724e639d7973e19b783500789ad81dd22cbb61be9a9a5f9d5e16",
-  "reference_sha256": "a4d80a3fd5af11869f0ef5b58e9d9e967b9c3b848d197465440d3d5fdfac6926",
+  "recipe_sha256": "f164860dcd1be1ebbc0d31688d35a8019dc107c9da2f8322ba5f6fd127d95cae",
+  "reference_sha256": "bacc894b8828a333d7829508f14e9d3c8ccd7dc455e24ec2076c3b0bd0be9e4c",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/3_fault/plot_4_updating_fault_geometry.py",
   "tags": [

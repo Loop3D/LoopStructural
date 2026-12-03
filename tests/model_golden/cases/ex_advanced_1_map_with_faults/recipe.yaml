@@ -105,92 +105,92 @@ model:
   position_tolerance: null
   stratigraphic_column:
     elements:
-    - colour: [0.8276232841575254, 0.6220421096553053, 0.1572523150716949]
+    - colour: [0.18747766875947014, 0.1056676474899998, 0.6958553028188861]
       id: 0
       max_value: 0
       min_value: -.inf
       name: Pyradie_Formation
       thickness: .inf
-      uuid: 3f12ad3a-a5da-4a23-9c0b-b32a53767ac6
-    - colour: [0.4964222021335509, 0.26668973585571343, 0.1748794928660684]
+      uuid: 838bdf72-0a8f-4664-ad95-fcd1e0a5867f
+    - colour: [0.8711306745437843, 0.3152297511767961, 0.9869326606289143]
       id: 1
       max_value: 236.0
       min_value: 0
       name: Bunjinah_Formation
       thickness: 236.0
-      uuid: b5325451-d759-41d3-8970-34c11166e6ad
-    - colour: [0.3102906585017873, 0.6522854559857133, 0.652789606570739]
+      uuid: 00102b4a-e04f-49e2-ae9d-df364a9b38b3
+    - colour: [0.9715224320367566, 0.1739171225087729, 0.378807492978251]
       id: 2
       max_value: 472.0
       min_value: 236.0
       name: Fortescue_Group
       thickness: 236.0
-      uuid: 7850bddc-3864-47dc-a31c-56cafa9d5abc
-    - colour: [0.9531315967297723, 0.7411165362719103, 0.7998900909143775]
+      uuid: 5f12608a-32ba-493a-a4a5-24b567a4592e
+    - colour: [0.9517016337723228, 0.9702860371781883, 0.9207091432732313]
       id: 3
       max_value: 1072.0
       min_value: 472.0
       name: Jeerinah_Formation
       thickness: 600.0
-      uuid: d69dade5-444b-4a87-9ddd-5839b8f2ba04
-    - colour: [0.255184058739619, 0.9947785028074404, 0.2952705707220413]
+      uuid: ceb984c6-e1b2-4e1e-a572-c20f4fb29456
+    - colour: [0.24190308657393045, 0.7402879675212406, 0.20999911765431567]
       id: 4
       max_value: 1224.0
       min_value: 1072.0
       name: Marra_Mamba_Iron_Formation
       thickness: 152.0
-      uuid: 67d47594-7f49-4176-9f7e-35fbb128fdc8
-    - colour: [0.6591489223356052, 0.7065380601756012, 0.4282495450656615]
+      uuid: 23a9d8f2-1e28-49a6-a552-8e4a463ef486
+    - colour: [0.9285945020402913, 0.3221863702291967, 0.9208805301979242]
       id: 5
       max_value: 1460.0
       min_value: 1224.0
       name: Wittenoom_Formation
       thickness: 236.0
-      uuid: 7998791c-3c7a-4b39-8c36-b16c1817c835
-    - colour: [0.21382483867657076, 0.5439275711976818, 0.06991598258980325]
+      uuid: cb5dc23f-3f7a-4c74-9f56-eb3a75ca65f9
+    - colour: [0.8753745602793878, 0.7338389327725254, 0.8235521355941583]
       id: 6
       max_value: 1684.5
       min_value: 1460.0
       name: Mount_McRae_Shale_and_Mount_Sylvia_Formation
       thickness: 224.5
-      uuid: a557604c-4ec6-487e-b28a-a5407822609f
-    - colour: [0.09414785067325182, 0.614837446525735, 0.33213129029116095]
+      uuid: 8282c8a4-74b1-4a64-8b90-ea172303d501
+    - colour: [0.9892280485606326, 0.17957893369358446, 0.011283612231597018]
       id: 7
       max_value: 2241.5
       min_value: 1684.5
       name: Brockman_Iron_Formation
       thickness: 557.0
-      uuid: adb4a794-8be7-41fe-8529-a4368e98e1ce
-    - colour: [0.718377053503764, 0.76435370289625, 0.9453048050691554]
+      uuid: 6bfb9152-63b1-47cc-945f-aabfc2debf0f
+    - colour: [0.6629673558765553, 0.8829418922855751, 0.8330217970563168]
       id: 8
       max_value: 2483.0
       min_value: 2241.5
       name: Weeli_Wolli_Formation
       thickness: 241.5
-      uuid: 94f734e5-fdbb-4f87-821f-db4634090e0c
-    - colour: [0.9969660363493209, 0.7848767050579555, 0.6223028706443113]
+      uuid: 0567901b-8793-4242-9f00-ff38c05e11a1
+    - colour: [0.4658239843599572, 0.08290925998683618, 0.7604091516812522]
       id: 9
       max_value: 2872.0
       min_value: 2483.0
       name: Woongarra_Rhyolite
       thickness: 389.0
-      uuid: f4bd2753-1c60-425a-a243-4566de66c153
-    - colour: [0.2914549056187644, 0.42610063355345784, 0.47434217787083677]
+      uuid: 8dcaa2ad-6a87-4bec-9609-a1717f13ded4
+    - colour: [0.8159593397238565, 0.010858815791800924, 0.9423993234148907]
       id: 10
       max_value: 3038.5
       min_value: 2872.0
       name: Boolgeeda_Iron_Formation
       thickness: 166.5
-      uuid: 82370ee4-02ee-42ee-991d-4984b9e8ffc4
-    - colour: [0.8765499399562807, 0.23549680190172195, 0.834216118093817]
+      uuid: 5799ad32-5df8-4bdb-ae3b-bbec8ffe9b8e
+    - colour: [0.9407587788461017, 0.5697438623700275, 0.18528866769291175]
       id: 11
       max_value: 3200.5
       min_value: 3038.5
       name: Turee_Creek_Group
       thickness: 162.0
-      uuid: 3f3a591c-12a5-42c9-b76d-79d1114e1baf
+      uuid: 1eb07614-74be-4a6a-8ad4-462c513dcca2
     - {name: supergroup_0unconformity, unconformity_type: erode, uuid: 
-        3196acfa-4b72-4cbe-954a-7d12191c606d}
+        48c15df1-1f63-4334-bc25-bc6fe0051e88}
     group_mapping: {Group_0: supergroup_0}
   unconformities:
   - {feature: supergroup_0, type: erosional, value: 0.0}

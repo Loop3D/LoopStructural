@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "f42cc4ca809bd9ee7d2b33a1adfa207b9118dbf907ae2cbf68e80f6b3a084e88",
-  "reference_sha256": "cd3a620264e58cd725bd08bd83993285466b41e2050196faf2ce132acbf7fd32",
+  "recipe_sha256": "139722526755106f688d708f41b0f1d24c23777a5b4235c1734d3f7e7efde61c",
+  "reference_sha256": "29a57ee5bc2ffd2d5730ddbd44d13990fce92b10b9cc2975f8bf5ff6208c75c7",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/3_fault/plot_3_define_fault_displacement.py",
   "tags": [

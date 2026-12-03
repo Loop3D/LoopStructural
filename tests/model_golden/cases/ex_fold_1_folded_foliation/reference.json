@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "0b0e05190f0167d512f1c5ee1be8927d21b98feff30f04a79e752e26ddb5c8ee",
-  "reference_sha256": "341e06d90e73135ef9f3900a5e05e0c3bba435f22e84ad7753d0d9f2d78996a7",
+  "recipe_sha256": "5b0f835ce39adc71b1256f03bac86d4a818ba0f16f712ff4175b62ef2cc926ee",
+  "reference_sha256": "07c9e26ed6e677344ac449e3f295bb025c18042d377f87dd28f4d525fb992e8a",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/2_fold/plot_1_adding_folds_to_surfaces.py",
   "tags": [

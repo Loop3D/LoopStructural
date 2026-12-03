@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "7088d85c647e498528183715663583e41dc5d61df916e4e4b832e7cc490c19b4",
-  "reference_sha256": "c782da3be19f233aefbaa27a70c76748ecd08e133be7703e8aa51b86090ce9eb",
+  "recipe_sha256": "2d4035a9ea6ef9d5c1ee4456f2651d139049d3d51e21d883d4d3ffc5b77b3c60",
+  "reference_sha256": "d1ff5d0c6ca56c59861e949014db0389bcf67422c32f3b2cdf3af6cb6a9dbe42",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_2_surface_modelling.py",
   "tags": [],

@@ -80,30 +80,30 @@ model:
   stratigraphic_column:
     elements:
     - {colour: grey, id: 0, max_value: 0, min_value: -.inf, name: Basement, 
-        thickness: .inf, uuid: b755068a-0d34-41a2-ad43-50f4de5b9788}
+        thickness: .inf, uuid: eab0b78d-300b-499a-8932-2597a5833dad}
     - {name: Base Unconformity, unconformity_type: erode, uuid: 
-        2ea55e3a-d8da-4e77-94b0-7be3402ee24c}
+        f38d24fb-862b-4515-a0a9-03e485eca644}
     - {colour: red, id: 0, max_value: 2.0, min_value: 0, name: series1, 
-        thickness: 2.0, uuid: 915a1fbb-217e-4a2f-9376-fd2b87f243e6}
+        thickness: 2.0, uuid: 826c59cc-d1aa-4816-94ee-46e81dc2aad4}
     - {colour: red, id: 1, max_value: 5.0, min_value: 2.0, name: series2, 
-        thickness: 3.0, uuid: 29c85f15-fbc7-4228-b05f-9fca0437675f}
+        thickness: 3.0, uuid: 87413d4a-2a4d-409b-b500-b0a0a785d37d}
     - {colour: red, id: 2, max_value: 10.0, min_value: 5.0, name: series3, 
-        thickness: 5.0, uuid: 411961be-4be3-4acc-8fff-8508366e5e1e}
+        thickness: 5.0, uuid: e309adf7-1bcd-4981-811c-a50828e6ef7c}
     - {name: strati2_unconformity, unconformity_type: erode, uuid: 
-        b667be25-8225-4b2f-b02d-a8ef95a29eff}
+        5323b508-6103-4cc7-a144-94a996ac42e9}
     - {colour: blue, id: 3, max_value: 0, min_value: -.inf, name: series2, 
-        thickness: .inf, uuid: 75827768-4ca0-4ab3-9cc2-1c4c0f9bbd45}
+        thickness: .inf, uuid: bf22c634-b1c4-4f1e-be97-84ffa4921eae}
     - {colour: blue, id: 4, max_value: .inf, min_value: 0, name: series3, 
-        thickness: .inf, uuid: fdfaacfc-f987-4b71-88f5-b26aa6133527}
+        thickness: .inf, uuid: f5b2f4d8-20c8-4742-b9af-c3016cdb1de8}
     - {name: strati_unconformity, unconformity_type: erode, uuid: 
-        3158fdac-1ce0-4c66-98cf-f09f44ec7021}
-    - colour: [0.15723654767542028, 0.08687227174168477, 0.18693181054247743]
+        354c3839-eae7-4bcf-abf7-a50ff1f5837c}
+    - colour: [0.7254652407064314, 0.41881553164074947, 0.9311852560569568]
       id: 5
       max_value: 0
       min_value: -.inf
       name: series4
       thickness: .inf
-      uuid: 11fe9c97-aaf5-408e-b699-6632075199f5
+      uuid: 89a06a5c-a51d-4391-aa5f-118cb9dd2110
     group_mapping: {Group_0: strati4, Group_1: strati, Group_2: strati2}
   unconformities:
   - {feature: strati2, type: erosional, value: 0.0}

@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "6acef46187021351915e43ed102e0d9aa51b1e2ac276311f4ff398c0bb878d7f",
-  "reference_sha256": "2b2fa7df2c0b5d8d29e66178d41b68ccd0cf0fac4bc8d328f4a93f5131c988fa",
+  "recipe_sha256": "fa79a580b7c9726637a5a702a20222fef39944c660dcde6cdf7a3f69f0868e71",
+  "reference_sha256": "113752016eff732221e8ff6d34b9eef4f1a139cbea6275574515ac4dcb8a425a",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/2_fold/plot_2_refolded_folds.py",
   "tags": [

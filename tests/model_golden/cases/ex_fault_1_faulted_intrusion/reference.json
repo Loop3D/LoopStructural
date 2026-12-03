@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "169dcd8a1c4b17b2e71b94361316bcf99ebf876d818f36fa824b7f67784f6e7d",
-  "reference_sha256": "f24f20e93c64f0233641800204ad35b0f25bf0b755c6057ae0ba881bc14e4810",
+  "recipe_sha256": "88cc98d5565f307bf2bffd8fb6757d63299dcc6798c062f41fd914340c16224e",
+  "reference_sha256": "2abc72894013d34d252b06a70fadafab121cf65e38c62b83dcf02d569359eaea",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/3_fault/plot_1_faulted_intrusion.py",
   "tags": [

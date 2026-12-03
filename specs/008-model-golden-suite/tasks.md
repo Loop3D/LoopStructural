@@ -265,7 +265,7 @@
     compare CLI, the regenerate command, and the PR line
     `Golden-reference-reason: <text>`.
 
-- [ ] T014 [US1] [M] Write the build cases and their references.
+- [x] T014 [US1] [M] Write the build cases and their references.
   - Files: `tests/model_golden/cases/`
   - Needs: T007, T011, T013
   - Wave: 5
@@ -315,7 +315,7 @@
     `bad.py` with `raise SystemExit(3)`; `run_example(...).returncode == 3`.
     Numpy docstrings and type hints.
 
-- [ ] T017 [US4] [M] Add the CI workflow for the gallery, the slow cases and the reason check (FR-008, FR-010, SC-005, SC-006).
+- [x] T017 [US4] [M] Add the CI workflow for the gallery, the slow cases and the reason check (FR-008, FR-010, SC-005, SC-006).
   - Files: `.github/workflows/model-golden.yml`
   - Needs: T013, T016
   - Wave: 5

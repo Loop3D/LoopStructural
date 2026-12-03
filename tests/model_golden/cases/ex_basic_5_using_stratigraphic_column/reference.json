@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,7 +24,7 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "7a48e219b105c06085472251bd7cd7b12d85fd55b122ca2e122e0681abfde2eb",
+  "recipe_sha256": "7a210f3038121650089aae604cefd8001a7ffa326f7e4589fd0ee287210a6ec9",
   "reference_sha256": "062171ecc5a49dfabb8ab74ca0b0502cf74d9381884a706d7e84f0ee944f471b",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_5_using_stratigraphic_column.py",

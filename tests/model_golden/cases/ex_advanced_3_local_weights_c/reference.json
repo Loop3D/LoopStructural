@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "e8efc0bb1c286bff654d3b4052ce18084b19c7776fe5c1afebcd055ea8f6e101",
-  "reference_sha256": "ef46cc8357ef984845852280113b05d1b3fe5f402dc62abe2b4c35731fb3afc0",
+  "recipe_sha256": "21ac60232e4ec9c81b8a7bdc14168e29751e446f85a70ac2fd1e3579014686ca",
+  "reference_sha256": "24626bfe200b96a07f18c6a3eabff768a0d821fc9881c0ab91cfe549e27de072",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/4_advanced/plot_3_local_weights.py",
   "tags": [],

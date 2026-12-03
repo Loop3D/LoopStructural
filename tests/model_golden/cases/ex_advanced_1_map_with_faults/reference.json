@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "497c775e2e848193002c24409c8685e17cdeb9d3269826055372aafa99ce53d1",
-  "reference_sha256": "4f7c9a85d884c4490e6a49c175ca54638063ccf0798c77f63f1eb3934f594885",
+  "recipe_sha256": "352837144cb4ea0915a776685aac9bed47d567b487bad904b4cb5c6cce1ff3fd",
+  "reference_sha256": "b022ac414c040176262a8e33b43a5e81dcbf847f957dfed21bf9c0e716d95519",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/4_advanced/plot_1_model_from_geological_map.py",
   "tags": [

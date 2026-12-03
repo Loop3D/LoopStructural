@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "5bb80dec4019470b623a2254bcddc36cd90644b0",
+    "commit": "a7f20ce74c755dc14f39ef3510cf266fa3a4a8aa",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -24,8 +24,8 @@
     }
   },
   "reason": "initial references (spec 008)",
-  "recipe_sha256": "d24e4abe2844123ba179e38b96f97797a1bb03199bb9744b083740f64c339b89",
-  "reference_sha256": "6ae3de0d4e95c6dcbf8f9f2c58c9cfd49690de2d8dbf1fa6c6b6be9f5dc077a3",
+  "recipe_sha256": "c512a52aeba7f96fedd9111e3d9e709cee93b522b0cfb3089ba7d27bff1dc222",
+  "reference_sha256": "733ffa06f185e44e8a6fad4fa16272c92bc18063599b694de555fd1f1734dd62",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_7_fault_parameters.py",
   "tags": [
