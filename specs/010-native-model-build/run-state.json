@@ -4,9 +4,74 @@
   "branch": "feat/010-native-model-build",
   "review_mode": "wave",
   "start_commit": "ca46fdba5668c5b119f425c42197118745365acd",
-  "base_known_failures": {"pytest": ["test_native_fault_frame"], "ruff_errors": 34},
-  "decisions": ["OP1-OP10 of plan.md: take the plan defaults (user: do not ask)", "Python is python3 (no 'python' on PATH)"],
+  "base_known_failures": {
+    "pytest": [
+      "test_native_fault_frame"
+    ],
+    "ruff_errors": 34
+  },
+  "decisions": [
+    "OP1-OP10 of plan.md: take the plan defaults (user: do not ask)",
+    "Python is python3 (no 'python' on PATH)",
+    "Env: made .venv in worktree (uv, py3.13), maturin develop of loop_model_core and loop_interpolation_core",
+    "examples/claudius_fdi_comparison.py does not exist: T001 uses LoopStructural.datasets.load_claudius with the standard example setup",
+    "T012: ANALYTIC_CASES is in tests/model_golden/cases.py (plan error): added cases.py, test_analytic.py, test_cases.py to Files of T012. First worker run failed the splay check (errors 22.65, 58.49 vs 1.0): retry on worker-M to find if D12 geometry/data or check is wrong; tolerance is not changed.",
+    "T010: accepted use of tuple[...]/| None in annotations with __future__ annotations (ruff UP rules; py39 safe since annotations are lazy). Installed dill in venv for tests/native_model.",
+    "T001 baselines (94f cg 516.7s, native 1668.5s; claudius cg 75.2s, native 19.9s) were measured on a loaded machine (stale pytest runs of T010 could not be killed: kill denied). Targets SC-002=25.83s, SC-003=25.83s kept; T022 should re-measure baselines on a quiet machine before the final compare.",
+    "T012: retry fixed the case (data extent, recipe splay entry, strati values z+100 so level 0 is outside box). D12 numbers differ. The Python build was not at fault."
+  ],
   "waves": [],
-  "runs": {},
-  "findings": {"found": 0, "rejected": 0, "dropped": 0, "fixed": 0, "open_minor": []}
+  "runs": {
+    "T012": [
+      {
+        "model": "sonnet",
+        "result": "fail"
+      },
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T010": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T002": [
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T001": [
+      {
+        "model": "sonnet",
+        "result": "blocked"
+      },
+      {
+        "model": "sonnet",
+        "result": "pass"
+      }
+    ],
+    "T004": [
+      {
+        "model": "haiku",
+        "result": "pass-after-orchestrator-format"
+      }
+    ],
+    "T011": [
+      {
+        "model": "haiku",
+        "result": "pass-after-orchestrator-format"
+      }
+    ]
+  },
+  "findings": {
+    "found": 0,
+    "rejected": 0,
+    "dropped": 0,
+    "fixed": 0,
+    "open_minor": []
+  }
 }

@@ -32,7 +32,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] [Setup] [M] Check the start condition and measure the FR-010 baselines (OP8).
+- [x] T001 [P] [Setup] [M] Check the start condition and measure the FR-010 baselines (OP8).
   - Files: `benchmarks/native_build/__init__.py`, `benchmarks/native_build/timing.py`, `specs/010-native-model-build/measurements.md`
   - Needs: none
   - Wave: 1
@@ -52,7 +52,7 @@
     Record CPU, thread settings, commit. Targets (OP8): SC-002 = 0.05 x
     cg median (94 faults); SC-003 = 1.3 x native median (claudius).
 
-- [ ] T002 [P] [Found] [M] Rust: depend on the solver crate and add the build types with stub functions (D1, D2, D3).
+- [x] T002 [P] [Found] [M] Rust: depend on the solver crate and add the build types with stub functions (D1, D2, D3).
   - Files: `packages/loop_model_core/Cargo.toml`, `packages/loop_model_core/Cargo.lock`, `packages/loop_model_core/src/model/mod.rs`, `packages/loop_model_core/src/model/build.rs`, `packages/loop_model_core/src/model/restore_data.rs`, `packages/loop_model_core/src/model/constraints.rs`
   - Needs: none
   - Wave: 1
@@ -92,7 +92,7 @@
     `solve` is equal (`np.array_equal`) before and after (store a field
     from the base branch in the test as a hash of `np.round(c, 10)`).
 
-- [ ] T004 [P] [Setup] [S] Add the test package `tests/native_build` with its fixtures.
+- [x] T004 [P] [Setup] [S] Add the test package `tests/native_build` with its fixtures.
   - Files: `tests/native_build/__init__.py`, `tests/native_build/conftest.py`
   - Needs: none
   - Wave: 1
@@ -208,7 +208,7 @@
     `feature_values` and `feature_gradients` (007 side codes 2, 0, 1, -1).
     `NATIVE_MODEL_VERSION = 2`.
 
-- [ ] T010 [P] [Found] [M] Python: split the builder for the native build (D7, OP1, OP7).
+- [x] T010 [P] [Found] [M] Python: split the builder for the native build (D7, OP1, OP7).
   - Files: `LoopStructural/modelling/features/builders/_geological_feature_builder.py`
   - Needs: none
   - Wave: 1
@@ -228,7 +228,7 @@
 
 ## Phase 3: Story 1, build stratigraphy and faults natively (priority: P1)
 
-- [ ] T011 [P] [US1] [S] Register the engines `python-build` and `native-build` (D11).
+- [x] T011 [P] [US1] [S] Register the engines `python-build` and `native-build` (D11).
   - Files: `tests/model_golden/engines.py`
   - Needs: none
   - Wave: 1
@@ -245,8 +245,8 @@
     `model.update()`, return the model. Use `importlib`, `Path` and the
     imports that the file has. Numpy docstring.
 
-- [ ] T012 [P] [US1] [M] Add the analytic splay case `an_fault_splay` and write its files (D12, FR-012, OP9).
-  - Files: `tests/model_golden/analytic.py`, `tests/model_golden/cases/an_fault_splay/`
+- [x] T012 [P] [US1] [M] Add the analytic splay case `an_fault_splay` and write its files (D12, FR-012, OP9).
+  - Files: `tests/model_golden/analytic.py`, `tests/model_golden/cases.py`, `tests/model_golden/test_analytic.py`, `tests/model_golden/test_cases.py`, `tests/model_golden/cases/an_fault_splay/`
   - Needs: none
   - Wave: 1
   - Done when: `python -m tests.model_golden.regenerate --case an_fault_splay` validates with no error after `python -m tests.model_golden.regenerate --write --reason "spec 010 FR-012: fault network with a splay" --case an_fault_splay`, and the analytic check `splay_trace_700` and `splay_trace_800` passes with the Python build.

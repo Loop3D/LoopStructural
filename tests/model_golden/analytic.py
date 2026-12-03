@@ -57,8 +57,12 @@ def _normal_rows(feature: str, points, normal, coord=None) -> List[dict]:
     for p in points:
         n = normal(p) if callable(normal) else normal
         row = {
-            "X": p[0], "Y": p[1], "Z": p[2],
-            "nx": n[0], "ny": n[1], "nz": n[2],
+            "X": p[0],
+            "Y": p[1],
+            "Z": p[2],
+            "nx": n[0],
+            "ny": n[1],
+            "nz": n[2],
             "feature_name": feature,
         }
         if coord is not None:
@@ -83,7 +87,10 @@ def _plane_points(normal, centre, value: float, xs=_XY, ys=_XY) -> List[tuple]:
     """Return points on ``normal . (p - c) = value`` that are inside the box."""
     points = []
     for x, y in itertools.product(xs, ys):
-        z = centre[2] + (value - normal[0] * (x - centre[0]) - normal[1] * (y - centre[1])) / normal[2]
+        z = (
+            centre[2]
+            + (value - normal[0] * (x - centre[0]) - normal[1] * (y - centre[1])) / normal[2]
+        )
         if 20.0 <= z <= BOX_MAXIMUM[2] - 20.0:
             points.append((x, y, z))
     return points
@@ -146,20 +153,31 @@ def _side(p) -> float:
 def _fault_rows(hanging_wall, shift) -> List[dict]:
     """Return the fault and ``strati`` data; ``hanging_wall(y)`` tells where the horizons exist, ``shift`` is their drop."""
     rows = []
-    plane = [(500.0 - (_COS60 / _SIN60) * (z - 250.0), y, z)
-             for y, z in itertools.product(_XY, (100.0, 175.0, 250.0, 325.0, 400.0))]
+    plane = [
+        (500.0 - (_COS60 / _SIN60) * (z - 250.0), y, z)
+        for y, z in itertools.product(_XY, (100.0, 175.0, 250.0, 325.0, 400.0))
+    ]
     rows += _value_rows("fault", plane, [0.0] * len(plane))
     rows += _normal_rows("fault", plane[::5], _FAULT_NORMAL)
     for z0 in (150.0, 250.0, 350.0):
-        foot = [(x, y, z0) for x, y in itertools.product([100.0, 200.0, 300.0, 400.0], _XY)
-                if _side((x, y, z0)) <= -50.0]
+        foot = [
+            (x, y, z0)
+            for x, y in itertools.product([100.0, 200.0, 300.0, 400.0], _XY)
+            if _side((x, y, z0)) <= -50.0
+        ]
         rows += _value_rows("strati", foot, [z0] * len(foot))
         zh = z0 - shift
-        hang = [(x, y, zh) for x, y in itertools.product([600.0, 700.0, 800.0, 900.0], _XY)
-                if _side((x, y, zh)) >= 50.0 and hanging_wall(y)]
+        hang = [
+            (x, y, zh)
+            for x, y in itertools.product([600.0, 700.0, 800.0, 900.0], _XY)
+            if _side((x, y, zh)) >= 50.0 and hanging_wall(y)
+        ]
         rows += _value_rows("strati", hang, [z0] * len(hang))
-    rows += _normal_rows("strati", [(x, y, 250.0) for x, y in itertools.product([200.0, 800.0], [100.0, 900.0])],
-                         (0.0, 0.0, 1.0))
+    rows += _normal_rows(
+        "strati",
+        [(x, y, 250.0) for x, y in itertools.product([200.0, 800.0], [100.0, 900.0])],
+        (0.0, 0.0, 1.0),
+    )
     return rows
 
 
@@ -204,8 +222,11 @@ def _erosional_unconformity() -> GeologicalModel:
     for v in (-100.0, -50.0, 0.0):
         pts = [p for p in _plane_points(_LOWER_NORMAL, _LOWER_CENTRE, v) if p[2] <= 280.0]
         rows += _value_rows("lower", pts, [v + _LOWER_BASE] * len(pts))
-    rows += _normal_rows("lower", [(x, 500.0, _LOWER_CENTRE[2] - math.tan(math.radians(20)) * (x - 500.0))
-                                   for x in _XY], _LOWER_NORMAL)
+    rows += _normal_rows(
+        "lower",
+        [(x, 500.0, _LOWER_CENTRE[2] - math.tan(math.radians(20)) * (x - 500.0)) for x in _XY],
+        _LOWER_NORMAL,
+    )
     model = _new_model(rows)
     upper = model.create_and_add_foliation("upper")
     model.add_unconformity(upper, _UPPER_LEVEL)
@@ -241,17 +262,75 @@ def _fold() -> GeologicalModel:
     for z0 in _FOLD_Z0:
         pts = [(x, y, z0 + _AMP * math.sin(_K * x)) for x, y in itertools.product(xs, ys)]
         rows += _value_rows("s0", pts, [z0 - 250.0] * len(pts))
+
     def normal(p):
         n = np.array([-_AMP * _K * math.cos(_K * p[0]), 0.0, 1.0])
         return tuple(n / np.linalg.norm(n))
+
     pts = [(x, y, 250.0 + _AMP * math.sin(_K * x)) for x, y in itertools.product(xs, ys)]
     rows += _normal_rows("s0", pts, normal)
     model = _new_model(rows)
     frame_feature = model.create_and_add_fold_frame("s1")
     model.create_and_add_folded_foliation(
-        "s0", fold_frame=frame_feature, fold_axis=[0.0, -1.0, 0.0], limb_wl=_WL, limb_calculate_wavelength=False,
-        nelements=20000
+        "s0",
+        fold_frame=frame_feature,
+        fold_axis=[0.0, -1.0, 0.0],
+        limb_wl=_WL,
+        limb_calculate_wavelength=False,
+        nelements=20000,
     )
+    return model
+
+
+_P0 = (500.0, 400.0, 250.0)
+_STRIKE = (0.5, math.sqrt(3.0) / 2.0, 0.0)
+_SPLAY_NORMAL = (math.sqrt(3.0) / 2.0, -0.5, 0.0)
+
+
+def _fault_splay() -> GeologicalModel:
+    rows = []
+    host = [(500.0, y, z) for y, z in itertools.product(_XY, (100.0, 175.0, 250.0, 325.0, 400.0))]
+    rows += _value_rows("fault_a", host, [0.0] * len(host))
+    rows += _normal_rows("fault_a", host[::5], (1.0, 0.0, 0.0))
+    splay = [
+        tuple(p + t * s + dz * u for p, s, u in zip(_P0, _STRIKE, (0.0, 0.0, 1.0)))
+        for t, dz in itertools.product(range(75, 700, 75), (-150.0, -75.0, 0.0, 75.0, 150.0))
+    ]
+    rows += _value_rows("fault_b", splay, [0.0] * len(splay))
+    rows += _normal_rows("fault_b", splay, _SPLAY_NORMAL)
+    for z0 in (150.0, 250.0, 350.0):
+        pts = [(x, y, z0) for x, y in itertools.product([50.0, 150.0, 250.0, 350.0, 450.0], _XY)]
+        # The value is z + 100, so the level 0 of the column lies outside the box.
+        rows += _value_rows("strati", pts, [z0 + 100.0] * len(pts))
+    model = _new_model(rows)
+    fault_a = model.create_and_add_fault(
+        "fault_a",
+        50.0,
+        fault_center=_FAULT_CENTRE,
+        fault_normal_vector=(1.0, 0.0, 0.0),
+        fault_slip_vector=(0.0, 0.0, -1.0),
+        major_axis=1000.0,
+        minor_axis=400.0,
+        intermediate_axis=1000.0,
+    )
+    fault_b = model.create_and_add_fault(
+        "fault_b",
+        20.0,
+        fault_center=tuple(p + 400.0 * s for p, s in zip(_P0, _STRIKE)),
+        fault_normal_vector=_SPLAY_NORMAL,
+        fault_slip_vector=(0.0, 0.0, -1.0),
+        major_axis=800.0,
+        nelements=40000,
+        minor_axis=200.0,
+        intermediate_axis=1000.0,
+    )
+    fault_b.splay["fault_a"] = fault_b.builder.add_splay(fault_a)
+    model.create_and_add_foliation("strati")
+    column = model.stratigraphic_column
+    column.clear(basement=False)
+    for i, t in enumerate((250.0, 100.0, 100.0, np.inf)):
+        column.add_unit(f"unit_{i}", thickness=t, id=i)
+    column.group_mapping["Group_0"] = "strati"
     return model
 
 
@@ -262,6 +341,7 @@ MODELS: Dict[str, Callable[[], object]] = {
     "fault_tip": _fault_tip,
     "erosional_unconformity": _erosional_unconformity,
     "fold": _fold,
+    "fault_splay": _fault_splay,
 }
 
 
@@ -315,14 +395,18 @@ def _err(value: float) -> float:
 
 def _check_flat(model) -> List[AnalyticCheck]:
     return [
-        AnalyticCheck(f"depth_{v:g}", _err(abs(horizon_depth(model, "strati", v, 500.0, 500.0) - v)), 1.0)
+        AnalyticCheck(
+            f"depth_{v:g}", _err(abs(horizon_depth(model, "strati", v, 500.0, 500.0) - v)), 1.0
+        )
         for v in (100.0, 200.0, 300.0, 400.0)
     ]
 
 
 def _check_dip(model) -> List[AnalyticCheck]:
     s = np.array([(i + 0.5) / 20 for i in range(20)])
-    xyz = np.array(list(itertools.product(s * BOX_MAXIMUM[0], s * BOX_MAXIMUM[1], s * BOX_MAXIMUM[2])))
+    xyz = np.array(
+        list(itertools.product(s * BOX_MAXIMUM[0], s * BOX_MAXIMUM[1], s * BOX_MAXIMUM[2]))
+    )
     g = np.asarray(model["strati"].evaluate_gradient(xyz), dtype=float)
     g = g[~np.isnan(g).any(axis=1)]
     n = (g / np.linalg.norm(g, axis=1)[:, None]).mean(axis=0)
@@ -392,6 +476,33 @@ def _check_fold(model) -> List[AnalyticCheck]:
     return out
 
 
+def _check_splay(model) -> List[AnalyticCheck]:
+    out = []
+    for y in (700.0, 800.0):
+        x = np.linspace(500.0, 1000.0, 201)
+
+        def g(xx):
+            pts = np.column_stack([xx, np.full(len(xx), y), np.full(len(xx), 250.0)])
+            return np.asarray(model["fault_b"].evaluate_value(pts), dtype=float)
+
+        f, found = g(x), float("nan")
+        for i in range(len(x) - 1):
+            if f[i] * f[i + 1] <= 0.0:
+                lo, hi, flo = x[i], x[i + 1], f[i]
+                while hi - lo > 1e-6:
+                    mid = 0.5 * (lo + hi)
+                    fm = g(np.array([mid]))[0]
+                    if fm * flo <= 0.0:
+                        hi = mid
+                    else:
+                        lo, flo = mid, fm
+                found = 0.5 * (lo + hi)
+                break
+        truth = 500.0 + (y - 400.0) * 0.5 / (math.sqrt(3.0) / 2.0)
+        out.append(AnalyticCheck(f"splay_trace_{y:g}", _err(abs(found - truth)), 1.0))
+    return out
+
+
 _CHECKS: Dict[str, Callable[[object], List[AnalyticCheck]]] = {
     "flat_layers": _check_flat,
     "dipping_plane": _check_dip,
@@ -399,6 +510,7 @@ _CHECKS: Dict[str, Callable[[object], List[AnalyticCheck]]] = {
     "fault_tip": _check_tip,
     "erosional_unconformity": _check_unconformity,
     "fold": _check_fold,
+    "fault_splay": _check_splay,
 }
 
 

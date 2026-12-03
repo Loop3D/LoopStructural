@@ -1,0 +1,36 @@
+{
+  "box_size": 1000.0,
+  "case": "an_fault_splay",
+  "data_sha256": "7ff0639b7df54dadbe1908e8b10bfed7d8b6fee99f3fcbc9d93ab7ea75b056ea",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "49dc0e26f367b79a1d6b090e2fe04d19f77112bd",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "spec 010 FR-012: fault network with a splay",
+  "recipe_sha256": "c0af570350a52a9f49867d86de96141c8216d4e6bec2c8c04b61e314fa6ee82f",
+  "reference_sha256": "6b07fa75afa653190151a795421d9e34d08cd5913c087ac69fc5f49134d1d825",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "analytic",
+  "tags": [
+    "fault",
+    "splay"
+  ],
+  "version": 1
+}

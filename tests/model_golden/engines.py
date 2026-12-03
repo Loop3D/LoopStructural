@@ -159,3 +159,39 @@ def _native_model_engine(name: str, enabled: bool) -> Engine:
 
 register_engine(_native_model_engine("python-evaluation", False))
 register_engine(_native_model_engine("native-model", True))
+
+
+def _build_engine(name: str, native: bool) -> Engine:
+    """Return an engine that builds the recipe with the native build on or off.
+
+    Parameters
+    ----------
+    name : str
+        Engine name.
+    native : bool
+        Value of ``_native_model_enabled`` and ``_native_build_enabled``
+        of the built model.
+
+    Returns
+    -------
+    Engine
+        The engine.
+    """
+
+    def build(path: Path, solved_fields: bool) -> GeologicalModel:
+        if solved_fields:
+            return recipe_engine("python").build(path, True)
+        native_core = importlib.import_module("loop_model_core")
+        if native and getattr(native_core, "NATIVE_MODEL_VERSION", 0) < 2:
+            raise NotSupported("loop_model_core has no native build")
+        model = GeologicalModel.load_recipe(path, solved_fields=False)
+        model._native_model_enabled = native
+        model._native_build_enabled = native
+        model.update()
+        return model
+
+    return Engine(name, build)
+
+
+register_engine(_build_engine("python-build", False))
+register_engine(_build_engine("native-build", True))
