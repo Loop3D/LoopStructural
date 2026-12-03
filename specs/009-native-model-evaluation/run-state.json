@@ -44,6 +44,12 @@
   {
    "wave": 7,
    "base": "e1ad409d",
+   "commit": "94dc3b3888fc9e29fb3c0f04e5ee41baffcd59fa",
+   "review": "pass"
+  },
+  {
+   "wave": 8,
+   "base": "94dc3b3888fc9e29fb3c0f04e5ee41baffcd59fa",
    "commit": null,
    "review": "pending"
   }
@@ -202,10 +208,16 @@
     "model": "sonnet",
     "result": "pass"
    }
+  ],
+  "T024": [
+   {
+    "model": "sonnet",
+    "result": "pass"
+   }
   ]
  },
  "findings": {
-  "found": 14,
+  "found": 16,
   "rejected": 0,
   "dropped": 0,
   "fixed": 2,
@@ -233,7 +245,8 @@
    "w6: _support_base grows from first support; direct edits of support between builds are lost",
    "w6: re-add of data with no gradient rows keeps old gradient constraints in interpolator",
    "w6: stage 009.yaml has exclude_tags [] with explicit case list",
-   "fixed outside review: _Unsupported lost its class on importlib.reload (test_native_settings), made reload-safe"
+   "fixed outside review: _Unsupported lost its class on importlib.reload (test_native_settings), made reload-safe",
+   "w7: measurements.md commit line is the base commit e1ad409d, not the commit with timing.py"
   ]
  },
  "baseline_ruff_errors": 34,
@@ -241,6 +254,7 @@
   "T018: builder file allowed (data_added reset, support base); user answered",
   "T015: 5 cases excluded from 009.yaml (008 measure limit); exclude_tags set to [] because a 008 test requires cases == cases_without_tags(exclude_tags)",
   "wave 7: T019 and T023 run one after the other so that the timing of T023 is not distorted by load",
-  "T023: the 94-fault model has no feature 'strati'; timing uses model['group_0'] (task text said strati)"
+  "T023: the 94-fault model has no feature 'strati'; timing uses model['group_0'] (task text said strati)",
+  "T024: QGIS compat job not run, branch not pushed; autouse fixture native_faults_default added in tests/native_model/conftest.py because benchmark tests leave native_faults off"
  ]
 }

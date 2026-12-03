@@ -23,6 +23,17 @@ def _set_native_model(value: bool) -> Iterator[None]:
         LoopStructuralConfig.native_model = old
 
 
+@pytest.fixture(autouse=True)
+def native_faults_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use the default fault kernel setting.
+
+    ``benchmarks.fault_evaluation.run`` sets the kernel off for the rest of the
+    session. A test of the native model needs the kernel on.
+    """
+    monkeypatch.setattr(LoopStructuralConfig, "native_faults", None)
+    monkeypatch.delenv("LOOPSTRUCTURAL_NATIVE_FAULTS", raising=False)
+
+
 @pytest.fixture
 def native_on() -> Iterator[None]:
     """Turn the native model on. Skip if the native class is missing."""

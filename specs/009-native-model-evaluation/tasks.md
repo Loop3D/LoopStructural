@@ -445,7 +445,7 @@
     `cProfile` top 15 lines of SC-002 in the section, and report. Do not
     change a target.
 
-- [ ] T024 [Finish] [M] Record the changes, then run the merge gates with the native model on and off (FR-005, SC-004, OP9).
+- [x] T024 [Finish] [M] Record the changes, then run the merge gates with the native model on and off (FR-005, SC-004, OP9).
   - Files: `COMPAT.md`, `ROADMAP.md`
   - Needs: T001, T002, T003, T004, T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018, T019, T020, T021, T022, T023
   - Wave: 8
