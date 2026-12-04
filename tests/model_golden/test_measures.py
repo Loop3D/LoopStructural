@@ -173,3 +173,24 @@ def test_misfit_without_data_is_nan() -> None:
 
     value, angle = measures._misfit(_NoData())
     assert np.isnan(value) and np.isnan(angle)
+
+
+def test_distance_drops_nan_gradient_vertices() -> None:
+    """A vertex with a NaN gradient is dropped; a zero gradient is still infinite."""
+
+    class _Feature:
+        def __init__(self, grad):
+            self.grad = np.asarray(grad, dtype=float)
+
+        def evaluate_value(self, xyz):
+            return np.array([1.0, 3.0])
+
+        def evaluate_gradient(self, xyz):
+            return self.grad
+
+    xyz = np.zeros((2, 3))
+    nan_grad = [[0.0, 0.0, 1.0], [np.nan, np.nan, np.nan]]
+    assert measures._distance(_Feature(nan_grad), xyz, 0.0) == 1.0
+    zero_grad = [[0.0, 0.0, 1.0], [0.0, 0.0, 0.0]]
+    assert measures._distance(_Feature(zero_grad), xyz, 0.0) == np.inf
+    assert measures._distance(_Feature([[np.nan] * 3] * 2), xyz, 0.0) == 0.0

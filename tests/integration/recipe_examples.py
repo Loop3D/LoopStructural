@@ -39,7 +39,9 @@ def compare_models(a, b, rtol_box=1e-8):
     for fa, fb in zip(a.features, b.features):
         with evaluation_scope(a):
             check(fa.name, fa.evaluate_value(xyz), a.evaluate_feature_value(fa.name, xyz))
-        check(fa.name, a.evaluate_feature_value(fa.name, xyz), b.evaluate_feature_value(fb.name, xyz))
+        check(
+            fa.name, a.evaluate_feature_value(fa.name, xyz), b.evaluate_feature_value(fb.name, xyz)
+        )
         if isinstance(fa, StructuralFrame):
             for i in range(3):
                 with evaluation_scope(a):
@@ -267,6 +269,10 @@ def fold_3_p2_fold():
 # ---------------------------------------------------------------- 3_fault
 
 
+# Tight solver tolerances for cases whose gap between engines is solver convergence (spec 010 T019).
+_TIGHT = {"tol": 1e-10, "solver_kwargs": {"rtol": 1e-12}}
+
+
 def fault_1_fault_only():
     from LoopStructural.datasets import load_intrusion
 
@@ -284,8 +290,8 @@ def fault_1_faulted_intrusion():
     data, bb = load_intrusion()
     model = GeologicalModel(bb[0, :], bb[1, :])
     model.data = data
-    model.create_and_add_fault("fault", 400, nelements=2000)
-    model.create_and_add_foliation("strati")
+    model.create_and_add_fault("fault", 400, nelements=2000, **_TIGHT)
+    model.create_and_add_foliation("strati", **_TIGHT)
     model.update()
     return model
 
@@ -395,7 +401,7 @@ def fault_4_minor_axis_6():
 # ------------------------------------------------------------- 4_advanced
 
 
-def _map_processor(with_faults):
+def _map_processor(with_faults, tight=False):
     from LoopStructural.datasets import load_geological_map_data
     from LoopStructural.modelling import ProcessInputData
 
@@ -427,6 +433,11 @@ def _map_processor(with_faults):
         )
     processor = ProcessInputData(**kwargs)
     processor.foliation_properties["supergroup_0"] = {"regularisation": 1.0}
+    if tight:
+        processor.foliation_properties["supergroup_0"].update(_TIGHT)
+        props = processor.fault_properties
+        props["tol"] = _TIGHT["tol"]
+        props["solver_kwargs"] = [_TIGHT["solver_kwargs"]] * len(props)
     return processor
 
 
@@ -446,7 +457,7 @@ def advanced_1_map_foliation():
 
 
 def advanced_1_map_with_faults():
-    model = GeologicalModel.from_processor(_map_processor(True))
+    model = GeologicalModel.from_processor(_map_processor(True, tight=True))
     model.update()
     return model
 
@@ -470,7 +481,7 @@ def advanced_3_local_weights_a():
 
 
 def advanced_3_local_weights_b():
-    return _local_weights(interpolatortype="FDI", cpw=10.0, npw=1.0, regularisation=1.0)
+    return _local_weights(interpolatortype="FDI", cpw=10.0, npw=1.0, regularisation=1.0, **_TIGHT)
 
 
 def advanced_3_local_weights_c():

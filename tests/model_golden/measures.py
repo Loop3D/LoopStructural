@@ -186,8 +186,11 @@ def _distance(feature, xyz: np.ndarray, level: float) -> float:
     with np.errstate(divide="ignore", invalid="ignore"):
         d = np.abs(f - level) / g
     d = np.where(np.isfinite(f), d, np.nan)
-    d = np.where(np.isfinite(f) & ~(g > 0), np.inf, d)
-    return float(np.nanmax(d)) if np.isfinite(f).any() else 0.0
+    # A zero gradient is an infinite distance. A NaN gradient (a vertex on the fault extent
+    # edge, in both engines; spec 010 T019) has no distance: the vertex is dropped, like an
+    # off-level-set vertex in _surface. Only NaN field or NaN gradient are dropped.
+    d = np.where(np.isfinite(f) & (g == 0), np.inf, d)
+    return float(np.nanmax(d)) if not np.isnan(d).all() else 0.0
 
 
 def _surface(feature, grid: np.ndarray, level: float, origin, step) -> Optional[np.ndarray]:

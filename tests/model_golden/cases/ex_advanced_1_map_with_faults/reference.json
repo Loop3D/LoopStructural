@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
+    "commit": "d28b7ba1f67c395bdc8ae12f3e010e419ee54847",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -17,15 +17,15 @@
     "scipy": "1.18.1",
     "threads": {
       "MKL_NUM_THREADS": null,
-      "OMP_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "4",
       "OPENBLAS_NUM_THREADS": null,
       "RAYON_NUM_THREADS": null,
       "cpu_count": 20
     }
   },
-  "reason": "regenerate: project vertices onto surface (spec 008 review)",
-  "recipe_sha256": "601134e13f0dc0e4633c30f48da31b5d40ee6903a9d71878e9004ceaf301b040",
-  "reference_sha256": "d373de2016fa03b090b1ee37b92f9ecd0bf4e69db1d466c2709885a6326fea78",
+  "reason": "tight tol 1e-10 / rtol 1e-12 on all builders (spec 010 T019 diagnosis: solver convergence)",
+  "recipe_sha256": "091e4bc89fe913d23e2925a472999cc7b2bffbeb05748773b0019b9f8f3576cf",
+  "reference_sha256": "9320979b2afbd39dca689c08757b81937ca02b041ce23b336148d811b3f6edd2",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/4_advanced/plot_1_model_from_geological_map.py",
   "tags": [
