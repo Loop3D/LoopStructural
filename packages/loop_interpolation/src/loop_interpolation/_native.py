@@ -547,14 +547,15 @@ def _send(problem, data: Mapping[str, np.ndarray], inputs: dict) -> None:
 
 def _send_data(problem, data: Mapping[str, np.ndarray], inputs: dict) -> None:
     """Send the value, gradient, normal, tangent and interface rows."""
-    for family, add in (
-        ("value", problem.add_value),
-        ("gradient", problem.add_gradient),
-        ("normal", problem.add_normal),
-        ("tangent", problem.add_tangent),
+    for family, method in (
+        ("value", "add_value"),
+        ("gradient", "add_gradient"),
+        ("normal", "add_normal"),
+        ("tangent", "add_tangent"),
     ):
         rows = inputs[family]["rows"]
         if rows.size:
+            add = getattr(problem, method)  # looked up only when rows exist
             table = np.asarray(data[family], dtype=np.float64)[rows]
             values = table[:, 3] if family == "value" else table[:, 3:6]
             add(_flat(table[:, :3]), _flat(values), inputs[family]["weights"])
@@ -588,14 +589,22 @@ def _send_inequalities(problem, data: Mapping[str, np.ndarray], inputs: dict) ->
         )
 
 
+def _tables(interpolator) -> dict:
+    """Return the tables that the getters give (they may differ from ``data``)."""
+    data = {family: get(interpolator) for family, get in _GETTERS.items()}
+    data["interface"] = interpolator.get_interface_constraints()
+    data["inequality"] = interpolator.get_inequality_value_constraints()
+    data["inequality_pairs"] = interpolator.get_inequality_pairs_constraints()
+    return data
+
+
 def _add_data(problem, interpolator) -> None:
     """Send the point constraints, and the rows of a native setup, to the core."""
     inputs = {
         family: _family_inputs(interpolator, family, *args) for family, args in _FAMILIES.items()
     }
     inputs["interface"] = _interface_inputs(interpolator)
-    data = {family: get(interpolator) for family, get in _GETTERS.items()}
-    data["interface"] = interpolator.get_interface_constraints()
+    data = _tables(interpolator)
     _send_data(problem, data, inputs)
     _add_extra_rows(problem, interpolator)
 
@@ -692,7 +701,7 @@ def solve(interpolator, tol, solver_kwargs, x0=None, ridge_factor=None) -> bool:
         np.asarray(support.step_vector, dtype=np.float64),
     )
     inputs = problem_inputs(interpolator, setup_kwargs, solver_kwargs, tol)
-    _send(problem, interpolator.data, inputs)
+    _send(problem, _tables(interpolator), inputs)
     _add_extra_rows(problem, interpolator)
     if ridge_factor is not None:
         problem.set_ridge_factor(float(ridge_factor))
