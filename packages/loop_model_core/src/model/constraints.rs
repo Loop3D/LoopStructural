@@ -86,9 +86,16 @@ pub fn orthogonal_rows_with(
     let jumping: Vec<bool> = (0..n).map(|i| order.contains(&i)).collect();
     let local: Vec<[f64; 3]> = spec.points.as_chunks::<3>().0.to_vec();
     let world: Vec<[f64; 3]> = local.iter().map(|&p| to_world(grid, p)).collect();
-    let (grads, _) = crate::fault::gradient::feature_gradient_threads(
-        chain, field, &world, order, &sides, &restored, &jumping, spec.scale, 0,
-    );
+    // As Python `evaluate_gradient`: a field without faults has the gradient of its grid;
+    // a faulted field has the gradient of a tetrahedron of the restored points.
+    let grads: Vec<[f64; 3]> = if order.is_empty() {
+        world.iter().map(|&p| field.gradient(p)).collect()
+    } else {
+        crate::fault::gradient::feature_gradient_threads(
+            chain, field, &world, order, &sides, &restored, &jumping, spec.scale, 0,
+        )
+        .0
+    };
     let mut rows = Vec::with_capacity(local.len() * 7);
     let mut excluded = 0;
     for (p, g) in local.iter().zip(grads) {
