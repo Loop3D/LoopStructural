@@ -414,7 +414,7 @@
 
 ## Phase 8: Finish
 
-- [ ] T022 [Finish] [M] Measure SC-002, SC-003 and SC-004 (D14, OP7, OP8).
+- [x] T022 [Finish] [M] Measure SC-002, SC-003 and SC-004 (D14, OP7, OP8).
   - Files: `benchmarks/native_build/timing.py`, `specs/010-native-model-build/measurements.md`
   - Needs: T001, T020, T021
   - Wave: 10

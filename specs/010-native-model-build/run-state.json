@@ -42,7 +42,8 @@
     "T019 run 2 (tightened recipes of ex_advanced_1_map_with_faults, ex_advanced_3_local_weights_b, ex_fault_1_faulted_intrusion in tests/integration/recipe_examples.py (source of recipes) + regenerated refs of those 3 cases; measures._distance drops NaN-field/NaN-gradient vertices; test added): ex_fault_2, ex_advanced_3 and the NaN-inf records pass. 10 records still fail (surface_distance): Fault_2997__1, Fault_3498__1/2, Fault_12658__1 of ex_advanced_1; fault__1@-33.18 12.46 of ex_fault_1_faulted_intrusion; fault__1@2.028 10.32 (tol 10) of ex_fault_1_fault_only. Converged both (Python tol 1e-14 vs 1e-10: 6e-9), native differs from Python by 0.29 (0.11% of 271) in fault coordinate 1 at any tol; coordinate 0 agrees to 1e-10; so a native row/definition difference for coordinates 1 (and 2 in ex_advanced_1), not convergence. Next: compare the Python and Rust orthogonal rows (and splay/extent rows) of ex_fault_1_fault_only for the first differing row.",
     "T019 root cause 2 (fixed in packages/loop_model_core/src/model/constraints.rs orthogonal_rows_with): Rust always took the reference gradient from the tetrahedron finite difference; Python GeologicalFeature.evaluate_gradient uses the analytic grid gradient when the feature has no faults (every fault-frame member). Member 2 is rough, so member 1 orthogonal rows differed by up to 0.077. Now analytic when the reference has no cutters. Coordinate-1 gap 1e-3 -> 1e-9; 5-case gate runner 200 pass 0 fail. plan D6 step 5 is silent on this: add a line. No Rust test yet for the analytic branch (open minor).",
     "T020: 2 tests/fault_evaluation/test_recipes failures (stopped_fault, cutting_faults) were hidden by the removed 009 autouse fixture. Two native-build defects fixed in _native_build.py: (1) feature slot collision in _Batch.add_feature (index taken before make_job's _sync of a region feature took the same slot; now max(index, feature_count+new) and job target feature updated); (2) make_fault_jobs built the fault shell before member.faults = builder.faults was set, so recipe-loaded models had 0 cutters (now set first). Also benchmarks/fault_evaluation/run.py:619 leaks LOOPSTRUCTURAL_NATIVE_FAULTS=0 into os.environ: conftest fixture restores it (benchmark file untouched). T021 also removed test_same_field of tests/native_model/test_evaluation.py (called the removed engines). T020 note: ignore_regions=True and Rust feature_gradients jumping set ignores block/restored_through: Python path used / possible slight tetra-refinement differences (open minor). T023 must fix ROADMAP lines 996-997 (009 stage file / test).",
-    "W9 review fix: new tests/native_model/test_parity.py (native vs Python with block/restored_through, old tolerances). It found 2 Rust defects in python.rs feature_gradients, both fixed: (1) jumping set ignored block/restored (0.35% elements off, 1e-2) -> jumping only if f.order.contains(i) && !restored[i] && sides[i]==Free; (2) with every fault of the feature restored Python uses the analytic grid gradient, Rust used the tetrahedron (74.5% elements off) -> analytic after restoring points. Rust changed after the T019 gate: the golden gate must be run again at the end (T023). No Rust unit test for these (open minor)."
+    "W9 review fix: new tests/native_model/test_parity.py (native vs Python with block/restored_through, old tolerances). It found 2 Rust defects in python.rs feature_gradients, both fixed: (1) jumping set ignored block/restored (0.35% elements off, 1e-2) -> jumping only if f.order.contains(i) && !restored[i] && sides[i]==Free; (2) with every fault of the feature restored Python uses the analytic grid gradient, Rust used the tetrahedron (74.5% elements off) -> analytic after restoring points. Rust changed after the T019 gate: the golden gate must be run again at the end (T023). No Rust unit test for these (open minor).",
+    "T022 (quiet machine, baselines re-measured; old ones were from a loaded machine): 94f cg 75.087 s, 94f native 78.494 s, claudius cg 0.999 s, native 0.311 s. Targets follow: SC-002 3.754 s, SC-003 0.404 s. Results: SC-002 FAIL 65.535 s (target not changed); SC-003 pass 0.273 s; SC-004 pass 9.779 s (target 16.384 s). Python part (prepare_native_job) 0.897 s for 94 faults. Profile (SC-002): Rust build_features 51.7 s in 4 flush calls; _python_build 29.0 s over 2 calls (some features still use the Python build: apply_to_points 32 s, _evaluate_frame 30.9 s); _base_builder.up_to_date 29.9 s (1.45M recursive calls). The SC-002 target (0.05 x cg) was set from the loaded-machine baseline 516 s; on the quiet machine cg is 7x faster, so the build from zero is only 1.2x faster than cg, not 20x. NEEDS A USER DECISION: SC-002 fails. T022 done (Results written as the task requires). Continue with T023. `--baseline` overwrites the Gate section of measurements.md (worker restored it); T022 note."
   ],
   "waves": [
     {
@@ -263,6 +264,12 @@
         "model": "sonnet",
         "result": "pass"
       }
+    ],
+    "T022": [
+      {
+        "model": "sonnet",
+        "result": "pass (SC-002 target fails: reported)"
+      }
     ]
   },
   "findings": {
@@ -288,7 +295,8 @@
       "W7: no y=400 splay regression test for the _surface artefact fix; _member_stale weight change does not rebuild dependants (same in Python)",
       "T019: no Rust unit test for the analytic-gradient branch of orthogonal_rows_with; plan D6 step 5 should mention the no-cutter analytic case",
       "W9: Rust feature_gradients jumping set ignores block and restored_through (tetrahedron refinement may differ slightly from the removed per-call path); ignore_regions=True falls back to Python; regression tests for the slot collision and fault-shell cutters exist only through test_recipes round trip",
-      "W9 fix: no Rust unit test for the restored/block gradient branches (Python parity tests only); parity tests use analytic models, not recipes"
+      "W9 fix: no Rust unit test for the restored/block gradient branches (Python parity tests only); parity tests use analytic models, not recipes",
+      "T022: timing.py --baseline overwrites measurements.md (deleted the Gate section once); SC-002 fails 65.5 s vs 3.754 s"
     ]
   }
 }

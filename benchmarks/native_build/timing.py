@@ -9,6 +9,12 @@ claudius model with the solvers ``cg`` and ``native``, the native build off.
 Each time is the median of 3 runs. The 94-fault build takes about 7 minutes with ``cg``.
 SC-002 target: 0.05 x the ``cg`` median (94 faults). SC-003 target: 1.3 x the ``native``
 median (claudius). The sections "Start", "Baselines" and "Targets" are written to the file.
+
+``--measure`` times the same builds with the native build on (the default) and writes the
+section "Results" to the file: SC-002, SC-003 and SC-004 (94 faults built, then
+``regularisation`` x 1.1 on ``group_0`` and ``update()``; target 0.25 x the native build
+from zero), each with its target and pass or fail, and the time of ``prepare_native_job``.
+If a target fails, a ``cProfile`` run (top 15) of that build is written too.
 """
 
 # ruff: noqa: ANN001, ANN002, ANN003, ANN201, ANN202, D103  (a measurement script)
@@ -16,8 +22,12 @@ median (claudius). The sections "Start", "Baselines" and "Targets" are written t
 from __future__ import annotations
 
 import argparse
+import cProfile
 import importlib
+import io
 import os
+import pstats
+import re
 import statistics
 import subprocess
 import time
@@ -26,11 +36,13 @@ from pathlib import Path
 from benchmarks.fault_evaluation import many_faults
 from LoopStructural import GeologicalModel
 from LoopStructural.datasets import load_claudius
+from LoopStructural.modelling.core._native_build import native_build_enabled
 from LoopStructural.modelling.features.builders import _geological_feature_builder as _gfb
 
 RUNS = 3
 SC002_FACTOR = 0.05
 SC003_FACTOR = 1.3
+SC004_FACTOR = 0.25
 START_CHECKS = (
     ("loop_model_core", "NativeModel"),
     ("LoopStructural.modelling.core._native_model", None),
@@ -158,6 +170,106 @@ def baseline(path):
     print("\n".join(lines))
 
 
+def _times(build):
+    """Time ``build`` ``RUNS`` times; return the times and the times of ``prepare_native_job``."""
+    prepare = []
+    original = _gfb.GeologicalFeatureBuilder.prepare_native_job
+    spent = [0.0]
+
+    def timed(self, *args, **kwargs):
+        start = time.perf_counter()
+        try:
+            return original(self, *args, **kwargs)
+        finally:
+            spent[0] += time.perf_counter() - start
+
+    _gfb.GeologicalFeatureBuilder.prepare_native_job = timed
+    try:
+        times = []
+        for _ in range(RUNS):
+            spent[0] = 0.0
+            start = time.perf_counter()
+            build()
+            times.append(time.perf_counter() - start)
+            prepare.append(spent[0])
+        return times, prepare
+    finally:
+        _gfb.GeologicalFeatureBuilder.prepare_native_job = original
+
+
+def _profile(build):
+    """Return the top 15 functions (cumulative time) of one ``build``."""
+    profile = cProfile.Profile()
+    profile.runcall(build)
+    out = io.StringIO()
+    pstats.Stats(profile, stream=out).sort_stats("cumulative").print_stats(15)
+    return out.getvalue()
+
+
+def measure(path):
+    text = path.read_text()
+    target = {k: float(re.search(rf"{k} .*= ([\d.]+) s", text).group(1)) for k in ("SC-002", "SC-003")}
+    models = []
+
+    def build_94():
+        model, _ = many_faults.build()
+        assert native_build_enabled(model)  # the native build is on, not the Python build
+        models[:] = [model]
+
+    t94, p94 = _times(build_94)
+    t94 = statistics.median(t94)
+    target["SC-004"] = SC004_FACTOR * t94
+    update = []
+    builder = models[0]["group_0"].builder
+    for _ in range(RUNS):
+        r = builder.build_arguments["regularisation"]
+        start = time.perf_counter()
+        builder.update_build_arguments({"regularisation": r * 1.1})
+        models[0].update()
+        update.append(time.perf_counter() - start)
+    tcl, pcl = _times(build_claudius)
+    got = {
+        "SC-002": t94,
+        "SC-003": statistics.median(tcl),
+        "SC-004": statistics.median(update),
+    }
+    what = {
+        "SC-002": "94-fault build from zero <= 0.05 x cg median",
+        "SC-003": "claudius build <= 1.3 x native median",
+        "SC-004": "update of `regularisation` x 1.1 <= 0.25 x native build from zero",
+    }
+    lines = [
+        "## Results",
+        "",
+        f"Native build on (default), median of {RUNS}, no profiler, same computer and threads as Baselines.",
+        "",
+        "| SC | Measure | Target | Measured | Result |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    lines += [
+        f"| {k} | {what[k]} | {target[k]:.3f} s | {got[k]:.3f} s | {'pass' if got[k] <= target[k] else 'FAIL'} |"
+        for k in got
+    ]
+    lines += [
+        "",
+        (
+            f"Python part (`prepare_native_job`, total per build, median of {RUNS}): "
+            f"94 faults {statistics.median(p94):.3f} s, claudius {statistics.median(pcl):.3f} s."
+        ),
+        "",
+    ]
+    for k, build in (("SC-002", build_94), ("SC-003", build_claudius)):
+        if got[k] > target[k]:
+            lines += [f"### Profile {k} (cProfile, top 15, separate run)", "", "```", _profile(build).strip(), "```", ""]
+    if got["SC-004"] > target["SC-004"]:
+        lines += ["SC-004 failed: the update is one `group_0` solve; see the profile of SC-002 for the build.", ""]
+    block = "\n".join(lines)
+    text = re.sub(r"## Results\n.*?(?=\n## |\Z)", "", text, flags=re.DOTALL).rstrip() + "\n"
+    head, sep, tail = text.partition("\n## Gate")
+    path.write_text(head.rstrip() + "\n\n" + block + ("\n## Gate" + tail if sep else ""))
+    print(block)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--baseline", action="store_true")
@@ -165,7 +277,7 @@ def main(argv=None):
     parser.add_argument("--write", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.measure:
-        raise SystemExit("T022")
+        measure(args.write)
     if args.baseline:
         baseline(args.write)
 
