@@ -486,3 +486,4 @@ T002 -> T005 -> T006 -> T008 -> T009 -> T015 -> T018 -> T019 -> T020 -> T022 -> 
 
 - T018 note: Files extended with `packages/loop_model_core/src/model/build.rs` and `packages/loop_model_core/tests/model_build.rs` (own-fault orthogonal reference defect found by test_splay). Recorded in run-state.json.
 - T018 note: Files extended with `tests/model_golden/cases/an_fault_splay/recipe.yaml` (tighter solver tol; case is ill-conditioned). Comparison tolerances unchanged.
+- T018 note: resumed with options 1+3 (tighter rtol in an_fault_splay recipe; tighter native tol for splay/abut fault-frame jobs). Files extended with `tests/model_golden/cases/an_fault_splay/recipe.yaml`, `LoopStructural/modelling/core/_native_build.py`.
