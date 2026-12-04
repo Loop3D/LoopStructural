@@ -1397,19 +1397,29 @@ impl PyNativeModel {
             Some((sides, restored)) => {
                 let f = self.feature_of(feature)?;
                 let jumping: Vec<bool> = (0..self.inner.chain.faults.len())
-                    .map(|i| f.order.contains(&i))
+                    // A fault that the block names or the call restored has no jump.
+                    .map(|i| f.order.contains(&i) && !restored[i] && sides[i] == Side::Free)
                     .collect();
-                let (mut grads, count) = crate::fault::gradient::feature_gradient_threads(
-                    &self.inner.chain,
-                    &f.field,
-                    &pts,
-                    &f.order,
-                    sides,
-                    restored,
-                    &jumping,
-                    scale,
-                    threads,
-                );
+                // Python takes the analytic gradient when the call restored every fault.
+                let (mut grads, count) = if f.order.iter().all(|&i| restored[i]) {
+                    let moved = self
+                        .inner
+                        .chain
+                        .restore_batch(&f.order, &pts, false, sides, restored, threads);
+                    (par_map(&moved, threads, |p| f.field.gradient(p)), 0)
+                } else {
+                    crate::fault::gradient::feature_gradient_threads(
+                        &self.inner.chain,
+                        &f.field,
+                        &pts,
+                        &f.order,
+                        sides,
+                        restored,
+                        &jumping,
+                        scale,
+                        threads,
+                    )
+                };
                 for (g, &p) in grads.iter_mut().zip(&pts) {
                     let inside = f
                         .regions

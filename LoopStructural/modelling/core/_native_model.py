@@ -472,6 +472,8 @@ def _call_state(
     named = check_block(block) or {}
     if not named and not restored_through:
         return None, None
+    if any(f is None for f in state.fault_list):
+        return None, None
     return (
         [named.get(f.name, 2) for f in state.fault_list],
         [is_in(f, restored_through) for f in state.fault_list],
@@ -521,6 +523,8 @@ def restore_points(
         return None
     state = _state_for(model, [feature])
     if state.features[id(feature)].index is None:
+        return None
+    if any(f is None for f in state.fault_list):
         return None
     index = {id(f): i for i, f in enumerate(state.fault_list)}
     order = [
