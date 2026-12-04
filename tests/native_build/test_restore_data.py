@@ -8,8 +8,7 @@ import pytest
 pytestmark = pytest.mark.usefixtures("native_build_on")
 
 # 1e-9 of the box size s = 1000.
-# Fault fields come from different solvers (cg and native), each within its own tolerance.
-ATOL = 1e-3
+ATOL = 1e-6
 
 
 def _data(model) -> dict:
@@ -28,6 +27,9 @@ def _data(model) -> dict:
 def test_restored_data_equal(case_model, case_id):
     """Native restore gives the arrays of the Python build for each family."""
     python = case_model(case_id, False)
+    # Same solver for the fault in both builds, so that only the data restore differs.
+    for builder in python["fault"].builder.builders:
+        builder.interpolator.solver = "native"
     python.update()
     native = case_model(case_id, True)
     native.update()

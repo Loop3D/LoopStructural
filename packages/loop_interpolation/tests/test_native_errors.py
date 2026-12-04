@@ -252,3 +252,16 @@ def test_native_accepts_normal_data_rows_after_native_setup():
     interp.solver = "native"
     interp.setup_interpolator()
     assert interp.solve_system(solver="native") in (True, False)
+
+
+def test_rtol_atol_dropped_with_warning(caplog):
+    """rtol and atol do not raise; they are dropped with one warning."""
+    from loop_interpolation import _native
+
+    kwargs = {"rtol": 1e-12, "atol": 1e-12}
+    _native.check_supported(_build_interpolator(), {}, kwargs)
+    with caplog.at_level("WARNING"):
+        settings = _native._core_settings(1e-8, kwargs)
+    assert "rtol" not in settings and "atol" not in settings
+    warnings = [r for r in caplog.records if "rtol, atol" in r.getMessage()]
+    assert len(warnings) == 1

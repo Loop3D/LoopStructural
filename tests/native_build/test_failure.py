@@ -52,19 +52,25 @@ def test_failed_update_keeps_state(case_model):
     assert model._native is not state
 
 
-def test_no_data_error_type(case_model):
+def test_no_data_error_type(case_model, caplog):
     """A feature with no data behaves as in the Python build (same exception type or none)."""
-    errors = []
+    errors, logs = [], []
     for native in (False, True):
         model = case_model("an_fault_throw", native)
         builder = model["strati"].builder
         builder.add_data_from_data_frame(builder.data.iloc[0:0], overwrite=True)
-        try:
-            model.update()
-            errors.append(None)
-        except Exception as error:  # noqa: BLE001
-            errors.append(type(error))
+        caplog.clear()
+        with caplog.at_level(logging.WARNING):
+            try:
+                model.update()
+                errors.append(None)
+            except Exception as error:  # noqa: BLE001
+                errors.append(type(error))
+        # Both engines must handle the empty feature the same way (not vacuous).
+        assert len(builder.data) == 0
+        logs.append("Not enough constraints" in caplog.text)
     assert errors[0] is errors[1]
+    assert logs == [True, True], logs
 
 
 def test_not_converged_warning(case_model, caplog):

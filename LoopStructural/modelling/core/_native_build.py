@@ -260,7 +260,11 @@ def _job(
     shell: bool,
     saved: list,
 ) -> dict:
-    """Make the job dict of one member builder (D5)."""
+    """Make the job dict of one member builder (D5).
+
+    The pre-job mutations (``owner.faults``, ``data_added=False``, the domain grid
+    restore, ``_native_weights``) are idempotent, so a rollback does not undo them.
+    """
     from loop_interpolation import _native
 
     from ...utils._fault_block import cutters_first, restore_order, with_cutters
@@ -562,7 +566,8 @@ def _member_stale(builder: object) -> bool:
     return (
         not getattr(builder, "_up_to_date", True)
         or not getattr(interpolator, "up_to_date", True)
-        # shortcut: a weight change marks only this feature, not its dependants.
+        # shortcut: a weight change marks only this feature, not its dependants (the Python build
+        # does the same: up_to_date only re-solves the changed builder).
         or getattr(interpolator, "_native_weights", weights) != weights
     )
 

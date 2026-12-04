@@ -164,7 +164,8 @@ def surface_levels(model, values: Dict[str, np.ndarray]) -> Dict[str, List[float
         parent = getattr(feature, "parent", None)
         value = getattr(feature, "value", None)
         if (
-            getattr(feature, "type", None) in (FeatureType.UNCONFORMITY, FeatureType.ONLAPUNCONFORMITY)
+            getattr(feature, "type", None)
+            in (FeatureType.UNCONFORMITY, FeatureType.ONLAPUNCONFORMITY)
             and parent is not None
             and value is not None
             and parent.name in levels
@@ -216,6 +217,16 @@ def _surface(feature, grid: np.ndarray, level: float, origin, step) -> Optional[
             moved = verts - ((f - level) / n2)[:, None] * grad
         good = np.isfinite(moved).all(axis=1) & (n2 > 0)
         verts = moved[good]
+    # A Newton step can cross a fault displacement jump and land on a point that is not on
+    # the level set (spec 010 T018: 47 units at the strati junction of an_fault_splay, y=400,
+    # also between two bit-identical solves). Drop such vertices; no tolerance is changed.
+    if len(verts):
+        f = np.asarray(feature.evaluate_value(verts), dtype=float)
+        g = np.linalg.norm(np.asarray(feature.evaluate_gradient(verts), dtype=float), axis=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            verts = verts[
+                np.isfinite(f) & (np.abs(f - level) / g <= SURFACE_KEEP_CELL * step.min())
+            ]
     if len(verts) > MAX_SURFACE_VERTICES:
         pick = np.random.default_rng(0).choice(len(verts), MAX_SURFACE_VERTICES, replace=False)
         verts = verts[np.sort(pick)]
@@ -324,7 +335,9 @@ def compare_results(
     def add(measure, feature, va, vb, diff, tolerance, reason=None) -> None:
         status = _status(diff, tolerance) if reason is None else "fail"
         records.append(
-            Record(case_id, tier, measure, feature, va, vb, diff, tolerance, status, reason, required)
+            Record(
+                case_id, tier, measure, feature, va, vb, diff, tolerance, status, reason, required
+            )
         )
 
     def missing(measure: str, feature: str) -> None:
@@ -365,7 +378,9 @@ def compare_results(
             if math.isnan(x) and math.isnan(y):
                 continue
             if same:
-                add(measure, name, x, y, abs(y - x) if not math.isnan(y - x) else math.inf, same_tol)
+                add(
+                    measure, name, x, y, abs(y - x) if not math.isnan(y - x) else math.inf, same_tol
+                )
             else:
                 ref = 0.0 if math.isnan(x) else x
                 add(measure, name, x, y, y, max(tol.misfit_factor * ref, floor))
@@ -396,13 +411,29 @@ def compare_results(
             fa, fb = feats_a[name], feats_b[name]
             va_, vb_ = fa.evaluate_value(xyz), fb.evaluate_value(xyz)
             dv = np.abs(va_ - vb_)
-            dv = np.where(np.isfinite(va_) & ~np.isfinite(vb_), np.inf, dv)  # NaN in B only is a failure
-            add("value", name, None, None, float(np.nanmax(dv)) if np.isfinite(dv).any() else 0.0, tol.value_rel * s)
+            dv = np.where(
+                np.isfinite(va_) & ~np.isfinite(vb_), np.inf, dv
+            )  # NaN in B only is a failure
+            add(
+                "value",
+                name,
+                None,
+                None,
+                float(np.nanmax(dv)) if np.isfinite(dv).any() else 0.0,
+                tol.value_rel * s,
+            )
             ga = np.asarray(fa.evaluate_gradient(xyz), dtype=float)
             gb = np.asarray(fb.evaluate_gradient(xyz), dtype=float)
             na = np.linalg.norm(ga, axis=1)
             ok = na > 0
             rel = np.linalg.norm(ga - gb, axis=1)[ok] / na[ok]
             rel = np.where(np.isfinite(ga[ok]).all(axis=1) & ~np.isfinite(rel), np.inf, rel)
-            add("gradient", name, None, None, float(np.nanmax(rel)) if np.isfinite(rel).any() else 0.0, tol.gradient_rel)
+            add(
+                "gradient",
+                name,
+                None,
+                None,
+                float(np.nanmax(rel)) if np.isfinite(rel).any() else 0.0,
+                tol.gradient_rel,
+            )
     return records

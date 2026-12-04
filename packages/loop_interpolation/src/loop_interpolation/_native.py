@@ -227,6 +227,11 @@ def _core_settings(tol, solver_kwargs, n_nodes=None) -> dict:
         settings["max_iter"] = int(MAXITER_PER_NODE * n_nodes)
     if tol is not None:
         settings["tol"] = float(tol)
+    dropped = [k for k in ("rtol", "atol") if k in solver_kwargs]
+    if dropped:
+        logger.warning(
+            "solver='native' ignores %s; its stop test is tol (%s).", ", ".join(dropped), tol
+        )
     for key, value in solver_kwargs.items():
         if key in _IGNORED_KEYS:
             continue
