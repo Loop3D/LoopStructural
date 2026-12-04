@@ -625,3 +625,33 @@ fn new_feature_indices_extend_the_state() {
         Err(NativeBuildError::Invalid { .. })
     ));
 }
+
+#[test]
+fn own_unconformity_region_reads_the_new_field_and_others_stay() {
+    let m = model(chain(vec![]), vec![None]);
+    let known = grid_field(|x, _, _| x);
+    let own = |values: Vec<f64>| Region::Unconformity {
+        field: GridField {
+            values,
+            ..known.clone()
+        },
+        faults: vec![],
+        value: 0.0,
+        sign: true,
+    };
+    let mut j = job(Target::Feature(0), "own", small_grid(5), 6);
+    j.feature = Some(FeatureShell {
+        order: vec![],
+        regions: vec![own(vec![]), own(known.values.clone())],
+    });
+    let (built, _) = m.build_features(vec![j], vec![], 1).unwrap();
+    let f = built.features[0].as_ref().unwrap();
+    let field = |r: &Region| match r {
+        Region::Unconformity { field, .. } => field.clone(),
+        _ => unreachable!(),
+    };
+    let (a, b) = (field(&f.regions[0]), field(&f.regions[1]));
+    assert_eq!(a.values, f.field.values);
+    assert_eq!(a.nsteps, f.field.nsteps);
+    assert_eq!(b.values, known.values);
+}

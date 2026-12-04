@@ -597,10 +597,10 @@ impl Model {
                         .cloned()
                         .map(|mut r| {
                             // A region of the feature itself reads the new field.
-                            if let Region::Unconformity { field, .. } = &mut r {
-                                if field.values.is_empty() {
-                                    *field = grid_field.clone();
-                                }
+                            if let Region::Unconformity { field, .. } = &mut r
+                                && field.values.is_empty()
+                            {
+                                *field = grid_field.clone();
                             }
                             r
                         })

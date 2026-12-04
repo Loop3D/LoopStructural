@@ -207,7 +207,7 @@ fn parse_part(ctx: &str, v: &Bound<'_, PyAny>) -> PyResult<Profile1> {
 }
 
 /// Read a region dict.
-fn parse_region(ctx: &str, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Region> {
+fn parse_region(ctx: &str, v: &Bound<'_, PyAny>, nfaults: usize, own: bool) -> PyResult<Region> {
     let dict = as_dict(ctx, v)?;
     let kind: String = need(ctx, "kind", &dict.get_item("kind")?)?
         .extract()
@@ -233,6 +233,9 @@ fn parse_region(ctx: &str, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Reg
                 field: {
                     let g = need(ctx, "field", &d[1])?;
                     let has = as_dict(ctx, &g)?.contains("values")?;
+                    if !has && !own {
+                        return Err(bad(ctx, "the unconformity grid needs 'values'"));
+                    }
                     parse_grid_with(ctx, &g, has)?
                 },
                 faults: indices(ctx, "faults", &need(ctx, "faults", &d[2])?, nfaults)?,
@@ -306,7 +309,7 @@ fn parse_shell<'py>(
     let region = |j: usize| -> PyResult<Vec<Region>> {
         lists[j]
             .iter()
-            .map(|r| parse_region(&rctx, r, nfaults))
+            .map(|r| parse_region(&rctx, r, nfaults, false))
             .collect()
     };
     let pctx = format!("{ctx} key 'profile'");
@@ -668,7 +671,7 @@ fn parse_feature(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Fea
         order: indices(&ctx, "faults", &need(&ctx, "faults", &d[2])?, nfaults)?,
         regions: regions
             .iter()
-            .map(|r| parse_region(&format!("{ctx} key 'regions'"), r, nfaults))
+            .map(|r| parse_region(&format!("{ctx} key 'regions'"), r, nfaults, false))
             .collect::<PyResult<_>>()?,
     })
 }
@@ -1177,7 +1180,7 @@ fn parse_job(i: usize, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Job> {
                 order: indices(&c, "faults", &need(&c, "faults", &f[0])?, nfaults)?,
                 regions: regions
                     .iter()
-                    .map(|r| parse_region(&c, r, nfaults))
+                    .map(|r| parse_region(&c, r, nfaults, true))
                     .collect::<PyResult<_>>()?,
             })
         }

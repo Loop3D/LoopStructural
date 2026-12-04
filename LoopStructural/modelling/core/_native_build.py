@@ -245,7 +245,9 @@ def _fresh(builder: object, seen: set) -> bool:
 
 def _own(region: object, owner: object) -> bool:
     """Return True for the unconformity region that the owner feature defines itself."""
-    return getattr(region, "parent", None) is owner
+    from ..features._unconformity_feature import UnconformityFeature
+
+    return type(region) is UnconformityFeature and region.parent is owner
 
 
 def _guard(regions: list, owner: object) -> None:
@@ -492,7 +494,7 @@ def make_fault_jobs(
     saved: list = []
     try:
         for c in range(3):
-            _guard(fault[c].regions, fault[c])
+            _guard(fault[c].regions, None)
             # ``_job`` sets this too, but the shell below reads the cutters first.
             fault[c].faults = builder.builders[c].faults
         try:
