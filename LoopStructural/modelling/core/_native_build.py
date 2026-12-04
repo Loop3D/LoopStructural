@@ -133,8 +133,6 @@ def _reference(feature: object, known: _Index) -> dict:
 def _orthogonal(builder: object, known: _Index) -> list:
     """Return the orthogonal entries of the job of one builder."""
     interpolator = builder.interpolator
-    model = builder.model
-    scale = float(np.min(model.bounding_box.step_vector) / 10) if model is not None else 1.0
     out = []
     for feature, w, region, step, b, sample_rule in builder._orthogonal_features.values():
         if region is not None or b != 0 or sample_rule is not None:
@@ -142,6 +140,10 @@ def _orthogonal(builder: object, known: _Index) -> list:
         if w == 0:
             continue
         reference = _reference(feature, known)
+        # As Python: the tetrahedron scale comes from the model of the reference feature
+        # (a frame member builder can have no model).
+        model = feature.model
+        scale = float(np.min(model.bounding_box.step_vector) / 10) if model is not None else 1.0
         tets = np.arange(interpolator.support.n_elements)[::step]
         out.append(
             {
