@@ -78,8 +78,8 @@
     {
       "wave": 7,
       "base": "9dc686181fe496db8de04589e79666591e6bc247",
-      "commit": null,
-      "review": "pending"
+      "commit": "d806c4f4a71fa792239c7ba04eaccda2e88fc071",
+      "review": "pass (round 2)"
     }
   ],
   "runs": {
@@ -212,10 +212,10 @@
     ]
   },
   "findings": {
-    "found": 3,
+    "found": 6,
     "rejected": 0,
     "dropped": 0,
-    "fixed": 3,
+    "fixed": 6,
     "open_minor": [
       "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
       "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",
@@ -230,7 +230,8 @@
       "W5: sides/restored variants duplicate eval.rs logic",
       "W6: _equality_rows host evaluation before adopt",
       "W6: 'fresh parent' branch of _guard untested",
-      "W6: _fresh false for FaultBuilder parents (unconformity over faulted parent falls back to Python); use GeologicalFeature._first_stale; test_make_job weak assertion"
+      "W6: _fresh false for FaultBuilder parents (unconformity over faulted parent falls back to Python); use GeologicalFeature._first_stale; test_make_job weak assertion",
+      "W7: no y=400 splay regression test for the _surface artefact fix; _member_stale weight change does not rebuild dependants (same in Python)"
     ]
   }
 }
