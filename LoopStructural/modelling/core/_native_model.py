@@ -30,7 +30,7 @@ from ._change_tracking import fault_objects, feature_objects, revision_of
 
 logger = getLogger(__name__)
 
-REQUIRED_NATIVE_MODEL_VERSION: int = 1
+REQUIRED_NATIVE_MODEL_VERSION: int = 2
 
 _version_warned = False
 _ERRORS = (_Unsupported, TypeError, ValueError, IndexError, KeyError, AttributeError)
@@ -65,6 +65,18 @@ class _State:
 
 def native_model_enabled(model: object) -> bool:
     """Return True if the native model can be used for a model.
+
+    A model that turns the native model off loses its state (the build of
+    ``update`` can have made it).
+    """
+    enabled = _enabled(model)
+    if not enabled and model is not None and getattr(model, "_native", None) is not None:
+        model._native = None
+    return enabled
+
+
+def _enabled(model: object) -> bool:
+    """Return True if the native model can be used for a model (no side effect).
 
     The per-model value ``_native_model_enabled`` has priority over the setting
     ``LoopStructuralConfig.native_model``, and this over the environment
@@ -339,6 +351,52 @@ def _try_sync(model: object, features: list[object], old: _State | None) -> _Sta
         new_faults,
         new_list,
         old.groups if old is not None else (),
+    )
+
+
+def adopt(model: object, native: object, built: list) -> None:
+    """Make the state of a native build and set it as ``model._native``.
+
+    The entries of the built features and faults get their revision after the
+    write-back, so ``_sync`` does not copy them again.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model.
+    native : loop_model_core.NativeModel
+        The model that ``build_features`` returned.
+    built : list
+        A tuple (object, native index, spec dict) for each built feature or fault.
+    """
+    from ..features.fault._fault_segment import FaultSegment
+
+    old = model._native
+    epoch = current_epoch()
+    faults = dict(old.faults) if old is not None else {}
+    features = dict(old.features) if old is not None else {}
+    fault_list = list(old.fault_list) if old is not None else []
+    for obj, index, spec in built:
+        closure = tuple(sorted(_used(spec)))
+        if isinstance(obj, FaultSegment):
+            entry = _Entry(obj, index, _revision(lambda o=obj: fault_objects(o)), None, closure)
+            faults[id(obj)] = entry
+            fault_list.extend([None] * (index + 1 - len(fault_list)))
+            fault_list[index] = obj
+        else:
+            rev = _revision(lambda o=obj: feature_objects(o))
+            features[id(obj)] = _Entry(obj, index, rev, None, closure)
+    # An entry that was not built can be out of date (for example a changed profile
+    # of a fault). Keep the old epoch then, so the next evaluation syncs it.
+    if old is not None and (
+        any(e.revision != _revision(lambda e=e: fault_objects(e.obj)) for e in faults.values())
+        or any(
+            e.revision != _revision(lambda e=e: feature_objects(e.obj)) for e in features.values()
+        )
+    ):
+        epoch = old.epoch
+    model._native = _State(
+        native, epoch, features, faults, tuple(fault_list), old.groups if old is not None else ()
     )
 
 

@@ -1,7 +1,7 @@
 //! Native build of model features: the job types and the build entry point.
 
 use crate::fault::{Fault, GridField, Profile, Region};
-use crate::model::constraints::{orthogonal_rows, splay_rows};
+use crate::model::constraints::{orthogonal_rows_with, splay_rows};
 use crate::model::restore_data::restore_data;
 use crate::model::{Feature, Model};
 use loop_interpolation_core::{
@@ -483,7 +483,28 @@ impl Model {
             }
             // Rows that read other fields of the work copy.
             for o in &job.orthogonal {
-                let r = orthogonal_rows(&work, g, o);
+                // A reference to a member of the own fault reads the built member from `frames`.
+                let own = match (job.target.clone(), o.reference) {
+                    (
+                        Target::FaultMember { fault: f, .. },
+                        Reference::FaultMember {
+                            fault,
+                            coordinate: c,
+                        },
+                    ) if f == fault => {
+                        let cutters = faults
+                            .iter()
+                            .find(|s| s.index == fault)
+                            .map(|s| s.cutters.as_slice());
+                        frames
+                            .get(&fault)
+                            .and_then(|m| m.get(c))
+                            .and_then(|m| m.as_ref())
+                            .zip(cutters)
+                    }
+                    _ => None,
+                };
+                let r = orthogonal_rows_with(&work, g, o, own);
                 if r.excluded > 0 {
                     excluded.push(("orthogonal".to_string(), r.excluded));
                 }

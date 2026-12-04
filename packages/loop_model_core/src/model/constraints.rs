@@ -55,15 +55,29 @@ pub struct SplayRows {
 /// Points where the gradient is not finite or is zero are left out and counted in
 /// `excluded`. If the reference is not in the model, the result is empty.
 pub fn orthogonal_rows(model: &Model, grid: &Grid, spec: &Orthogonal) -> OrthogonalRows {
+    orthogonal_rows_with(model, grid, spec, None)
+}
+
+/// As `orthogonal_rows`; `own` is the field and the cutters of a frame member that is built
+/// but not yet installed in the chain (a reference to the own fault).
+pub fn orthogonal_rows_with(
+    model: &Model,
+    grid: &Grid,
+    spec: &Orthogonal,
+    own: Option<(&GridField, &[usize])>,
+) -> OrthogonalRows {
     let chain = &model.chain;
-    let (field, order): (&GridField, &[usize]) = match spec.reference {
-        Reference::Feature(i) => match model.features.get(i) {
-            Some(Some(f)) => (&f.field, &f.order),
-            _ => return OrthogonalRows::default(),
-        },
-        Reference::FaultMember { fault, coordinate } => match chain.faults.get(fault) {
-            Some(f) if coordinate < 3 => (&f.frame[coordinate], &f.cutters),
-            _ => return OrthogonalRows::default(),
+    let (field, order): (&GridField, &[usize]) = match (own, spec.reference) {
+        (Some(o), _) => o,
+        (None, r) => match r {
+            Reference::Feature(i) => match model.features.get(i) {
+                Some(Some(f)) => (&f.field, &f.order),
+                _ => return OrthogonalRows::default(),
+            },
+            Reference::FaultMember { fault, coordinate } => match chain.faults.get(fault) {
+                Some(f) if coordinate < 3 => (&f.frame[coordinate], &f.cutters),
+                _ => return OrthogonalRows::default(),
+            },
         },
     };
     let n = chain.faults.len();

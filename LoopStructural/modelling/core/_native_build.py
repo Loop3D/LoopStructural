@@ -15,7 +15,8 @@ import numpy as np
 from loop_interpolation._discrete_interpolator import EQUALITY_WEIGHT
 
 from ...utils import getLogger
-from ..features._native_faults import _Build, _fault_spec, _region, _Unsupported
+from ..features._native_faults import _Build, _fault_spec, _region, _Unsupported, native_threads
+from . import _native_model
 from ._native_model import _ERRORS, _State, native_model_enabled
 
 logger = getLogger(__name__)
@@ -265,12 +266,22 @@ def _job(
     from ...utils._fault_block import cutters_first, restore_order, with_cutters
 
     _check_builder(builder, owner)
+    # ``BaseBuilder.update`` does this before the build; the native build skips it.
+    owner.faults = builder.faults
     interpolator = builder.interpolator
     # Save what prepare_native_job changes, so that the Python build can start again.
     saved.append((builder, interpolator.solver))
     # The native build restores the data; the rows must be the raw rows.
     builder.data_added = False
-    setup, solver_kwargs, tol = builder.prepare_native_job(**builder.build_arguments)
+    arguments = dict(builder.build_arguments)
+    if arguments.get("domain"):
+        # prepare_native_job does not restore the grid: do it here, with the built faults.
+        for fault in with_cutters(builder.faults):
+            if _stale(fault):
+                raise _NotNative(f"dependency {fault.name}")
+        builder.check_interpolation_geometry(None, restore=True)
+        arguments = {**builder.build_arguments, "domain": None}
+    setup, solver_kwargs, tol = builder.prepare_native_job(**arguments)
     try:
         _native.check_supported(
             interpolator, getattr(interpolator, "_setup_kwargs", None) or setup, solver_kwargs
@@ -282,6 +293,10 @@ def _job(
     )
     orthogonal = _orthogonal(builder, known)
     equality = _equality(builder, known)
+    data = _data(interpolator)
+    # The Python build logs "Not enough constraints" and continues: let it do so.
+    if not (orthogonal or equality or any(len(table) for table in data.values())):
+        raise _NotNative("no data")
     enabled = bool(getattr(owner, "faults_enabled", False))
     faults = restore_order(owner.faults, owner=owner) if enabled else []
     vector_faults = cutters_first(with_cutters(owner.faults)) if enabled else []
@@ -302,7 +317,7 @@ def _job(
         "grid": _grid_dict(interpolator),
         "faults": [known.of(f) for f in faults],
         "vector_faults": [known.of(f) for f in vector_faults],
-        "data": _data(interpolator),
+        "data": data,
         "inputs": inputs,
         "orthogonal": orthogonal,
         "equality": equality,
@@ -496,6 +511,8 @@ def write_back(builder: object, report: dict) -> None:
     values.flags.writeable = False  # read only, as 009 OP4
     interpolator.c = values
     interpolator.up_to_date = True
+    # A change of one weight does not mark the interpolator (see ``_stale``).
+    interpolator._native_weights = dict(getattr(interpolator, "interpolation_weights", {}))
     builder.data_added = True
     builder._up_to_date = True
     interpolator.latest_native_report = {
@@ -526,5 +543,188 @@ def write_back(builder: object, report: dict) -> None:
         )
     for warning in report.get("warnings", []):
         logger.warning("native build: %s", warning)
-    if builder._equality_constraints:
-        _equality_rows(builder)
+    # The caller keeps the equality rows (``_equality_rows``) after ``adopt``:
+    # the host fault must be in the native state before it is evaluated.
+
+
+def _members(feature: object) -> list:
+    """Return the member builders of a feature (3 for a fault or a frame)."""
+    builder = getattr(feature, "builder", None)
+    if builder is None:
+        return []
+    return list(builder.builders) if hasattr(builder, "builders") else [builder]
+
+
+def _member_stale(builder: object) -> bool:
+    """Return True if a builder, its interpolator or its weights changed."""
+    interpolator = getattr(builder, "interpolator", None)
+    weights = getattr(interpolator, "interpolation_weights", {})
+    return (
+        not getattr(builder, "_up_to_date", True)
+        or not getattr(interpolator, "up_to_date", True)
+        # shortcut: a weight change marks only this feature, not its dependants.
+        or getattr(interpolator, "_native_weights", weights) != weights
+    )
+
+
+def _stale(feature: object) -> bool:
+    """Return True if one member builder of a feature must be built again."""
+    return any(_member_stale(m) for m in _members(feature))
+
+
+class _Batch:
+    """The jobs that wait for one call of ``build_features``."""
+
+    def __init__(self, model: object, callback: object) -> None:
+        self.model = model
+        self.callback = callback
+        self.clear()
+
+    def clear(self) -> None:
+        """Forget the jobs, the new indices and the built entries."""
+        self.jobs: list = []
+        self.faults: list = []
+        self.pending: dict = {}
+        self.builders: dict = {}
+        self.built: list = []
+        self.weight = 0
+        self.new_faults = 0
+        self.new_features = 0
+
+    def add_feature(self, feature: object) -> None:
+        """Make the job of a foliation, or raise ``_NotNative``."""
+        state = self.model._native
+        entry = state.features.get(id(feature)) if state is not None else None
+        if entry is not None and entry.index is not None:
+            index = entry.index
+        else:
+            index = (state.native.feature_count if state is not None else 0) + self.new_features
+        job = make_job(feature, state, index, self.pending)
+        if entry is None or entry.index is None:
+            self.new_features += 1
+        self.jobs.append(job)
+        self.builders[("feature", index)] = feature.builder
+        self.built.append((feature, index, job["feature"]))
+        self.weight += 1
+
+    def add_fault(self, fault: object) -> None:
+        """Make the fault shell and the 3 jobs of a fault, or raise ``_NotNative``."""
+        state = self.model._native
+        entry = state.faults.get(id(fault)) if state is not None else None
+        if entry is not None and entry.index is not None:
+            index = entry.index
+        else:
+            index = (len(state.fault_list) if state is not None else 0) + self.new_faults
+        shell, jobs = make_fault_jobs(fault, state, index, self.pending)
+        if entry is None or entry.index is None:
+            self.new_faults += 1
+        self.faults.append(shell)
+        self.jobs.extend(jobs)
+        for c in range(3):
+            self.builders[("fault", index, c)] = fault.builder.builders[c]
+        self.pending[id(fault)] = (fault, index)
+        self.built.append((fault, index, shell))
+        self.weight += 3
+
+    def flush(self) -> None:
+        """Run ``build_features`` once, write the results back and adopt the new model."""
+        if not self.jobs:
+            return
+        from ...utils import _fault_block as fb
+
+        model = self.model
+        state = model._native
+        native = (
+            state.native if state is not None else _native_model._make_native(model, fb, {}, {})
+        )
+        native, reports = native.build_features(self.jobs, self.faults, native_threads())
+        written = []
+        for report in reports:
+            target = report["target"]
+            key = (
+                ("fault", target["fault"], target["coordinate"])
+                if "fault" in target
+                else ("feature", target["feature"])
+            )
+            written.append(self.builders[key])
+            write_back(self.builders[key], report)
+        _native_model.adopt(model, native, self.built)
+        for builder in written:
+            if builder._equality_constraints:
+                _equality_rows(builder)
+        if callable(self.callback):
+            self.callback(self.weight)
+        self.clear()
+
+
+def _python_build(model: object, feature: object, batch: _Batch, setting: str) -> None:
+    """Build one feature with the Python build and copy it to the native model."""
+    log_python_build(str(feature.name), setting)
+    batch.flush()
+    feature.builder.up_to_date()
+    _native_model._sync(model, [feature])
+    if callable(batch.callback):
+        batch.callback(3 if hasattr(feature.builder, "builders") else 1)
+
+
+def _walk(model: object, features: list, batch: _Batch) -> None:
+    """Make the jobs in the order of the features and run them (D9 steps 5 to 7)."""
+    from ..features.fault._fault_segment import FaultSegment
+
+    for feature in features:
+        if getattr(feature, "builder", None) is None:
+            continue
+        if not _stale(feature):
+            feature.builder.up_to_date(callback=batch.callback)
+            continue
+        make = batch.add_fault if isinstance(feature, FaultSegment) else batch.add_feature
+        try:
+            try:
+                make(feature)
+            except _NotNative as error:
+                if not (str(error).startswith("dependency") and batch.jobs):
+                    raise
+                # The parent may be in the jobs that wait. Run them and try again.
+                batch.flush()
+                make(feature)
+        except _NotNative as error:
+            _python_build(model, feature, batch, str(error))
+    batch.flush()
+
+
+def build(model: object, features: list, callback: object = None) -> None:
+    """Build the stale features of a model with the native build (D9).
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model. The caller holds ``model._native_lock``.
+    features : list
+        The features of the model, in dependency order.
+    callback : callable, optional
+        Called with the number of built builders after each feature.
+
+    Raises
+    ------
+    Exception
+        The exception of a failed build, after the last complete state is
+        restored (FR-009).
+    """
+    stale = [f for f in features if _stale(f)]
+    saved = [
+        (m, m.interpolator.c, m._up_to_date, m.interpolator.up_to_date)
+        for f in stale
+        for m in _members(f)
+        if hasattr(m, "interpolator")
+    ]
+    native = model._native
+    try:
+        _walk(model, features, _Batch(model, callback))
+    except BaseException:
+        model._native = native
+        for m, c, flag, solved in saved:
+            m.interpolator.c = c
+            m._up_to_date = flag
+            m.interpolator.up_to_date = solved
+            m.set_not_up_to_date(model)
+        raise

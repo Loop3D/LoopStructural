@@ -701,7 +701,10 @@ class GeologicalFeatureBuilder(BaseBuilder):
                     f'{self.name} is solved with tol'
                 )
         self.interpolator.solve_system(
-            solver=kwargs.get('solver', 'cg'),
+            solver=kwargs.get(
+                'solver',
+                'native' if self.interpolator.solver == 'native' else 'cg',
+            ),
             tol=kwargs.get('tol', None),
             solver_kwargs=kwargs.get('solver_kwargs', {}),
             **solve_kwargs,

@@ -400,6 +400,60 @@ fn orthogonal_fault_reference_waits_for_all_members() {
 }
 
 #[test]
+fn orthogonal_own_fault_reference_reads_the_built_member() {
+    let m = model(chain(vec![]), vec![]);
+    let member = |c: usize| {
+        let mut j = job(
+            Target::FaultMember {
+                fault: 0,
+                coordinate: c,
+            },
+            &format!("fault{c}"),
+            small_grid(5),
+            6,
+        );
+        j.feature = None;
+        j
+    };
+    let run = |with_rows: bool| {
+        let mut m1 = member(1);
+        if with_rows {
+            m1.orthogonal = vec![Orthogonal {
+                reference: Reference::FaultMember {
+                    fault: 0,
+                    coordinate: 0,
+                },
+                points: vec![1.0, 1.0, 1.0, 2.0, 1.5, 1.0],
+                weight: 1.0,
+                scale: 1.0,
+            }];
+        }
+        let jobs = vec![m1, member(2), member(0)];
+        m.build_features(jobs, vec![fault_shell(0)], 1).unwrap().1
+    };
+    let member1 = Target::FaultMember {
+        fault: 0,
+        coordinate: 1,
+    };
+    let reports = run(true);
+    // Member 0 is built before member 1, which reads it.
+    let pos = |c: usize| {
+        reports
+            .iter()
+            .position(
+                |r| matches!(r.target, Target::FaultMember { coordinate, .. } if coordinate == c),
+            )
+            .unwrap()
+    };
+    assert!(pos(0) < pos(1));
+    assert!(reports.iter().all(|r| r.excluded.is_empty()));
+    let with = &report(&reports, &member1).values;
+    let plain = run(false);
+    let without = &report(&plain, &member1).values;
+    assert!(!near(with, without, 1e-9));
+}
+
+#[test]
 fn warm_start_needs_equal_grid_and_saves_iterations() {
     let m0 = model(chain(vec![]), vec![None]);
     let t = Target::Feature(0);
