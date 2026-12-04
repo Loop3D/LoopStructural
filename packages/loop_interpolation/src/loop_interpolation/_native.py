@@ -102,6 +102,9 @@ MAXITER_PER_NODE = 10
 _REGULARISATION_KEYS = ("dxx", "dyy", "dzz", "dxy", "dxz", "dyz")
 _BORDER_KEYS = ("dx", "dy", "dz")
 
+# Solver keywords the native solver accepts and skips; its stop test is ``tol``.
+_IGNORED_KEYS = ("constant_norm_iterations", "rtol", "atol")
+
 _INSTALL_HINT = (
     "solver='native' needs the package loop_interpolation_core. "
     "Install it with: pip install loop-interpolation[native]"
@@ -202,7 +205,7 @@ def check_supported(interpolator, setup_kwargs, solver_kwargs) -> None:
             raise _unsupported("interface_pair_fallback", "the fallback 'chain' is not supported")
 
     for key in solver_kwargs:
-        if key not in _SOLVER_KEYS and key != "constant_norm_iterations":
+        if key not in _SOLVER_KEYS and key not in _IGNORED_KEYS:
             raise NotImplementedError(
                 f"solver='native' does not support the solver keyword '{key}'. "
                 f"Supported keywords: {', '.join(_SOLVER_KEYS)}"
@@ -225,7 +228,7 @@ def _core_settings(tol, solver_kwargs, n_nodes=None) -> dict:
     if tol is not None:
         settings["tol"] = float(tol)
     for key, value in solver_kwargs.items():
-        if key == "constant_norm_iterations":
+        if key in _IGNORED_KEYS:
             continue
         if value is None:
             continue

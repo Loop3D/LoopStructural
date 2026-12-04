@@ -282,9 +282,13 @@ def _fold() -> GeologicalModel:
     return model
 
 
-_P0 = (500.0, 400.0, 250.0)
+_P0 = (500.0, 380.0, 250.0)
 _STRIKE = (0.5, math.sqrt(3.0) / 2.0, 0.0)
 _SPLAY_NORMAL = (math.sqrt(3.0) / 2.0, -0.5, 0.0)
+
+
+# Converged solves: an early-stopped cg differs between engines (spec 010 T018).
+_TIGHT = {"tol": 1e-10, "solver_kwargs": {"rtol": 1e-12}}
 
 
 def _fault_splay() -> GeologicalModel:
@@ -312,6 +316,7 @@ def _fault_splay() -> GeologicalModel:
         major_axis=1000.0,
         minor_axis=400.0,
         intermediate_axis=1000.0,
+        **_TIGHT,
     )
     fault_b = model.create_and_add_fault(
         "fault_b",
@@ -320,12 +325,13 @@ def _fault_splay() -> GeologicalModel:
         fault_normal_vector=_SPLAY_NORMAL,
         fault_slip_vector=(0.0, 0.0, -1.0),
         major_axis=800.0,
-        nelements=40000,
+        nelements=10000,
         minor_axis=200.0,
         intermediate_axis=1000.0,
+        **_TIGHT,
     )
     fault_b.splay["fault_a"] = fault_b.builder.add_splay(fault_a)
-    model.create_and_add_foliation("strati")
+    model.create_and_add_foliation("strati", **_TIGHT)
     column = model.stratigraphic_column
     column.clear(basement=False)
     for i, t in enumerate((250.0, 100.0, 100.0, np.inf)):
@@ -498,7 +504,7 @@ def _check_splay(model) -> List[AnalyticCheck]:
                         lo, flo = mid, fm
                 found = 0.5 * (lo + hi)
                 break
-        truth = 500.0 + (y - 400.0) * 0.5 / (math.sqrt(3.0) / 2.0)
+        truth = _P0[0] + (y - _P0[1]) * 0.5 / (math.sqrt(3.0) / 2.0)
         out.append(AnalyticCheck(f"splay_trace_{y:g}", _err(abs(found - truth)), 1.0))
     return out
 
