@@ -179,18 +179,34 @@ def _surface_key(feature: str, level: float) -> str:
     return f"{feature}@{float(level)!r}"
 
 
-def _distance(feature, xyz: np.ndarray, level: float) -> float:
-    """Return the largest distance of points to a level of a feature."""
+def _distance_array(feature, xyz: np.ndarray, level: float) -> np.ndarray:
+    """Return the distance of points to a level of a feature (NaN: no distance)."""
     f = np.asarray(feature.evaluate_value(xyz), dtype=float)
     g = np.linalg.norm(np.asarray(feature.evaluate_gradient(xyz), dtype=float), axis=1)
     with np.errstate(divide="ignore", invalid="ignore"):
         d = np.abs(f - level) / g
     d = np.where(np.isfinite(f), d, np.nan)
-    # A zero gradient is an infinite distance. A NaN gradient (a vertex on the fault extent
-    # edge, in both engines; spec 010 T019) has no distance: the vertex is dropped, like an
-    # off-level-set vertex in _surface. Only NaN field or NaN gradient are dropped.
-    d = np.where(np.isfinite(f) & (g == 0), np.inf, d)
-    return float(np.nanmax(d)) if not np.isnan(d).all() else 0.0
+    # A zero gradient is an infinite distance.
+    return np.where(np.isfinite(f) & (g == 0), np.inf, d)
+
+
+def _distance(feature, xyz: np.ndarray, level: float, other=None) -> float:
+    """Return the largest distance of points to a level of a feature.
+
+    A NaN gradient (a vertex on the fault extent edge, in both engines; spec 010 T019) has no
+    distance: the vertex is dropped, like an off-level-set vertex in _surface. A vertex is
+    dropped only if it is NaN in both engines (``other`` is the second engine's feature);
+    NaN in one engine only, or NaN everywhere, is an infinite distance.
+    """
+    d = _distance_array(feature, xyz, level)
+    nan = np.isnan(d)
+    if other is not None:
+        nan_b = np.isnan(_distance_array(other, xyz, level))
+        d = np.where(nan ^ nan_b, np.inf, d)
+        nan = nan & nan_b
+    if nan.all():
+        return float("inf")
+    return float(np.max(np.where(nan, -np.inf, d)))
 
 
 def _surface(feature, grid: np.ndarray, level: float, origin, step) -> Optional[np.ndarray]:
@@ -361,11 +377,10 @@ def compare_results(
         if name not in feats_b:
             missing("surface_distance", key)
             continue
-        dist = _distance(feats_b[name], verts, level)
-        if model_a is not None and key in b.surfaces:
-            feats_a = measured_features(model_a)
-            if name in feats_a:
-                dist = max(dist, _distance(feats_a[name], b.surfaces[key], level))
+        feats_a = measured_features(model_a) if model_a is not None else {}
+        dist = _distance(feats_b[name], verts, level, feats_a.get(name))
+        if name in feats_a and key in b.surfaces:
+            dist = max(dist, _distance(feats_a[name], b.surfaces[key], level, feats_b[name]))
         add("surface_distance", key, None, None, dist, tol.position_rel * s)
 
     # misfits

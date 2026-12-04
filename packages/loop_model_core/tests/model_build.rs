@@ -521,6 +521,36 @@ fn orthogonal_rows_carry_the_unit_reference_gradient() {
 }
 
 #[test]
+fn orthogonal_rows_without_cutters_use_the_analytic_gradient() {
+    // A rough field: the tetrahedron estimate differs from the grid gradient.
+    let field = grid_field(|x, y, z| (x * x * x).sin() + y * y * z);
+    let p = [0.3, 0.2, 0.4];
+    let expect = field.gradient(p);
+    let feat = Arc::new(Feature {
+        name: "rough".into(),
+        field,
+        order: vec![],
+        regions: vec![],
+    });
+    let m = model(chain(vec![]), vec![Some(feat)]);
+    let spec = Orthogonal {
+        reference: Reference::Feature(0),
+        points: p.to_vec(),
+        weight: 1.0,
+        scale: 1.0,
+    };
+    let out = orthogonal_rows(&m, &world_grid(), &spec);
+    assert_eq!(out.excluded, 0);
+    let norm = expect.iter().map(|x| x * x).sum::<f64>().sqrt();
+    let unit: Vec<f64> = expect.iter().map(|x| x / norm).collect();
+    assert!(
+        near(&out.rows[3..6], &unit, 1e-12),
+        "{:?} {unit:?}",
+        out.rows
+    );
+}
+
+#[test]
 fn splay_rows_select_the_nodes_on_the_low_side() {
     // Host fault 0 has frame[0] = x and frame[2] = z; fault 1 is a second fault.
     let c = chain(vec![
