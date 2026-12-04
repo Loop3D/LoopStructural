@@ -591,11 +591,25 @@ impl Model {
                         .feature
                         .as_ref()
                         .ok_or_else(|| invalid("no feature".into()))?;
+                    let regions: Vec<Region> = shell
+                        .regions
+                        .iter()
+                        .cloned()
+                        .map(|mut r| {
+                            // A region of the feature itself reads the new field.
+                            if let Region::Unconformity { field, .. } = &mut r {
+                                if field.values.is_empty() {
+                                    *field = grid_field.clone();
+                                }
+                            }
+                            r
+                        })
+                        .collect();
                     work.features[i] = Some(Arc::new(Feature {
                         name: job.name.clone(),
                         field: grid_field,
                         order: shell.order.clone(),
-                        regions: shell.regions.clone(),
+                        regions,
                     }));
                 }
                 Target::FaultMember { fault, coordinate } => {

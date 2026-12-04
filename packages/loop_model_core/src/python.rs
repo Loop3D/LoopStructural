@@ -229,7 +229,12 @@ fn parse_region(ctx: &str, v: &Bound<'_, PyAny>, nfaults: usize) -> PyResult<Reg
         "unconformity" => {
             let d = fields(ctx, dict, &["kind", "field", "faults", "value", "sign"])?;
             Ok(Region::Unconformity {
-                field: parse_grid(ctx, &need(ctx, "field", &d[1])?)?,
+                // A grid without 'values' is the own field of the feature: build.rs fills it.
+                field: {
+                    let g = need(ctx, "field", &d[1])?;
+                    let has = as_dict(ctx, &g)?.contains("values")?;
+                    parse_grid_with(ctx, &g, has)?
+                },
                 faults: indices(ctx, "faults", &need(ctx, "faults", &d[2])?, nfaults)?,
                 value: float(ctx, "value", &need(ctx, "value", &d[3])?)?,
                 sign: need(ctx, "sign", &d[4])?

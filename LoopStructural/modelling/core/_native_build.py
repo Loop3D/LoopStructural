@@ -71,10 +71,11 @@ def log_python_build(feature_name: str, setting: str) -> None:
     if key in _LOGGED:
         return
     _LOGGED.add(key)
-    logger.warning(
-        f"Feature '{feature_name}' uses the Python build: "
-        f"the native build does not support '{setting}'"
-    )
+    if setting.startswith("dependency "):
+        reason = f"'{setting[11:]}' is not built yet when this feature is built"
+    else:
+        reason = f"the native build does not support '{setting}'"
+    logger.warning(f"Feature '{feature_name}' uses the Python build: {reason}")
 
 
 class _Index:
@@ -242,16 +243,37 @@ def _fresh(builder: object, seen: set) -> bool:
     )
 
 
-def _guard(regions: list) -> None:
+def _own(region: object, owner: object) -> bool:
+    """Return True for the unconformity region that the owner feature defines itself."""
+    return getattr(region, "parent", None) is owner
+
+
+def _guard(regions: list, owner: object) -> None:
     """Raise ``_NotNative`` if a region needs a build of its parent feature.
 
     The region code of ``_native_faults`` builds the parent. A job must not do this.
+    The own region of the owner has no such need: Rust reads the field after the solve.
     """
     from ..features._unconformity_feature import UnconformityFeature
 
     for region in regions:
+        if _own(region, owner):
+            continue
         if type(region) is UnconformityFeature and not _fresh(region.builder, set()):
-            raise _NotNative(f"dependency {region.name}")
+            raise _NotNative(f"dependency {region.parent.name}")
+
+
+def _region_dict(region: object, owner: object, build: object) -> dict:
+    """Return the region dict. The own region has a grid without values (Rust fills it)."""
+    if not _own(region, owner):
+        return _region(region, build)
+    return {
+        "kind": "unconformity",
+        "field": _grid_dict(owner.interpolator),
+        "faults": build.indices(region.faults, region),
+        "value": float(region.value),
+        "sign": bool(region.sign),
+    }
 
 
 def _job(
@@ -315,13 +337,14 @@ def _job(
     feature = None
     if shell:
         build = _IndexBuild(known)
-        _guard(owner.regions)
+        _guard(owner.regions, owner)
         try:
-            regions = [_region(r, build) for r in owner.regions]
+            regions = [_region_dict(r, owner, build) for r in owner.regions]
         except _ERRORS as error:
             raise _NotNative("region") from error
         for region in regions:
-            region["field"]["values"] = np.asarray(region["field"]["values"], dtype=float)
+            if "values" in region["field"]:
+                region["field"]["values"] = np.asarray(region["field"]["values"], dtype=float)
         feature = {"faults": [known.of(f) for f in faults], "regions": regions}
     return {
         "target": target,
@@ -469,7 +492,7 @@ def make_fault_jobs(
     saved: list = []
     try:
         for c in range(3):
-            _guard(fault[c].regions)
+            _guard(fault[c].regions, fault[c])
             # ``_job`` sets this too, but the shell below reads the cutters first.
             fault[c].faults = builder.builders[c].faults
         try:
@@ -749,19 +772,14 @@ def build(model: object, features: list, callback: object = None) -> None:
     """
     stale = [f for f in features if _stale(f)]
     saved = [
-        (m, m.interpolator.c, m._up_to_date, m.interpolator.up_to_date)
-        for f in stale
-        for m in _members(f)
-        if hasattr(m, "interpolator")
+        (m, m.interpolator.c) for f in stale for m in _members(f) if hasattr(m, "interpolator")
     ]
     native = model._native
     try:
         _walk(model, features, _Batch(model, callback))
     except BaseException:
         model._native = native
-        for m, c, flag, solved in saved:
+        for m, c in saved:
             m.interpolator.c = c
-            m._up_to_date = flag
-            m.interpolator.up_to_date = solved
             m.set_not_up_to_date(model)
         raise

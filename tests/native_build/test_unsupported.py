@@ -9,6 +9,7 @@ import pytest
 
 from LoopStructural.modelling.features import LambdaGeologicalFeature
 from LoopStructural.utils import PositiveRegion
+from tests.model_golden.measures import capture, compare_results
 
 pytestmark = pytest.mark.usefixtures("native_build_on")
 
@@ -54,14 +55,26 @@ def test_region_logs_once(case_model, caplog):
 
 
 def test_region_matches_python(case_model):
-    """The Python fallback gives the same model as the Python build."""
-    native = _region_model(case_model, True)
-    native.update()
-    python = _region_model(case_model, False)
-    python.update()
-    points = _grid(native)
-    same = native.evaluate_model(points) == python.evaluate_model(points)
-    assert same.mean() > 0.98
+    """The Python fallback gives the same model as the Python build (re-solve tier)."""
+    models = [_region_model(case_model, native) for native in (False, True)]
+    for model in models:
+        model.update()
+    py, nat = models
+    records = compare_results("region", "re-solve", capture(py), capture(nat), py, nat)
+    assert [r for r in records if r.status in ("fail", "error")] == []
+
+
+def test_erosional_feature_builds_natively(case_model, monkeypatch):
+    """A feature that defines an unconformity has no Python build."""
+    from LoopStructural.modelling.core import _native_build as nb
+
+    calls, orig = [], nb._python_build
+    monkeypatch.setattr(
+        nb, "_python_build", lambda m, f, b, s: (calls.append((f.name, s)), orig(m, f, b, s))
+    )
+    case_model("an_erosional_unconformity", True).update()
+    # the unconformity wrapper ("__x_unconformity") shares the builder and has no build
+    assert [c for c in calls if not c[0].startswith("__")] == []
 
 
 def test_lu_solver_logs_solver(case_model, caplog):
