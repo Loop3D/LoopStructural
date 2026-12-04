@@ -14,6 +14,7 @@ on:
     branches:
       - master
     paths:
+      - 'packages/loop_interpolation_core/**'
       - 'packages/loop_model_core/**'
       - '.github/workflows/model-core-wheels.yml'
   workflow_dispatch:
@@ -125,6 +126,70 @@ jobs:
           values = model.feature_values(0, np.array([[0.5, 0.5, 0.5]]), 1)
           assert np.isfinite(values).all(), values
           print("native model ok")
+
+          # Native build: one feature of 3 value points.
+
+          block = {"side_epsilon": 1e-9, "extension": "smooth", "exact": 0.25, "limit": 0.5, "step": 1e-3}
+          bounds = {"origin": [0.0, 0.0, 0.0], "maximum": [10.0, 10.0, 10.0]}
+          empty = core.NativeModel(
+              {"version": 1, "block": block, "bounds": bounds, "faults": [], "features": [], "groups": []}
+          )
+
+
+          def rows():
+              return {"rows": np.zeros(0, dtype=np.int64), "weights": np.zeros(0)}
+
+
+          job = {
+              "target": {"feature": 0},
+              "name": "s",
+              "grid": {
+                  "origin": [-3.0, -3.0, -3.0],
+                  "nsteps": [13, 13, 13],
+                  "step_vector": [1.4, 1.4, 1.4],
+                  "local_origin": [0.0, 0.0, 0.0],
+                  "local_rotation": np.eye(3).tolist(),
+              },
+              "faults": [],
+              "vector_faults": [],
+              "data": {
+                  "value": np.array([[1.0, 5.0, 5.0, 0.0, 1.0], [5.0, 5.0, 5.0, 1.0, 1.0], [9.0, 5.0, 5.0, 2.0, 1.0]]),
+                  "gradient": np.zeros((0, 7)),
+                  "normal": np.zeros((0, 7)),
+                  "tangent": np.zeros((0, 7)),
+                  "interface": np.zeros((0, 5)),
+                  "inequality": np.zeros((0, 5)),
+                  "inequality_pairs": np.zeros((0, 4)),
+              },
+              "inputs": {
+                  "value": {"rows": np.arange(3), "weights": np.ones(3)},
+                  "gradient": rows(),
+                  "normal": rows(),
+                  "tangent": rows(),
+                  "interface": None,
+                  "value_bound": rows(),
+                  "pair_bound": {
+                      "a": np.zeros(0, dtype=np.int64),
+                      "b": np.zeros(0, dtype=np.int64),
+                      "lower": np.zeros(0),
+                      "upper": np.zeros(0),
+                      "weights": np.zeros(0),
+                  },
+                  "regularisation": {"dxx": 1.0, "dyy": 1.0, "dzz": 1.0, "dxy": 0.25, "dxz": 0.25, "dyz": 0.25},
+                  "border": {"dx": 1.0, "dy": 1.0, "dz": 1.0},
+                  "directional": [],
+                  "ridge_factor": None,
+                  "settings": {"max_iter": 1000, "tol": 1e-9},
+              },
+              "orthogonal": [],
+              "equality": [],
+              "warm_start": False,
+              "feature": {"faults": [], "regions": []},
+          }
+          model, reports = empty.build_features([job], [], 1)
+          assert reports[0]["converged"], reports[0]
+          assert model.feature_count == 1
+          print("native build ok")
           EOF
       - uses: actions/upload-artifact@v4
         with:

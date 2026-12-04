@@ -14,6 +14,8 @@ def _model(model_tolerance=None, **feature_kwargs):
     """A noisy dipping series in a 2 km box that starts at a large offset."""
     origin = np.array([500000.0, 7000000.0, -1000.0])
     model = GeologicalModel(origin, origin + EXTENT)
+    # The reference needs the scipy cg tolerances: the native build has its own stop rule.
+    model._native_build_enabled = "solver_kwargs" not in feature_kwargs
     if model_tolerance is not None:
         model.position_tolerance = model_tolerance
     rng = np.random.default_rng(11)

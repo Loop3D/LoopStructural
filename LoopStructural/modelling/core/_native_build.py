@@ -216,6 +216,8 @@ def _check_builder(builder: object, owner: object) -> None:
     arguments = builder.build_arguments
     if arguments.get("solver") not in (None, "cg", "native"):
         raise _NotNative("solver")
+    if arguments.get("position_tolerance", getattr(builder.model, "position_tolerance", None)):
+        raise _NotNative("position_tolerance")  # a stop rule of cg only
     if arguments.get("data_region") is not None:
         raise _NotNative("region")
     # shortcut: 'domain' is not rejected (the model factory sets it on every
@@ -303,6 +305,10 @@ def _job(
     # The Python build logs "Not enough constraints" and continues: let it do so.
     if not (orthogonal or equality or any(len(table) for table in data.values())):
         raise _NotNative("no data")
+    if not (orthogonal or equality or _any_in_grid(interpolator, data)):
+        # The solver drops points outside the grid and has no rows left: the Python
+        # build solves the regularisation only.
+        raise _NotNative("no data in the grid")
     enabled = bool(getattr(owner, "faults_enabled", False))
     faults = restore_order(owner.faults, owner=owner) if enabled else []
     vector_faults = cutters_first(with_cutters(owner.faults)) if enabled else []
@@ -332,6 +338,19 @@ def _job(
         ),
         "feature": feature,
     }
+
+
+def _any_in_grid(interpolator: object, data: dict) -> bool:
+    """Return True if a data row (not an inequality pair) lies in the grid."""
+    grid = interpolator.support
+    low = np.asarray(grid.origin, dtype=float)
+    high = low + (np.asarray(grid.nsteps) - 1) * np.asarray(grid.step_vector, dtype=float)
+    for name, table in data.items():
+        if name != "inequality_pairs" and len(table):
+            xyz = np.asarray(table)[:, :3]
+            if np.any(np.all((xyz >= low) & (xyz <= high), axis=1)):
+                return True
+    return False
 
 
 def _has_native_field(state: _State | None, owner: object, target: dict) -> bool:
@@ -519,6 +538,9 @@ def write_back(builder: object, report: dict) -> None:
     values.flags.writeable = False  # read only, as 009 OP4
     interpolator.c = values
     interpolator.up_to_date = True
+    # The Python build leaves the solver of the build arguments on the interpolator.
+    if builder.build_arguments.get("solver") is not None:
+        interpolator.solver = builder.build_arguments["solver"]
     # A change of one weight does not mark the interpolator (see ``_stale``).
     interpolator._native_weights = dict(getattr(interpolator, "interpolation_weights", {}))
     builder.data_added = True

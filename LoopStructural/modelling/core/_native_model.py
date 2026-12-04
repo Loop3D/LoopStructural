@@ -72,6 +72,10 @@ def native_model_enabled(model: object) -> bool:
     enabled = _enabled(model)
     if not enabled and model is not None and getattr(model, "_native", None) is not None:
         model._native = None
+    elif enabled and _block_changed(model):
+        # The block settings are part of the snapshot: copy the model again.
+        model._native = None
+        model._native_block = None
     return enabled
 
 
@@ -411,20 +415,34 @@ def adopt(model: object, native: object, built: list) -> None:
     )
 
 
+def _block_settings(fb: object) -> dict:
+    """Return the block extension settings now in force."""
+    return {
+        "side_epsilon": fb.BLOCK_SIDE_EPSILON,
+        "extension": fb.BLOCK_EXTENSION,
+        "exact": fb.BLOCK_EXTENSION_EXACT,
+        "limit": fb.BLOCK_EXTENSION_LIMIT,
+        "step": fb.BLOCK_EXTENSION_STEP,
+    }
+
+
+def _block_changed(model: object) -> bool:
+    """Return True if the block settings differ from those of the native model."""
+    from ...utils import _fault_block as fb
+
+    return getattr(model, "_native_block", None) not in (None, _block_settings(fb))
+
+
 def _make_native(model: object, fb: object, fault_specs: dict, feature_specs: dict) -> object:
     """Make the first native model of a model."""
     import loop_model_core
 
     box = model.bounding_box
+    block = _block_settings(fb)
+    model._native_block = block
     spec = {
         "version": 1,
-        "block": {
-            "side_epsilon": fb.BLOCK_SIDE_EPSILON,
-            "extension": fb.BLOCK_EXTENSION,
-            "exact": fb.BLOCK_EXTENSION_EXACT,
-            "limit": fb.BLOCK_EXTENSION_LIMIT,
-            "step": fb.BLOCK_EXTENSION_STEP,
-        },
+        "block": block,
         "bounds": {
             "origin": np.asarray(box.origin, dtype=float).tolist(),
             "maximum": np.asarray(box.maximum, dtype=float).tolist(),
@@ -576,7 +594,7 @@ def feature_value(
     restored_through : sequence of FaultSegment
         Faults whose restoration the points already have.
     ignore_regions : bool
-        The native model always applies the regions: True gives None.
+        The native model always applies the regions: True gives None for a feature with regions.
 
     Returns
     -------
@@ -584,7 +602,7 @@ def feature_value(
         The values, or None if the Python path must be used.
     """
     model = feature.model
-    if ignore_regions or not native_model_enabled(model):
+    if (ignore_regions and feature.regions) or not native_model_enabled(model):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]
@@ -625,7 +643,7 @@ def feature_gradient(
     restored_through : sequence of FaultSegment
         Faults whose restoration the points already have.
     ignore_regions : bool
-        The native model always applies the regions: True gives None.
+        The native model always applies the regions: True gives None for a feature with regions.
 
     Returns
     -------
@@ -633,7 +651,7 @@ def feature_gradient(
         The gradients, or None if the Python path must be used.
     """
     model = feature.model
-    if ignore_regions or not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
+    if (ignore_regions and feature.regions) or not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]

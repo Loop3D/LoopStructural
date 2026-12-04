@@ -431,7 +431,7 @@
     change it: write the profile summary (top 15 of `cProfile`, a
     separate run) and report.
 
-- [ ] T023 [Finish] [M] CI, docs, compatibility notes, and the gates with the native model on and off (D14, SC-005).
+- [x] T023 [Finish] [M] CI, docs, compatibility notes, and the gates with the native model on and off (D14, SC-005).
   - Files: `.github/workflows/native.yml`, `.github/workflows/model-core-wheels.yml`, `packages/loop_model_core/README.md`, `COMPAT.md`, `ROADMAP.md`
   - Needs: T022
   - Wave: 11

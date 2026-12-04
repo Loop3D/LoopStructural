@@ -42,7 +42,7 @@ class NativeModel:                               # frozen
     def model_gradients(self, points: np.ndarray, scale: float, threads: int) -> np.ndarray: ...
 ```
 
-The version of the model is `NATIVE_MODEL_VERSION = 1`.
+The version of the model is `NATIVE_MODEL_VERSION = 2`. The spec dict has its own `"version": 1`.
 
 A `NativeModel` is read only. Its spec dict has these keys:
 
@@ -69,3 +69,56 @@ new `fault_count`. Otherwise `updated` raises `ValueError`.
 LoopStructural makes a `NativeModel` from the built Python model. The
 switch is `LoopStructuralConfig.native_model` or the environment
 variable `LOOPSTRUCTURAL_NATIVE_MODEL`.
+
+## Native build
+
+The method `build_features` solves the interpolation of many features in
+one call. It does not call Python for each feature. The crate depends on
+the Rust library `loop-interpolation-core` and calls its solver directly.
+
+```python
+class NativeModel:
+    def build_features(self, jobs: list[dict], faults: list[dict], threads: int
+                       ) -> tuple["NativeModel", list[dict]]: ...
+    def restore(self, order: list[int], points: np.ndarray, reverse: bool,
+                sides: list[int], restored: list[bool], threads: int) -> np.ndarray: ...
+    def feature_values(self, feature, points, threads, sides=None, restored=None): ...
+    def feature_gradients(self, feature, points, scale, threads, sides=None, restored=None): ...
+```
+
+`build_features` returns a new snapshot and one report dict for each job.
+The original snapshot does not change. It releases the GIL. A bad job
+raises `ValueError`. A failed solve raises `RuntimeError`. Both messages
+have the job name.
+
+A job dict has these keys:
+
+```json
+{
+  "target": {"feature": 3},
+  "name": "strati",
+  "grid": {"origin": [0,0,0], "nsteps": [41,41,21], "step_vector": [25,25,25],
+           "local_origin": null, "local_rotation": null},
+  "faults": [0, 2],
+  "vector_faults": [2, 0],
+  "data": {"value": "<float64 (n, 5)>", "gradient": "<float64 (n, 7)>", "...": "..."},
+  "inputs": "<row indices, core weights and settings>",
+  "orthogonal": [],
+  "equality": [],
+  "warm_start": true,
+  "feature": {"faults": [0, 2], "regions": []}
+}
+```
+
+`target` is `{"feature": i}` or `{"fault": k, "coordinate": c}`. A report
+dict has `target`, `name`, `converged`, `iterations`, `residual`,
+`warm_start`, `seconds`, `warnings`, `excluded`, `data` and `values`.
+
+`restore` moves points through the faults of `order`. `sides` uses the
+codes `2` (free), `0` (absent), `1` (hanging) and `-1` (foot). `None`
+means free and not restored.
+
+LoopStructural uses `build_features` automatically when the native model
+is on. Python sets up each feature. A feature that the native build does
+not support uses the Python build. LoopStructural logs one warning for
+each feature and setting.
