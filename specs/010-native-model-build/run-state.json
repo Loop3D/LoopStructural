@@ -110,8 +110,8 @@
     {
       "wave": 11,
       "base": "a42aa1dfd3f036fbe710fbe4b5c0b8d05d96359e",
-      "commit": null,
-      "review": "pending (waves 10 and 11 together)"
+      "commit": "4a55e5625688e362d78822cce8ca35c2dc0c66be",
+      "review": "pass after fix (finding 1 major fixed; recheck waived: test-only edits, 156 tests pass)"
     }
   ],
   "runs": {
@@ -286,10 +286,10 @@
     ]
   },
   "findings": {
-    "found": 10,
+    "found": 11,
     "rejected": 0,
     "dropped": 0,
-    "fixed": 10,
+    "fixed": 11,
     "open_minor": [
       "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
       "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",
