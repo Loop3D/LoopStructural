@@ -369,7 +369,7 @@
     with `set_not_up_to_date(model)`, raise again. The progress bar
     moves once for each built feature.
 
-- [ ] T019 [US1] [M] Run the golden gate of stage 010 (SC-001).
+- [x] T019 [US1] [M] Run the golden gate of stage 010 (SC-001).
   - Files: `specs/010-native-model-build/measurements.md`
   - Needs: T018
   - Wave: 8

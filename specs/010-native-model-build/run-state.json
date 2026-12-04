@@ -84,6 +84,12 @@
       "base": "9dc686181fe496db8de04589e79666591e6bc247",
       "commit": "d806c4f4a71fa792239c7ba04eaccda2e88fc071",
       "review": "pass (round 2)"
+    },
+    {
+      "wave": 8,
+      "base": "d806c4f4a71fa792239c7ba04eaccda2e88fc071",
+      "commit": null,
+      "review": "pending"
     }
   ],
   "runs": {
@@ -212,6 +218,20 @@
       {
         "model": "sonnet",
         "result": "run 6: case redesign"
+      }
+    ],
+    "T019": [
+      {
+        "model": "sonnet",
+        "result": "fail"
+      },
+      {
+        "model": "sonnet",
+        "result": "fail (diagnosis x2, 2 engine fixes)"
+      },
+      {
+        "model": "sonnet",
+        "result": "pass 753/753"
       }
     ]
   },

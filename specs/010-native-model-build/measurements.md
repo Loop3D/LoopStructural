@@ -29,3 +29,12 @@ Median of 3 builds, no profiler. The claudius model is the data of `load_claudiu
 
 - SC-002 (94 faults): 0.05 x cg median = 25.833 s
 - SC-003 (claudius): 1.3 x native median = 25.831 s
+
+## Gate
+
+- Command: `python -m tests.model_golden.compare --engine-a python-build --engine-b native-build --tier re-solve --stage 010`
+- Records: 753, pass: 753, fail: 0 (not_supported 0, error 0)
+- Summary line: `{'pass': 753, 'fail': 0, 'not_supported': 0, 'error': 0}`
+- `pytest -m golden_slow tests/native_build/test_golden_010.py -q`: 1 passed (1033 s)
+- Commit: 7e558f69859d56f5d761b501f4b670add6477b5b
+- Recipes tightened (solver tol/rtol, per run-state.json decisions; comparison tolerances unchanged): ex_advanced_1_map_with_faults, ex_advanced_3_local_weights_b, ex_fault_1_faulted_intrusion, an_fault_splay.
