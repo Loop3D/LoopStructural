@@ -14,8 +14,8 @@ def _model(model_tolerance=None, **feature_kwargs):
     """A noisy dipping series in a 2 km box that starts at a large offset."""
     origin = np.array([500000.0, 7000000.0, -1000.0])
     model = GeologicalModel(origin, origin + EXTENT)
-    # The reference needs the scipy cg tolerances: the native build has its own stop rule.
-    model._native_build_enabled = "solver_kwargs" not in feature_kwargs
+    # This file tests the Python cg stop rule: the native build has its own stop rule.
+    model._native_build_enabled = False
     if model_tolerance is not None:
         model.position_tolerance = model_tolerance
     rng = np.random.default_rng(11)
@@ -24,12 +24,18 @@ def _model(model_tolerance=None, **feature_kwargs):
     points = local + origin
     df = pd.DataFrame(
         {
-            "X": points[:, 0], "Y": points[:, 1], "Z": points[:, 2], "val": value,
-            "nx": np.nan, "ny": np.nan, "nz": np.nan, "coord": np.nan, "feature_name": "strat",
+            "X": points[:, 0],
+            "Y": points[:, 1],
+            "Z": points[:, 2],
+            "val": value,
+            "nx": np.nan,
+            "ny": np.nan,
+            "nz": np.nan,
+            "coord": np.nan,
+            "feature_name": "strat",
         }
     )[COLUMNS]
-    model.create_and_add_foliation("strat", data=df, nelements=8000, buffer=0.2,
-                                   **feature_kwargs)
+    model.create_and_add_foliation("strat", data=df, nelements=8000, buffer=0.2, **feature_kwargs)
     model.update()
     return model
 

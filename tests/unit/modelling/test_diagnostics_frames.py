@@ -544,6 +544,14 @@ def test_built_faulted_feature_is_not_stale():
     assert report.physical_residuals and report.assembled_residuals
 
 
+def test_native_built_faulted_feature_has_no_assembled_residuals():
+    """A native build keeps no sparse matrix: assembled residuals are empty (COMPAT.md)."""
+    _, _, strati = _faulted_built_model()
+    assert np.all(np.isfinite(strati.evaluate_value_residuals()))
+    assert np.all(np.isfinite(strati.evaluate_gradient_cosines()))
+    assert strati.verification_report().assembled_residuals == {}
+
+
 def test_stale_fault_component_is_not_rebuilt():
     """A stale component of a fault gives one warning, NaN, and no rebuild."""
     model, fault, strati = _faulted_built_model()
