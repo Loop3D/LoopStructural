@@ -312,9 +312,9 @@ class BaseFeature(metaclass=ABCMeta):
         """
 
         if self.faults_enabled:
-            from . import _native_faults
+            from ..core import _native_model
 
-            native = _native_faults.restore(
+            native = _native_model.restore_points(
                 self,
                 evaluation_points,
                 reverse=reverse,

@@ -3,24 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
-
-from tests.model_golden.compare import compare_engines
-
-CASES = [
-    "an_flat_layers",
-    "an_dipping_plane",
-    "an_fault_throw",
-    "an_fault_tip",
-    "an_erosional_unconformity",
-]
-
-
-@pytest.mark.parametrize("case", CASES)
-def test_same_field(native_on, case):
-    """The native model and the Python path give the same field."""
-    report = compare_engines("python-evaluation", "native-model", tier="same-field", cases=[case])
-    assert report.passed, report.summary()
 
 
 def _points(model):

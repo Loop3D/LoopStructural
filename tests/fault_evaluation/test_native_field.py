@@ -14,6 +14,7 @@ import pytest
 pytest.importorskip("loop_model_core")
 
 from LoopStructural import LoopStructuralConfig
+from LoopStructural.modelling.core import _native_model
 from LoopStructural.modelling.features import _native_faults
 from tests.fault_evaluation.golden import _coordinates, assert_matches, capture
 from tests.fault_evaluation.models import build_model, sample_points
@@ -54,13 +55,13 @@ def _faulted(model):
     return [f for f in _coordinates(model) if getattr(f, "faults", None)]
 
 
-def test_field_for_exists(monkeypatch):
-    """Story 3: the native field of a faulted feature is available."""
+def test_native_feature_value_exists(monkeypatch):
+    """Story 3: the native model evaluates a faulted feature."""
     monkeypatch.setattr(LoopStructuralConfig, "native_faults", True)
     features = _faulted(_case("f1_u0")[0])
     assert features
     for feature in features:
-        assert _native_faults.field_for(feature) is not None
+        assert _native_model.feature_value(feature, _case("f1_u0")[1]) is not None
 
 
 @pytest.mark.parametrize("name", MODELS)
@@ -72,10 +73,9 @@ def test_native_capture_matches_python(name, monkeypatch, record_property):
     # The native path must run, or this test compares the Python path with itself.
     assert _native_faults.native_enabled()
     for feature in _faulted(model):
-        assert _native_faults.chain_for(feature) is not None
         if feature.name in FIELD_EXCLUSIONS.get(name, set()):
             continue
-        assert _native_faults.field_for(feature) is not None
+        assert _native_model.feature_value(feature, points[:1]) is not None
     native = capture(model, points)
     monkeypatch.setattr(LoopStructuralConfig, "native_faults", False)
     reference = capture(model, points)
@@ -138,4 +138,4 @@ def test_unconformity_region_uses_native_path(monkeypatch):
     ]
     assert features
     for feature in features:
-        assert _native_faults.chain_for(feature) is not None
+        assert _native_model.feature_value(feature, _case("onlap_domain")[1][:1]) is not None

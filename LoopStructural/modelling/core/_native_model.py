@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -124,17 +124,28 @@ def _enabled(model: object) -> bool:
 
 
 def _native_feature_values(
-    native: object, index: int, points: np.ndarray, threads: int
+    native: object,
+    index: int,
+    points: np.ndarray,
+    threads: int,
+    sides: list[int] | None = None,
+    restored: list[bool] | None = None,
 ) -> np.ndarray:
     """Call the native values of one feature (a test can patch this function)."""
-    return native.feature_values(index, points, threads)
+    return native.feature_values(index, points, threads, sides, restored)
 
 
 def _native_feature_gradients(
-    native: object, index: int, points: np.ndarray, scale: float, threads: int
+    native: object,
+    index: int,
+    points: np.ndarray,
+    scale: float,
+    threads: int,
+    sides: list[int] | None = None,
+    restored: list[bool] | None = None,
 ) -> tuple:
     """Call the native gradients of one feature (a test can patch this function)."""
-    return native.feature_gradients(index, points, scale, threads)
+    return native.feature_gradients(index, points, scale, threads, sides, restored)
 
 
 def _native_model_ids(native: object, points: np.ndarray, threads: int) -> np.ndarray:
@@ -452,7 +463,102 @@ def _state_for(model: object, features: list[object]) -> _State:
     return state
 
 
-def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
+def _call_state(
+    state: _State, block: dict | None, restored_through: Sequence
+) -> tuple[list[int], list[bool]] | tuple[None, None]:
+    """Return the sides (007 codes) and restored flags of a call; None, None if both are free."""
+    from ...utils._fault_block import check_block, is_in
+
+    named = check_block(block) or {}
+    if not named and not restored_through:
+        return None, None
+    return (
+        [named.get(f.name, 2) for f in state.fault_list],
+        [is_in(f, restored_through) for f in state.fault_list],
+    )
+
+
+def restore_points(
+    feature: object,
+    points: np.ndarray,
+    *,
+    reverse: bool = False,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+) -> np.ndarray | None:
+    """Restore points through the faults of a feature with the native model.
+
+    Parameters
+    ----------
+    feature : BaseFeature
+        The feature whose faults are restored.
+    points : np.ndarray
+        Float array of shape (N, 3).
+    reverse : bool
+        Move the points forward instead of restoring them.
+    block : dict, optional
+        Fault block, see ``check_block``.
+    restored_through : sequence of FaultSegment
+        Faults whose restoration the points already have.
+
+    Returns
+    -------
+    np.ndarray or None
+        The restored points, or None if the Python path must be used.
+    """
+    from ...utils._fault_block import is_in, restore_order
+
+    model = getattr(feature, "model", None)
+    points = np.asarray(points)
+    if (
+        not getattr(feature, "faults_enabled", False)
+        or not feature.faults
+        or points.dtype.kind != "f"
+        or points.ndim != 2
+        or points.shape[1] != 3
+        or not native_model_enabled(model)
+    ):
+        return None
+    state = _state_for(model, [feature])
+    if state.features[id(feature)].index is None:
+        return None
+    index = {id(f): i for i, f in enumerate(state.fault_list)}
+    order = [
+        index.get(id(f))
+        for f in restore_order(feature.faults, reverse=reverse, owner=feature)
+        if not is_in(f, restored_through)
+    ]
+    sides, restored = _call_state(state, block, restored_through)
+    if sides is None:
+        sides, restored = [2] * len(index), [False] * len(index)
+    done = {i for i, flag in enumerate(restored) if flag}
+    for i in order:
+        if i is None:
+            return None
+        fault = state.fault_list[i]
+        cutters = [index.get(id(c)) for c in restore_order(fault[0].faults, owner=fault[0])]
+        # A cutter that is not restored at the turn of its fault needs the Python path.
+        if not all(c in done for c in cutters):
+            return None
+        done.add(i)
+    return state.native.restore(
+        order,
+        np.ascontiguousarray(points, dtype=float),
+        bool(reverse),
+        sides,
+        restored,
+        native_threads(),
+    )
+
+
+def feature_value(
+    feature: object,
+    points: np.ndarray,
+    *,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+    ignore_regions: bool = False,
+) -> np.ndarray | None:
     """Evaluate a feature with the native model.
 
     Parameters
@@ -461,6 +567,12 @@ def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
         The feature.
     points : np.ndarray
         Array of shape (N, 3).
+    block : dict, optional
+        Fault block, see ``check_block``.
+    restored_through : sequence of FaultSegment
+        Faults whose restoration the points already have.
+    ignore_regions : bool
+        The native model always applies the regions: True gives None.
 
     Returns
     -------
@@ -468,21 +580,32 @@ def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
         The values, or None if the Python path must be used.
     """
     model = feature.model
-    if not native_model_enabled(model):
+    if ignore_regions or not native_model_enabled(model):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]
     if entry.index is None:
         return None
+    sides, restored = _call_state(state, block, restored_through)
     return _native_feature_values(
         state.native,
         entry.index,
         np.ascontiguousarray(points, dtype=float),
         native_threads(),
+        sides,
+        restored,
     )
 
 
-def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.ndarray | None:
+def feature_gradient(
+    feature: object,
+    points: np.ndarray,
+    scale: float,
+    *,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+    ignore_regions: bool = False,
+) -> np.ndarray | None:
     """Evaluate the gradient of a feature with the native model.
 
     Parameters
@@ -493,6 +616,12 @@ def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.nd
         Array of shape (N, 3).
     scale : float
         Size of the tetrahedron.
+    block : dict, optional
+        Fault block, see ``check_block``.
+    restored_through : sequence of FaultSegment
+        Faults whose restoration the points already have.
+    ignore_regions : bool
+        The native model always applies the regions: True gives None.
 
     Returns
     -------
@@ -500,18 +629,21 @@ def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.nd
         The gradients, or None if the Python path must be used.
     """
     model = feature.model
-    if not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
+    if ignore_regions or not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]
     if entry.index is None:
         return None
+    sides, restored = _call_state(state, block, restored_through)
     grads, count = _native_feature_gradients(
         state.native,
         entry.index,
         np.ascontiguousarray(points, dtype=float),
         float(scale),
         native_threads(),
+        sides,
+        restored,
     )
     if count > 0:
         logger.warning(f"{count} points are too close to a fault. Refining the tetrahedron")

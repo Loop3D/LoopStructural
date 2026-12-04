@@ -384,7 +384,7 @@
 
 ## Phase 7: Removal of the Python path of 009 (OP6)
 
-- [ ] T020 [P] [Finish] [M] Remove the per-call fault path of spec 007 and use the native snapshot (D10, OP6 a).
+- [x] T020 [P] [Finish] [M] Remove the per-call fault path of spec 007 and use the native snapshot (D10, OP6 a).
   - Files: `LoopStructural/modelling/features/_native_faults.py`, `LoopStructural/modelling/core/_native_model.py`, `LoopStructural/modelling/features/_geological_feature.py`, `LoopStructural/modelling/features/_base_geological_feature.py`, `LoopStructural/modelling/features/_evaluation.py`, `LoopStructural/modelling/features/fault/_fault_segment.py`, `tests/fault_evaluation/`
   - Needs: T019
   - Wave: 9
@@ -402,7 +402,7 @@
     remove the 009 autouse fixture that turns the native model off;
     change or delete the tests of the removed functions.
 
-- [ ] T021 [P] [Finish] [M] Remove the 009 engines, the 009 gate test and the 009 stage file (OP6 b).
+- [x] T021 [P] [Finish] [M] Remove the 009 engines, the 009 gate test and the 009 stage file (OP6 b).
   - Files: `tests/model_golden/engines.py`, `tests/native_model/test_golden_009.py`, `tests/model_golden/stages/009.yaml`
   - Needs: T019
   - Wave: 9

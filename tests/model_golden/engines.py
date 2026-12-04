@@ -126,41 +126,6 @@ register_engine(recipe_engine("python-cg", "cg"))
 register_engine(recipe_engine("python-native-solver", "native"))
 
 
-def _native_model_engine(name: str, enabled: bool) -> Engine:
-    """Return the ``python`` engine with the native model on or off.
-
-    Parameters
-    ----------
-    name : str
-        Engine name.
-    enabled : bool
-        Value of ``_native_model_enabled`` of the built model.
-
-    Returns
-    -------
-    Engine
-        The engine.
-    """
-    base = recipe_engine("python")
-
-    def build(path: Path, solved_fields: bool) -> GeologicalModel:
-        try:
-            native = importlib.import_module("loop_model_core")
-        except ImportError as exc:
-            raise NotSupported(f"loop_model_core is not installed: {exc}") from exc
-        if enabled and not hasattr(native, "NativeModel"):
-            raise NotSupported("loop_model_core has no NativeModel")
-        model = base.build(path, solved_fields)
-        model._native_model_enabled = enabled
-        return model
-
-    return Engine(name, build)
-
-
-register_engine(_native_model_engine("python-evaluation", False))
-register_engine(_native_model_engine("native-model", True))
-
-
 def _build_engine(name: str, native: bool) -> Engine:
     """Return an engine that builds the recipe with the native build on or off.
 

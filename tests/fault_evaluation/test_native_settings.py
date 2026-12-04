@@ -14,6 +14,7 @@ import logging
 import sys
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from LoopStructural import LoopStructuralConfig
@@ -178,4 +179,6 @@ def test_subclass_of_fault_displacement_uses_python_path(monkeypatch):
     sub.__dict__.update(old.__dict__)
     fault.faultfunction = sub
     assert fault.faultfunction is sub
-    assert _native_faults.chain_for(feature) is None
+    from LoopStructural.modelling.core import _native_model
+
+    assert _native_model.restore_points(feature, np.zeros((1, 3))) is None

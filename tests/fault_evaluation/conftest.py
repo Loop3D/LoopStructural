@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from LoopStructural import LoopStructuralConfig
@@ -41,16 +43,22 @@ def _python_path_for_internals(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _python_model_for_native_path_tests(request, monkeypatch):
-    """Turn off the native model for the tests of the spec 007 path.
-
-    Parameters
-    ----------
-    request : pytest.FixtureRequest
-        The request of the test that uses this fixture.
-    monkeypatch : pytest.MonkeyPatch
-        Patches the configuration for the duration of the test.
-    """
+def _native_model_for_native_path_tests(request, monkeypatch):
+    """Turn the native model on for the tests of the native path, whatever the environment."""
     module_name = request.module.__name__.rsplit(".", 1)[-1]
-    if module_name.startswith("test_native_") or module_name == "test_concurrency":
-        monkeypatch.setattr(LoopStructuralConfig, "native_model", False)
+    if module_name.startswith("test_native_"):
+        monkeypatch.setattr(LoopStructuralConfig, "native_model", True)
+
+
+@pytest.fixture(autouse=True)
+def _keep_native_settings(monkeypatch):
+    """Undo the global native settings that the benchmark runner (``run.py``) writes."""
+    monkeypatch.setattr(LoopStructuralConfig, "native_faults", LoopStructuralConfig.native_faults)
+    # Setting the variable first makes monkeypatch delete it again at the end of the test.
+    if "LOOPSTRUCTURAL_NATIVE_FAULTS" not in os.environ:
+        monkeypatch.setenv("LOOPSTRUCTURAL_NATIVE_FAULTS", "")
+        monkeypatch.delenv("LOOPSTRUCTURAL_NATIVE_FAULTS")
+    else:
+        monkeypatch.setenv(
+            "LOOPSTRUCTURAL_NATIVE_FAULTS", os.environ["LOOPSTRUCTURAL_NATIVE_FAULTS"]
+        )

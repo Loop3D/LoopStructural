@@ -17,7 +17,7 @@ pytest.importorskip("loop_model_core")
 from loop_model_core import FaultChain
 
 from LoopStructural import LoopStructuralConfig
-from LoopStructural.modelling.features import _native_faults
+from LoopStructural.modelling.core import _native_model
 from tests.fault_evaluation.golden import _faulted_features
 from tests.fault_evaluation.models import build_model, sample_points
 
@@ -74,17 +74,16 @@ def _python_restored(feature, pts):
 
 def test_native_path_is_used(shared):
     _, feature, pts = shared
-    assert _native_faults.restore(feature, pts) is not None
+    assert _native_model.restore_points(feature, pts) is not None
     feature.evaluate_value(pts)
-    assert hasattr(feature, "_native_chain")
+    assert feature.model._native is not None
 
 
 def test_plain_python_function_uses_python_path(fresh):
     model, feature, pts = fresh
     # The setter accepts any callable, so the public attribute is used.
     feature.faults[0].faultfunction = lambda gx, gy, gz: np.ones_like(gx)
-    assert _native_faults.chain_for(feature) is None
-    assert _native_faults.restore(feature, pts) is None
+    assert _native_model.restore_points(feature, pts) is None
     expected = _python_values(feature, pts)
     np.testing.assert_allclose(
         feature.evaluate_value(pts), expected, atol=_tolerance(model), equal_nan=True
@@ -94,25 +93,25 @@ def test_plain_python_function_uses_python_path(fresh):
 def test_second_call_reads_no_file_and_keeps_chain(fresh, monkeypatch):
     _, feature, pts = fresh
     feature.evaluate_value(pts)
-    first_chain = feature._native_chain[3]
+    first_chain = feature.model._native.native
 
     def fail(*args, **kwargs):
         raise AssertionError("a file was opened")
 
     with monkeypatch.context() as patch:
         patch.setattr(builtins, "open", fail)
-        assert _native_faults.restore(feature, pts) is not None
+        assert _native_model.restore_points(feature, pts) is not None
         feature.evaluate_value(pts)
-    assert feature._native_chain[3] is first_chain
+    assert feature.model._native.native is first_chain
 
 
 def test_changed_displacement_is_used(fresh):
     model, feature, pts = fresh
-    assert _native_faults.restore(feature, pts) is not None
-    first_chain = feature._native_chain[3]
+    assert _native_model.restore_points(feature, pts) is not None
+    first_chain = feature.model._native.native
     feature.faults[0].displacement = feature.faults[0].displacement * 1.5 + 1.0
     native = feature.evaluate_value(pts)
-    assert feature._native_chain[3] is not first_chain
+    assert feature.model._native.native is not first_chain
     np.testing.assert_allclose(
         native, _python_values(feature, pts), atol=_tolerance(model), equal_nan=True
     )
@@ -132,7 +131,7 @@ def test_gil_is_released_during_restore(shared):
     worker.start()
     try:
         before = counter[0]
-        result = _native_faults.restore(feature, big)
+        result = _native_model.restore_points(feature, big)
         after = counter[0]
     finally:
         stop.set()
@@ -143,7 +142,7 @@ def test_gil_is_released_during_restore(shared):
 
 def test_two_threads_equal_single_thread(fresh):
     _, feature, pts = fresh
-    assert _native_faults.restore(feature, pts) is not None
+    assert _native_model.restore_points(feature, pts) is not None
     other = pts[::-1].copy()
     alone = [feature.evaluate_value(pts), feature.evaluate_value(other)]
     results = [None, None]
@@ -164,16 +163,16 @@ def test_two_threads_equal_single_thread(fresh):
 def test_one_thread_equals_all_threads(shared):
     _, feature, pts = shared
     LoopStructuralConfig.native_threads = 0
-    all_threads = _native_faults.restore(feature, pts)
+    all_threads = _native_model.restore_points(feature, pts)
     LoopStructuralConfig.native_threads = 1
-    one_thread = _native_faults.restore(feature, pts)
+    one_thread = _native_model.restore_points(feature, pts)
     assert all_threads is not None
     assert np.array_equal(all_threads, one_thread, equal_nan=True)
 
 
 def test_empty_points(shared):
     _, feature, _ = shared
-    result = _native_faults.restore(feature, np.zeros((0, 3)))
+    result = _native_model.restore_points(feature, np.zeros((0, 3)))
     assert result is not None
     assert result.shape == (0, 3)
 
@@ -182,7 +181,7 @@ def test_nan_coordinate(shared):
     model, feature, pts = shared
     pts = pts.copy()
     pts[3, 1] = np.nan
-    result = _native_faults.restore(feature, pts)
+    result = _native_model.restore_points(feature, pts)
     assert result is not None
     # The Python path keeps a row with a NaN coordinate as it is. The native path must do the same.
     expected = _python_restored(feature, pts)
@@ -192,11 +191,11 @@ def test_nan_coordinate(shared):
 
 def test_bad_spec_raises_and_state_is_kept(fresh):
     _, feature, pts = fresh
-    before = deepcopy(_native_faults.restore(feature, pts))
+    before = deepcopy(_native_model.restore_points(feature, pts))
     assert before is not None
-    first_chain = feature._native_chain[3]
+    first_chain = feature.model._native.native
     with pytest.raises(ValueError):
         FaultChain({"version": 99})
-    after = _native_faults.restore(feature, pts)
+    after = _native_model.restore_points(feature, pts)
     assert np.array_equal(before, after, equal_nan=True)
-    assert feature._native_chain[3] is first_chain
+    assert feature.model._native.native is first_chain

@@ -451,6 +451,8 @@ def make_fault_jobs(
     try:
         for c in range(3):
             _guard(fault[c].regions)
+            # ``_job`` sets this too, but the shell below reads the cutters first.
+            fault[c].faults = builder.builders[c].faults
         try:
             shell = _fault_spec(fault, _IndexBuild(known), frame=False)
         except _Unsupported as error:
@@ -607,6 +609,12 @@ class _Batch:
         else:
             index = (state.native.feature_count if state is not None else 0) + self.new_features
         job = make_job(feature, state, index, self.pending)
+        # make_job can evaluate a region feature, and that copies the feature to the
+        # native model and takes the slot: take the next free one.
+        grown = self.model._native
+        if (entry is None or entry.index is None) and grown is not None:
+            index = max(index, grown.native.feature_count + self.new_features)
+            job["target"]["feature"] = index
         if entry is None or entry.index is None:
             self.new_features += 1
         self.jobs.append(job)

@@ -28,7 +28,6 @@ from ...utils._fault_block import block_kwargs, check_block
 from . import FeatureType
 from ._base_geological_feature import BaseFeature
 from ._evaluation import evaluation_scope, probe_points, restore
-from ._native_faults import _native_inputs, chain_for, field_for, native_threads
 
 logger = getLogger(__name__)
 
@@ -151,11 +150,6 @@ class GeologicalFeature(BaseFeature):
             return restore(self, points)
         return self._apply_faults(points, block=block, restored_through=restored_through)
 
-    def __getstate__(self) -> dict:
-        """Return the state to pickle, without the native caches of spec 007."""
-        skip = ("_native_chain", "_native_field")
-        return {k: v for k, v in self.__dict__.items() if k not in skip}
-
     @_in_evaluation_scope
     def evaluate_value(
         self, pos: np.ndarray, ignore_regions=False, fillnan=None, *, block=None,
@@ -192,10 +186,16 @@ class GeologicalFeature(BaseFeature):
         if pos.shape[1] != 3:
             raise LoopValueError("Need Nx3 array of xyz points to evaluate value")
         block = check_block(block)
-        if block is None and not restored_through and not ignore_regions and fillnan is None:
+        if fillnan is None:
             from ..core import _native_model
 
-            native = _native_model.feature_value(self, pos)
+            native = _native_model.feature_value(
+                self,
+                pos,
+                block=block,
+                restored_through=restored_through,
+                ignore_regions=ignore_regions,
+            )
             if native is not None:
                 return native
         # TODO need to add a generic type checker for all methods
@@ -217,17 +217,7 @@ class GeologicalFeature(BaseFeature):
         if mask.dtype not in [int, bool]:
             logger.error(f"Unable to evaluate value for {self.name}")
         else:
-            field = field_for(self)
-            if field is None:
-                v[mask] = self.interpolator.evaluate_value(evaluation_points[mask, :])
-            else:
-                # Same stale-frame check as the Python interpolator.
-                self.interpolator._check_frame()
-                self.interpolator.update()
-                v[mask] = field.values(
-                    np.ascontiguousarray(evaluation_points[mask, :], dtype=float),
-                    native_threads(),
-                )
+            v[mask] = self.interpolator.evaluate_value(evaluation_points[mask, :])
         if fillnan == 'nearest':
             from scipy import spatial
 
@@ -278,12 +268,18 @@ class GeologicalFeature(BaseFeature):
                 logger.error("element_scale_parameter must be a float")
                 element_scale_parameter = 1
 
-        if block is None and not restored_through and not ignore_regions:
-            from ..core import _native_model
+        from ..core import _native_model
 
-            native = _native_model.feature_gradient(self, pos, element_scale_parameter)
-            if native is not None:
-                return native
+        native = _native_model.feature_gradient(
+            self,
+            pos,
+            element_scale_parameter,
+            block=block,
+            restored_through=restored_through,
+            ignore_regions=ignore_regions,
+        )
+        if native is not None:
+            return native
 
         if self.builder is not None:
             self.builder.up_to_date()
@@ -297,36 +293,6 @@ class GeologicalFeature(BaseFeature):
         # then evaluate the gradient at these points
         faults = self._unrestored_faults(restored_through)
         if len(faults) > 0:
-            field = field_for(self)
-            inputs = (
-                _native_inputs(self, False, block, restored_through)
-                if field is not None
-                else None
-            )
-            if inputs is not None:
-                chain, order, sides, restored = inputs
-                # A fault that the block names has no jump, so a tetrahedron may cross it.
-                jumping = [
-                    any(f is g for g in faults) and (not block or f.name not in block)
-                    for f in chain_for(self)[1]
-                ]
-                grads, count = chain.feature_gradient(
-                    field,
-                    np.ascontiguousarray(pos, dtype=float),
-                    order,
-                    sides,
-                    restored,
-                    np.asarray(jumping, dtype=bool),
-                    float(element_scale_parameter),
-                    native_threads(),
-                )
-                # Rows outside the mask stay NaN.
-                v[mask, :] = grads[mask, :]
-                if count > 0:
-                    logger.warning(
-                        f"{count} points are too close to a fault. Refining the tetrahedron"
-                    )
-                return v
             # generate a regular tetrahedron for each point
             # we will then move these points by the fault and then recalculate the gradient.
             # this should work...
@@ -379,15 +345,7 @@ class GeologicalFeature(BaseFeature):
         if mask.dtype not in [int, bool]:
             logger.error(f"Unable to evaluate gradient for {self.name}")
         else:
-            field = field_for(self)
-            if field is None:
-                v[mask, :] = self.interpolator.evaluate_gradient(pos[mask, :])
-            else:
-                self.interpolator._check_frame()
-                self.interpolator.update()
-                v[mask, :] = field.gradients(
-                    np.ascontiguousarray(pos[mask, :], dtype=float), native_threads()
-                )
+            v[mask, :] = self.interpolator.evaluate_gradient(pos[mask, :])
         logger.info(f'Gradient calculated for {self.name}')
         return v
 
