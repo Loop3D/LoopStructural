@@ -35,7 +35,7 @@ from ..features._feature_converters import (
 from ..features._feature_converters import (
     convert_feature_to_structural_frame as _convert_feature_to_structural_frame,
 )
-from . import _native_model
+from . import _native_build, _native_model
 from ._change_tracking import mark_stale, record_sources
 from ._feature_registry import FeatureBuilderRegistry
 from ._model_exporter import ModelExporter
@@ -162,6 +162,8 @@ class GeologicalModel:
         self._native_lock = threading.RLock()
         self._source_revisions = {}
         self._box_revision = None
+        if "_native_build_enabled" not in self.__dict__:
+            self._native_build_enabled = None
         if "_native_model_enabled" not in self.__dict__:
             self._native_model_enabled = None
 
@@ -1684,15 +1686,23 @@ class GeologicalModel:
 
                     # Load tqdm with size counter instead of file counter
                     with tqdm(total=nfeatures) as pbar:
-                        for f in self.features:
-                            pbar.set_description(f"Interpolating {f.name}")
-                            f.builder.up_to_date(callback=pbar.update)
+                        self._build_features(pbar)
                     return
                 except ImportError:
                     logger.warning("Failed to import tqdm, disabling progress bar")
 
-            for f in self.features:
-                f.builder.up_to_date()
+            self._build_features(None)
+
+    def _build_features(self, pbar):
+        """Build the features with the native build or the Python build."""
+        callback = pbar.update if pbar is not None else None
+        if _native_build.native_build_enabled(self):
+            _native_build.build(self, self.features, callback)
+            return
+        for f in self.features:
+            if pbar is not None:
+                pbar.set_description(f"Interpolating {f.name}")
+            f.builder.up_to_date(callback=callback)
 
     @public_api(tier="stable")
     def stratigraphic_ids(self):

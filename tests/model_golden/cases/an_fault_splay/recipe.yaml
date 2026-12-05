@@ -1,0 +1,115 @@
+model:
+  bounding_box:
+    local_origin: [0.0, 0.0, 0.0]
+    local_rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+    maximum: [1000.0, 1000.0, 500.0]
+    nsteps: [28, 28, 14]
+    origin: [0.0, 0.0, 0.0]
+  data_source: {kind: reference, path: data.csv}
+  features:
+  - abuts: []
+    cut_by: []
+    displacement: 50.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: fault_a
+    profile: {type: BaseFault}
+    regions: []
+    settings:
+      fault_buffer: 0.2
+      fault_center: [500.0, 500.0, 250.0]
+      fault_dip: 90
+      fault_dip_anisotropy: 0.0
+      fault_normal_vector: [1.0, 0.0, 0.0]
+      fault_slip_vector: [0.0, 0.0, -1.0]
+      fault_trace_anisotropy: 0.0
+      force_mesh_geometry: false
+      intermediate_axis: 1000.0
+      interpolatortype: FDI
+      major_axis: 1000.0
+      minor_axis: 400.0
+      points: false
+      solver_kwargs: {rtol: 1e-12}
+      tol: 1e-10
+    splays: []
+    steps: 10
+  - abuts: []
+    cut_by: []
+    displacement: 20.0
+    faults: []
+    geometry_updates: []
+    kind: fault
+    name: fault_b
+    profile: {type: BaseFault}
+    regions: []
+    settings:
+      fault_buffer: 0.2
+      fault_center: [700.0, 726.4101615137754, 250.0]
+      fault_dip: 90
+      fault_dip_anisotropy: 0.0
+      fault_normal_vector: [0.8660254037844386, -0.5, 0.0]
+      fault_slip_vector: [0.0, 0.0, -1.0]
+      fault_trace_anisotropy: 0.0
+      force_mesh_geometry: false
+      intermediate_axis: 1000.0
+      interpolatortype: FDI
+      major_axis: 800.0
+      minor_axis: 200.0
+      nelements: 10000
+      points: false
+      solver_kwargs: {rtol: 1e-12}
+      tol: 1e-10
+    splays: [fault_a]
+    steps: 10
+  - cut_by: []
+    faults: [fault_b, fault_a]
+    kind: foliation
+    name: strati
+    regions: []
+    settings:
+      cpw: 1.0
+      interpolatortype: FDI
+      nelements: 10000
+      npw: 1.0
+      regularisation: 1.0
+      solver_kwargs: {rtol: 1e-12}
+      tol: 1e-10
+  position_tolerance: null
+  stratigraphic_column:
+    elements:
+    - colour: [0.8528705750765161, 0.18753648731616201, 0.0973627125577432]
+      id: 0
+      max_value: 250.0
+      min_value: 0
+      name: unit_0
+      thickness: 250.0
+      uuid: 5c290b4c-ea90-4daa-8399-680f5555917f
+    - colour: [0.9414095490749932, 0.9649233780901272, 0.21144126071777147]
+      id: 1
+      max_value: 350.0
+      min_value: 250.0
+      name: unit_1
+      thickness: 100.0
+      uuid: 7018eb8b-e5f6-4b0c-9cc3-e34c265cd6e6
+    - colour: [0.7892345496031465, 0.17520292160670115, 0.24646746185687807]
+      id: 2
+      max_value: 450.0
+      min_value: 350.0
+      name: unit_2
+      thickness: 100.0
+      uuid: 79fea550-e6c6-4351-b434-29f264b054a5
+    - colour: [0.8975148424504764, 0.5962381868077753, 0.4079241698140439]
+      id: 3
+      max_value: .inf
+      min_value: 450.0
+      name: unit_3
+      thickness: .inf
+      uuid: 0b5b832f-0146-4857-9c70-3d8605de7565
+    group_mapping: {Group_0: strati}
+  unconformities: []
+schema: LoopStructural.GeologicalModelRecipe
+version: 2

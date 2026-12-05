@@ -499,11 +499,13 @@ def test_gradient_outside_points_with_pli_are_measured():
     assert unattributed == 0
 
 
-def _faulted_built_model():
+def _faulted_built_model(native_build=None):
     """Build a model with one fault and one foliation, then update it."""
     from LoopStructural import GeologicalModel
 
     model = GeologicalModel([0, 0, 0], [1, 1, 1])
+    if native_build is not None:
+        model._native_build_enabled = native_build
     rows = [
         [0.5, 0.5, 0.5, 1, 0, 0, 0, "fault", 0],
         [0.5, 0.5, 0.5, 0, 0, 1, 1, "fault", 0],
@@ -525,7 +527,8 @@ def _faulted_built_model():
 
 def test_built_faulted_feature_is_not_stale():
     """A built feature with a fault gives finite misfits and no warning."""
-    _, _, strati = _faulted_built_model()
+    # The assembled residuals need the sparse matrix. A native build keeps none (spec 010).
+    _, _, strati = _faulted_built_model(native_build=False)
     assert len(strati.builder.faults) == 1
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
@@ -539,6 +542,14 @@ def test_built_faulted_feature_is_not_stale():
     assert np.all(np.isfinite(cosines)) and np.all(np.isfinite(residuals))
     assert np.all(np.isfinite(gradient_misfit)) and np.all(np.isfinite(value_misfit))
     assert report.physical_residuals and report.assembled_residuals
+
+
+def test_native_built_faulted_feature_has_no_assembled_residuals():
+    """A native build keeps no sparse matrix: assembled residuals are empty (COMPAT.md)."""
+    _, _, strati = _faulted_built_model()
+    assert np.all(np.isfinite(strati.evaluate_value_residuals()))
+    assert np.all(np.isfinite(strati.evaluate_gradient_cosines()))
+    assert strati.verification_report().assembled_residuals == {}
 
 
 def test_stale_fault_component_is_not_rebuilt():

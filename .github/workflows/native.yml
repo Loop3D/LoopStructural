@@ -120,6 +120,7 @@ jobs:
           python -m pip install -e .
           python -m pytest tests/fault_evaluation -q
           python -m pytest tests/native_model -q
+          python -m pytest tests/native_build -q
           LOOPSTRUCTURAL_NATIVE_MODEL=off python -m pytest tests/fault_evaluation tests/native_model -q
 
   # Build the WebAssembly package, check its size and run the browser tests.

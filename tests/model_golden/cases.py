@@ -121,7 +121,8 @@ _FUNCTIONS: Tuple[str, ...] = (
     "advanced_3_local_weights_c",
 )
 EXAMPLE_CASES: Dict[str, BuildCase] = {
-    "ex_" + f: BuildCase(
+    "ex_"
+    + f: BuildCase(
         "ex_" + f,
         _EXAMPLES + next(v for k, v in _SOURCES.items() if f.startswith(k)),
         f,
@@ -138,6 +139,7 @@ ANALYTIC_CASES: Dict[str, BuildCase] = {
         "fault_tip",
         "erosional_unconformity",
         "fold",
+        "fault_splay",
     )
 }
 
@@ -227,10 +229,7 @@ def case_tags(case: BuildCase) -> frozenset:
     data_path = directory / "data.csv"
     if data_path.exists():
         frame = pd.read_csv(data_path)
-        if (
-            (_finite(frame, "l") & _finite(frame, "u")).any()
-            or _finite(frame, "pair_id").any()
-        ):
+        if (_finite(frame, "l") & _finite(frame, "u")).any() or _finite(frame, "pair_id").any():
             tags.add("inequality")
     return frozenset(tags)
 

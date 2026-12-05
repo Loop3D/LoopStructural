@@ -84,9 +84,9 @@ def _fault_state(fault: BaseFeature) -> Hashable:
 
 def _restore_direct(feature: BaseFeature, points: np.ndarray, reverse: bool) -> np.ndarray:
     """Restore points with the native kernel if it can, else with the Python path."""
-    from . import _native_faults
+    from ..core import _native_model
 
-    native = _native_faults.restore(feature, points, reverse=reverse)
+    native = _native_model.restore_points(feature, points, reverse=reverse)
     if native is not None:
         return native
     return restore_through(points, feature.faults, reverse=reverse, owner=feature)

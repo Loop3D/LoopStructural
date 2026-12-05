@@ -5,7 +5,7 @@
   "engine": "python",
   "provenance": {
     "LoopStructural": "1.12.0",
-    "commit": "8209e4adca4dc9b9708a2103664185d46efbb365",
+    "commit": "731873a2040d23d339fbb636ffb617dbe8892fc5",
     "computer": {
       "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
       "machine": "x86_64"
@@ -17,15 +17,15 @@
     "scipy": "1.18.1",
     "threads": {
       "MKL_NUM_THREADS": null,
-      "OMP_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "4",
       "OPENBLAS_NUM_THREADS": null,
       "RAYON_NUM_THREADS": null,
       "cpu_count": 20
     }
   },
-  "reason": "regenerate: project vertices onto surface (spec 008 review)",
-  "recipe_sha256": "a653577af0523e2e5c28547c5e24f435495e9de3cf13b2aba274628d4da31a13",
-  "reference_sha256": "8dc37d10c2f309ec6c87b9d32f6ac0c2b6b680a16c0d0db6990f11bdb0f3ff4d",
+  "reason": "thresholds off grid layers, tight solver tolerance (spec 010 gate)",
+  "recipe_sha256": "2eefef0ffa2562dec20ca31d005d7b87f22bb985c49fd7f422435eef5c7775b4",
+  "reference_sha256": "f410881ad79b078101aa6c8c2ffc468ed1696316d9a7e7983f6e0ce300ee18f3",
   "schema": "LoopStructural.ModelGoldenReference",
   "source": "examples/1_basic/plot_7_fault_parameters.py",
   "tags": [

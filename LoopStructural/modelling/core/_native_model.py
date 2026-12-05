@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -30,7 +30,7 @@ from ._change_tracking import fault_objects, feature_objects, revision_of
 
 logger = getLogger(__name__)
 
-REQUIRED_NATIVE_MODEL_VERSION: int = 1
+REQUIRED_NATIVE_MODEL_VERSION: int = 2
 
 _version_warned = False
 _ERRORS = (_Unsupported, TypeError, ValueError, IndexError, KeyError, AttributeError)
@@ -65,6 +65,22 @@ class _State:
 
 def native_model_enabled(model: object) -> bool:
     """Return True if the native model can be used for a model.
+
+    A model that turns the native model off loses its state (the build of
+    ``update`` can have made it).
+    """
+    enabled = _enabled(model)
+    if not enabled and model is not None and getattr(model, "_native", None) is not None:
+        model._native = None
+    elif enabled and _block_changed(model):
+        # The block settings are part of the snapshot: copy the model again.
+        model._native = None
+        model._native_block = None
+    return enabled
+
+
+def _enabled(model: object) -> bool:
+    """Return True if the native model can be used for a model (no side effect).
 
     The per-model value ``_native_model_enabled`` has priority over the setting
     ``LoopStructuralConfig.native_model``, and this over the environment
@@ -112,17 +128,28 @@ def native_model_enabled(model: object) -> bool:
 
 
 def _native_feature_values(
-    native: object, index: int, points: np.ndarray, threads: int
+    native: object,
+    index: int,
+    points: np.ndarray,
+    threads: int,
+    sides: list[int] | None = None,
+    restored: list[bool] | None = None,
 ) -> np.ndarray:
     """Call the native values of one feature (a test can patch this function)."""
-    return native.feature_values(index, points, threads)
+    return native.feature_values(index, points, threads, sides, restored)
 
 
 def _native_feature_gradients(
-    native: object, index: int, points: np.ndarray, scale: float, threads: int
+    native: object,
+    index: int,
+    points: np.ndarray,
+    scale: float,
+    threads: int,
+    sides: list[int] | None = None,
+    restored: list[bool] | None = None,
 ) -> tuple:
     """Call the native gradients of one feature (a test can patch this function)."""
-    return native.feature_gradients(index, points, scale, threads)
+    return native.feature_gradients(index, points, scale, threads, sides, restored)
 
 
 def _native_model_ids(native: object, points: np.ndarray, threads: int) -> np.ndarray:
@@ -342,20 +369,80 @@ def _try_sync(model: object, features: list[object], old: _State | None) -> _Sta
     )
 
 
+def adopt(model: object, native: object, built: list) -> None:
+    """Make the state of a native build and set it as ``model._native``.
+
+    The entries of the built features and faults get their revision after the
+    write-back, so ``_sync`` does not copy them again.
+
+    Parameters
+    ----------
+    model : GeologicalModel
+        The model.
+    native : loop_model_core.NativeModel
+        The model that ``build_features`` returned.
+    built : list
+        A tuple (object, native index, spec dict) for each built feature or fault.
+    """
+    from ..features.fault._fault_segment import FaultSegment
+
+    old = model._native
+    epoch = current_epoch()
+    faults = dict(old.faults) if old is not None else {}
+    features = dict(old.features) if old is not None else {}
+    fault_list = list(old.fault_list) if old is not None else []
+    for obj, index, spec in built:
+        closure = tuple(sorted(_used(spec)))
+        if isinstance(obj, FaultSegment):
+            entry = _Entry(obj, index, _revision(lambda o=obj: fault_objects(o)), None, closure)
+            faults[id(obj)] = entry
+            fault_list.extend([None] * (index + 1 - len(fault_list)))
+            fault_list[index] = obj
+        else:
+            rev = _revision(lambda o=obj: feature_objects(o))
+            features[id(obj)] = _Entry(obj, index, rev, None, closure)
+    # An entry that was not built can be out of date (for example a changed profile
+    # of a fault). Keep the old epoch then, so the next evaluation syncs it.
+    if old is not None and (
+        any(e.revision != _revision(lambda e=e: fault_objects(e.obj)) for e in faults.values())
+        or any(
+            e.revision != _revision(lambda e=e: feature_objects(e.obj)) for e in features.values()
+        )
+    ):
+        epoch = old.epoch
+    model._native = _State(
+        native, epoch, features, faults, tuple(fault_list), old.groups if old is not None else ()
+    )
+
+
+def _block_settings(fb: object) -> dict:
+    """Return the block extension settings now in force."""
+    return {
+        "side_epsilon": fb.BLOCK_SIDE_EPSILON,
+        "extension": fb.BLOCK_EXTENSION,
+        "exact": fb.BLOCK_EXTENSION_EXACT,
+        "limit": fb.BLOCK_EXTENSION_LIMIT,
+        "step": fb.BLOCK_EXTENSION_STEP,
+    }
+
+
+def _block_changed(model: object) -> bool:
+    """Return True if the block settings differ from those of the native model."""
+    from ...utils import _fault_block as fb
+
+    return getattr(model, "_native_block", None) not in (None, _block_settings(fb))
+
+
 def _make_native(model: object, fb: object, fault_specs: dict, feature_specs: dict) -> object:
     """Make the first native model of a model."""
     import loop_model_core
 
     box = model.bounding_box
+    block = _block_settings(fb)
+    model._native_block = block
     spec = {
         "version": 1,
-        "block": {
-            "side_epsilon": fb.BLOCK_SIDE_EPSILON,
-            "extension": fb.BLOCK_EXTENSION,
-            "exact": fb.BLOCK_EXTENSION_EXACT,
-            "limit": fb.BLOCK_EXTENSION_LIMIT,
-            "step": fb.BLOCK_EXTENSION_STEP,
-        },
+        "block": block,
         "bounds": {
             "origin": np.asarray(box.origin, dtype=float).tolist(),
             "maximum": np.asarray(box.maximum, dtype=float).tolist(),
@@ -394,7 +481,173 @@ def _state_for(model: object, features: list[object]) -> _State:
     return state
 
 
-def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
+def _call_state(
+    state: _State, block: dict | None, restored_through: Sequence
+) -> tuple[list[int], list[bool]] | tuple[None, None]:
+    """Return the sides (007 codes) and restored flags of a call; None, None if both are free."""
+    from ...utils._fault_block import check_block, is_in
+
+    named = check_block(block) or {}
+    if not named and not restored_through:
+        return None, None
+    if any(f is None for f in state.fault_list):
+        return None, None
+    return (
+        [named.get(f.name, 2) for f in state.fault_list],
+        [is_in(f, restored_through) for f in state.fault_list],
+    )
+
+
+def restore_points(
+    feature: object,
+    points: np.ndarray,
+    *,
+    reverse: bool = False,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+) -> np.ndarray | None:
+    """Restore points through the faults of a feature with the native model.
+
+    Parameters
+    ----------
+    feature : BaseFeature
+        The feature whose faults are restored.
+    points : np.ndarray
+        Float array of shape (N, 3).
+    reverse : bool
+        Move the points forward instead of restoring them.
+    block : dict, optional
+        Fault block, see ``check_block``.
+    restored_through : sequence of FaultSegment
+        Faults whose restoration the points already have.
+
+    Returns
+    -------
+    np.ndarray or None
+        The restored points, or None if the Python path must be used.
+    """
+    model = getattr(feature, "model", None)
+    points = np.asarray(points)
+    if (
+        not getattr(feature, "faults_enabled", False)
+        or not feature.faults
+        or points.dtype.kind != "f"
+        or points.ndim != 2
+        or points.shape[1] != 3
+        or not native_model_enabled(model)
+    ):
+        return None
+    state = _state_for(model, [feature])
+    if state.features[id(feature)].index is None:
+        return None
+    return _restore(
+        state,
+        feature.faults,
+        points,
+        feature,
+        reverse=reverse,
+        block=block,
+        restored_through=restored_through,
+    )
+
+
+def _fresh_state(model: object, faults: Sequence, points: np.ndarray) -> _State | None:
+    """Return the snapshot if it holds the faults and is not older than the last change."""
+    state = getattr(model, "_native", None)
+    if (
+        not faults
+        or points.dtype.kind != "f"
+        or points.ndim != 2
+        or points.shape[1] != 3
+        or not native_model_enabled(model)
+        or state is None
+        or state.epoch != current_epoch()
+        or any(id(f) not in state.faults for f in faults)
+    ):
+        return None
+    return state
+
+
+def restore_fault_list(
+    model: object, faults: Sequence, points: np.ndarray, *, restored_through: Sequence = ()
+) -> np.ndarray | None:
+    """Restore points through a fault list with the snapshot, as ``restore_through`` does.
+
+    For a feature that is built in Python (no native index), whose faults are in the
+    snapshot. Returns None, with no sync, if the snapshot is missing, older than the last
+    change or lacks a fault: the Python path must be used.
+    """
+    points = np.asarray(points)
+    state = _fresh_state(model, faults, points)
+    if state is None:
+        return None
+    return _restore(state, faults, points, None, restored_through=restored_through)
+
+
+def restore_fault_step(
+    model: object, fault: object, points: np.ndarray, done: Sequence
+) -> np.ndarray | None:
+    """Restore points through one fault, as ``fault.apply_to_points(points, restored_through=done)``.
+
+    None if the Python path must be used (see ``restore_fault_list``).
+    """
+    points = np.asarray(points)
+    state = _fresh_state(model, [fault], points)
+    if state is None:
+        return None
+    return _restore(state, [fault], points, None, restored_through=done, chain=False)
+
+
+def _restore(
+    state: _State,
+    faults: Sequence,
+    points: np.ndarray,
+    owner: object,
+    *,
+    reverse: bool = False,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+    chain: bool = True,
+) -> np.ndarray | None:
+    from ...utils._fault_block import is_in, restore_order
+
+    if any(f is None for f in state.fault_list):
+        return None
+    index = {id(f): i for i, f in enumerate(state.fault_list)}
+    # chain False: exactly these faults, without the faults that cut them
+    ordered = restore_order(faults, reverse=reverse, owner=owner) if chain else faults
+    order = [index.get(id(f)) for f in ordered if not is_in(f, restored_through)]
+    sides, restored = _call_state(state, block, restored_through)
+    if sides is None:
+        sides, restored = [2] * len(index), [False] * len(index)
+    done = {i for i, flag in enumerate(restored) if flag}
+    for i in order:
+        if i is None:
+            return None
+        fault = state.fault_list[i]
+        cutters = [index.get(id(c)) for c in restore_order(fault[0].faults, owner=fault[0])]
+        # A cutter that is not restored at the turn of its fault needs the Python path.
+        if not all(c in done for c in cutters):
+            return None
+        done.add(i)
+    return state.native.restore(
+        order,
+        np.ascontiguousarray(points, dtype=float),
+        bool(reverse),
+        sides,
+        restored,
+        native_threads(),
+    )
+
+
+def feature_value(
+    feature: object,
+    points: np.ndarray,
+    *,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+    ignore_regions: bool = False,
+) -> np.ndarray | None:
     """Evaluate a feature with the native model.
 
     Parameters
@@ -403,6 +656,12 @@ def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
         The feature.
     points : np.ndarray
         Array of shape (N, 3).
+    block : dict, optional
+        Fault block, see ``check_block``.
+    restored_through : sequence of FaultSegment
+        Faults whose restoration the points already have.
+    ignore_regions : bool
+        The native model always applies the regions: True gives None for a feature with regions.
 
     Returns
     -------
@@ -410,21 +669,32 @@ def feature_value(feature: object, points: np.ndarray) -> np.ndarray | None:
         The values, or None if the Python path must be used.
     """
     model = feature.model
-    if not native_model_enabled(model):
+    if (ignore_regions and feature.regions) or not native_model_enabled(model):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]
     if entry.index is None:
         return None
+    sides, restored = _call_state(state, block, restored_through)
     return _native_feature_values(
         state.native,
         entry.index,
         np.ascontiguousarray(points, dtype=float),
         native_threads(),
+        sides,
+        restored,
     )
 
 
-def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.ndarray | None:
+def feature_gradient(
+    feature: object,
+    points: np.ndarray,
+    scale: float,
+    *,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+    ignore_regions: bool = False,
+) -> np.ndarray | None:
     """Evaluate the gradient of a feature with the native model.
 
     Parameters
@@ -435,6 +705,12 @@ def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.nd
         Array of shape (N, 3).
     scale : float
         Size of the tetrahedron.
+    block : dict, optional
+        Fault block, see ``check_block``.
+    restored_through : sequence of FaultSegment
+        Faults whose restoration the points already have.
+    ignore_regions : bool
+        The native model always applies the regions: True gives None for a feature with regions.
 
     Returns
     -------
@@ -442,18 +718,25 @@ def feature_gradient(feature: object, points: np.ndarray, scale: float) -> np.nd
         The gradients, or None if the Python path must be used.
     """
     model = feature.model
-    if not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
+    if (
+        (ignore_regions and feature.regions)
+        or not (np.isfinite(scale) and scale > 0)
+        or not native_model_enabled(model)
+    ):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]
     if entry.index is None:
         return None
+    sides, restored = _call_state(state, block, restored_through)
     grads, count = _native_feature_gradients(
         state.native,
         entry.index,
         np.ascontiguousarray(points, dtype=float),
         float(scale),
         native_threads(),
+        sides,
+        restored,
     )
     if count > 0:
         logger.warning(f"{count} points are too close to a fault. Refining the tetrahedron")

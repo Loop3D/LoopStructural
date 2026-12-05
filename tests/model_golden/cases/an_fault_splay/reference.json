@@ -1,0 +1,36 @@
+{
+  "box_size": 1000.0,
+  "case": "an_fault_splay",
+  "data_sha256": "fd22353e31c1ead758718c729f35b7d10bcfd5fc40004ef305236d9c98580e35",
+  "engine": "python",
+  "provenance": {
+    "LoopStructural": "1.12.0",
+    "commit": "9ea3f3a67d2d40bc77ae11ce3e0766d35c57522d",
+    "computer": {
+      "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+      "machine": "x86_64"
+    },
+    "dirty": true,
+    "numpy": "2.5.5",
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "threads": {
+      "MKL_NUM_THREADS": "4",
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "RAYON_NUM_THREADS": null,
+      "cpu_count": 20
+    }
+  },
+  "reason": "an_fault_splay redesign (spec 010 T018): fault_b nelements 10000 (conditioning), splay junction moved to y=380 (no outlier surface vertex at the triple junction), converged solves tol 1e-10 rtol 1e-12",
+  "recipe_sha256": "e4342cf65ea05c33194d483c95a30196a0eb96cabfd28588f4944fdaeaea0883",
+  "reference_sha256": "ae575e2c428c6803a6e0138f1f324ef8386e4a54726aa7a4882f917310e47988",
+  "schema": "LoopStructural.ModelGoldenReference",
+  "source": "analytic",
+  "tags": [
+    "fault",
+    "splay"
+  ],
+  "version": 1
+}

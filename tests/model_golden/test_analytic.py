@@ -18,6 +18,7 @@ NAMES = [
     "fault_tip",
     "erosional_unconformity",
     "fold",
+    "fault_splay",
 ]
 
 
@@ -27,17 +28,15 @@ def test_analytic_checks(name):
     model = analytic.make_model(name)
     model.update()
     for item in analytic.check(name, model):
-        assert item.error <= item.tolerance, (
-            f"{name}: {item.name} error {item.error} tolerance {item.tolerance}"
-        )
+        assert (
+            item.error <= item.tolerance
+        ), f"{name}: {item.name} error {item.error} tolerance {item.tolerance}"
 
 
 @pytest.mark.parametrize("name", NAMES)
 def test_analytic_reference(name):
     """The reference and python engines agree on each analytic case."""
-    report = compare_engines(
-        "reference", "python", tier="re-solve", cases=["an_" + name]
-    )
+    report = compare_engines("reference", "python", tier="re-solve", cases=["an_" + name])
     assert report.passed, report.summary()
 
 

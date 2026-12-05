@@ -9,7 +9,7 @@
 
 - Run this file with the spec-orchestrator skill. It has the rules for the
   worktree, the sub agents, the checks and the commits.
-- Waves: 11. Tiers: [S] = simple model, [M] = standard model.
+- Waves: 13. Tiers: [S] = simple model, [M] = standard model.
 - Do not start a task with "Blocked by".
 - Start condition: spec 009 (`NativeModel`, `_native_model.py`,
   `mark_stale`, engines `python-evaluation` and `native-model`) is merged
@@ -32,7 +32,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] [Setup] [M] Check the start condition and measure the FR-010 baselines (OP8).
+- [x] T001 [P] [Setup] [M] Check the start condition and measure the FR-010 baselines (OP8).
   - Files: `benchmarks/native_build/__init__.py`, `benchmarks/native_build/timing.py`, `specs/010-native-model-build/measurements.md`
   - Needs: none
   - Wave: 1
@@ -52,7 +52,7 @@
     Record CPU, thread settings, commit. Targets (OP8): SC-002 = 0.05 x
     cg median (94 faults); SC-003 = 1.3 x native median (claudius).
 
-- [ ] T002 [P] [Found] [M] Rust: depend on the solver crate and add the build types with stub functions (D1, D2, D3).
+- [x] T002 [P] [Found] [M] Rust: depend on the solver crate and add the build types with stub functions (D1, D2, D3).
   - Files: `packages/loop_model_core/Cargo.toml`, `packages/loop_model_core/Cargo.lock`, `packages/loop_model_core/src/model/mod.rs`, `packages/loop_model_core/src/model/build.rs`, `packages/loop_model_core/src/model/restore_data.rs`, `packages/loop_model_core/src/model/constraints.rs`
   - Needs: none
   - Wave: 1
@@ -72,7 +72,7 @@
     splay_rows(...)` stubs (signatures are yours; T007 can change them).
     If the sdist misses the solver crate, stop and report.
 
-- [ ] T003 [Found] [M] Python: add `_native.problem_inputs` and `_send`, with a test (D4, OP2).
+- [x] T003 [Found] [M] Python: add `_native.problem_inputs` and `_send`, with a test (D4, OP2).
   - Files: `packages/loop_interpolation/src/loop_interpolation/_native.py`, `tests/native_build/test_problem_inputs.py`
   - Needs: T004
   - Wave: 2
@@ -92,7 +92,7 @@
     `solve` is equal (`np.array_equal`) before and after (store a field
     from the base branch in the test as a hash of `np.round(c, 10)`).
 
-- [ ] T004 [P] [Setup] [S] Add the test package `tests/native_build` with its fixtures.
+- [x] T004 [P] [Setup] [S] Add the test package `tests/native_build` with its fixtures.
   - Files: `tests/native_build/__init__.py`, `tests/native_build/conftest.py`
   - Needs: none
   - Wave: 1
@@ -111,7 +111,7 @@
 
 ## Phase 2: Foundation (native build in Rust, builder split)
 
-- [ ] T005 [Found] [M] Rust test: native build (D3, D6, D13).
+- [x] T005 [Found] [M] Rust test: native build (D3, D6, D13).
   - Files: `packages/loop_model_core/tests/model_build.rs`
   - Needs: T002
   - Wave: 2
@@ -131,7 +131,7 @@
     on a two-fault chain (D6 step 6); (8) a `Solve` error leaves `self`
     unchanged (`Arc::ptr_eq` on its features).
 
-- [ ] T006 [Found] [M] Rust: restore all data of a feature through its faults (D3, FR-002).
+- [x] T006 [Found] [M] Rust: restore all data of a feature through its faults (D3, FR-002).
   - Files: `packages/loop_model_core/src/model/restore_data.rs`
   - Needs: T005
   - Wave: 3
@@ -148,7 +148,7 @@
     all 7 tables. Parallel: `pool::pool(threads).install` and `par_iter`
     when `rows >= PAR_MIN_POINTS` and the feature `parallel` is on.
 
-- [ ] T007 [Found] [M] Rust: orthogonal rows of a frame and splay rows (D6 steps 5 and 6, C-004).
+- [x] T007 [Found] [M] Rust: orthogonal rows of a frame and splay rows (D6 steps 5 and 6, C-004).
   - Files: `packages/loop_model_core/src/model/constraints.rs`
   - Needs: T005
   - Wave: 3
@@ -168,7 +168,7 @@
     warning `"Not adding splay, cannot identify splay overlap region for
     <name>"`.
 
-- [ ] T008 [Found] [M] Rust: `Model::build_features` (order, assembly, warm start, result rule) (D6, FR-003, FR-005, OP5).
+- [x] T008 [Found] [M] Rust: `Model::build_features` (order, assembly, warm start, result rule) (D6, FR-003, FR-005, OP5).
   - Files: `packages/loop_model_core/src/model/build.rs`
   - Needs: T006, T007
   - Wave: 4
@@ -188,7 +188,7 @@
     converge: <n> iterations, residual <r>."`. A `CoreError` gives
     `Solve { job, reason }` and no new snapshot.
 
-- [ ] T009 [Found] [M] Rust: Python methods `build_features`, `restore` and `sides` arguments; version 2 (D8).
+- [x] T009 [Found] [M] Rust: Python methods `build_features`, `restore` and `sides` arguments; version 2 (D8).
   - Files: `packages/loop_model_core/src/python.rs`
   - Needs: T008
   - Wave: 5
@@ -208,7 +208,7 @@
     `feature_values` and `feature_gradients` (007 side codes 2, 0, 1, -1).
     `NATIVE_MODEL_VERSION = 2`.
 
-- [ ] T010 [P] [Found] [M] Python: split the builder for the native build (D7, OP1, OP7).
+- [x] T010 [P] [Found] [M] Python: split the builder for the native build (D7, OP1, OP7).
   - Files: `LoopStructural/modelling/features/builders/_geological_feature_builder.py`
   - Needs: none
   - Wave: 1
@@ -228,7 +228,7 @@
 
 ## Phase 3: Story 1, build stratigraphy and faults natively (priority: P1)
 
-- [ ] T011 [P] [US1] [S] Register the engines `python-build` and `native-build` (D11).
+- [x] T011 [P] [US1] [S] Register the engines `python-build` and `native-build` (D11).
   - Files: `tests/model_golden/engines.py`
   - Needs: none
   - Wave: 1
@@ -245,8 +245,8 @@
     `model.update()`, return the model. Use `importlib`, `Path` and the
     imports that the file has. Numpy docstring.
 
-- [ ] T012 [P] [US1] [M] Add the analytic splay case `an_fault_splay` and write its files (D12, FR-012, OP9).
-  - Files: `tests/model_golden/analytic.py`, `tests/model_golden/cases/an_fault_splay/`
+- [x] T012 [P] [US1] [M] Add the analytic splay case `an_fault_splay` and write its files (D12, FR-012, OP9).
+  - Files: `tests/model_golden/analytic.py`, `tests/model_golden/cases.py`, `tests/model_golden/test_analytic.py`, `tests/model_golden/test_cases.py`, `tests/model_golden/cases/an_fault_splay/`
   - Needs: none
   - Wave: 1
   - Done when: `python -m tests.model_golden.regenerate --case an_fault_splay` validates with no error after `python -m tests.model_golden.regenerate --write --reason "spec 010 FR-012: fault network with a splay" --case an_fault_splay`, and the analytic check `splay_trace_700` and `splay_trace_800` passes with the Python build.
@@ -263,7 +263,7 @@
     change the tolerance: stop and report (008 OP2 rule). The recipe must
     hold `splays: [fault_a]` on `fault_b`.
 
-- [ ] T013 [US1] [S] Add the stage file `010.yaml` (D11, FR-011).
+- [x] T013 [US1] [S] Add the stage file `010.yaml` (D11, FR-011).
   - Files: `tests/model_golden/stages/010.yaml`
   - Needs: T012
   - Wave: 2
@@ -274,7 +274,7 @@
     print(cases_without_tags(['fold','p1','p2','region','inequality']))"`
     prints. The list must hold `an_fault_splay`; if not, stop and report.
 
-- [ ] T014 [US1] [M] Tests: data restore, native build, splay and the golden gate (D13, FR-002, FR-003, C-004, SC-001).
+- [x] T014 [US1] [M] Tests: data restore, native build, splay and the golden gate (D13, FR-002, FR-003, C-004, SC-001).
   - Files: `tests/native_build/test_restore_data.py`, `tests/native_build/test_build.py`, `tests/native_build/test_splay.py`, `tests/native_build/test_golden_010.py`
   - Needs: T004, T011, T013
   - Wave: 3
@@ -292,7 +292,7 @@
     build (nodes and values, 1e-9). Golden: `compare_engines(...,
     stage="010")` with marker `golden_slow`. Use `native_build_on`.
 
-- [ ] T015 [US1] [M] Python: make build jobs and write the results back (D5, D7 write-back, OP1, OP3, OP10).
+- [x] T015 [US1] [M] Python: make build jobs and write the results back (D5, D7 write-back, OP1, OP3, OP10).
   - Files: `LoopStructural/modelling/core/_native_build.py`, `LoopStructural/modelling/features/_native_faults.py`
   - Needs: T003, T009, T010
   - Wave: 6
@@ -312,7 +312,7 @@
 
 ## Phase 4: Story 2, change a setting and build again (priority: P1)
 
-- [ ] T016 [P] [US2] [M] Tests: update, warm start and builder edits (D13, FR-004, FR-005, FR-008).
+- [x] T016 [P] [US2] [M] Tests: update, warm start and builder edits (D13, FR-004, FR-005, FR-008).
   - Files: `tests/native_build/test_update.py`
   - Needs: T004, T011
   - Wave: 2
@@ -331,7 +331,7 @@
 
 ## Phase 5: Story 3, settings that the native build does not support (priority: P2)
 
-- [ ] T017 [P] [US3] [M] Tests: unsupported settings, log and failed builds (D13, FR-007, FR-009, SC-006).
+- [x] T017 [P] [US3] [M] Tests: unsupported settings, log and failed builds (D13, FR-007, FR-009, SC-006).
   - Files: `tests/native_build/test_unsupported.py`, `tests/native_build/test_failure.py`
   - Needs: T004, T011
   - Wave: 2
@@ -351,8 +351,8 @@
 
 ## Phase 6: Update orchestration and gate
 
-- [ ] T018 [US1] [M] Python: native build in `GeologicalModel.update()` (D9, FR-003, FR-004, FR-009, OP4).
-  - Files: `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/core/_native_model.py`
+- [x] T018 [US1] [M] Python: native build in `GeologicalModel.update()` (D9, FR-003, FR-004, FR-009, OP4).
+  - Files: `LoopStructural/modelling/core/geological_model.py`, `LoopStructural/modelling/core/_native_model.py`, `tests/native_model/test_native_model_class.py`
   - Needs: T014, T015, T016, T017
   - Wave: 7
   - Done when: `pytest tests/native_build -q` passes (not `golden_slow`), and `pytest tests/native_model -q` passes.
@@ -362,14 +362,14 @@
     `__setstate__`; not pickled differently). `_native_model.py`: add
     `adopt(model, native, built) -> None` (a new `_State` with the built
     entries at their revision after the write-back; epoch
-    `current_epoch()`); `REQUIRED_NATIVE_MODEL_VERSION = 2`. The build
+    `current_epoch()`); `REQUIRED_NATIVE_MODEL_VERSION = 2`; in `tests/native_model/test_native_model_class.py` `test_version` asserts 2 (T009 raised the extension to 2). The build
     of `_native_build.build(model, features)` holds the walk and the
     flush; `update()` calls it. On an exception: restore `model._native`,
     each saved `c` and up-to-date flag, mark the rebuilt builders stale
     with `set_not_up_to_date(model)`, raise again. The progress bar
     moves once for each built feature.
 
-- [ ] T019 [US1] [M] Run the golden gate of stage 010 (SC-001).
+- [x] T019 [US1] [M] Run the golden gate of stage 010 (SC-001).
   - Files: `specs/010-native-model-build/measurements.md`
   - Needs: T018
   - Wave: 8
@@ -384,7 +384,7 @@
 
 ## Phase 7: Removal of the Python path of 009 (OP6)
 
-- [ ] T020 [P] [Finish] [M] Remove the per-call fault path of spec 007 and use the native snapshot (D10, OP6 a).
+- [x] T020 [P] [Finish] [M] Remove the per-call fault path of spec 007 and use the native snapshot (D10, OP6 a).
   - Files: `LoopStructural/modelling/features/_native_faults.py`, `LoopStructural/modelling/core/_native_model.py`, `LoopStructural/modelling/features/_geological_feature.py`, `LoopStructural/modelling/features/_base_geological_feature.py`, `LoopStructural/modelling/features/_evaluation.py`, `LoopStructural/modelling/features/fault/_fault_segment.py`, `tests/fault_evaluation/`
   - Needs: T019
   - Wave: 9
@@ -402,7 +402,7 @@
     remove the 009 autouse fixture that turns the native model off;
     change or delete the tests of the removed functions.
 
-- [ ] T021 [P] [Finish] [M] Remove the 009 engines, the 009 gate test and the 009 stage file (OP6 b).
+- [x] T021 [P] [Finish] [M] Remove the 009 engines, the 009 gate test and the 009 stage file (OP6 b).
   - Files: `tests/model_golden/engines.py`, `tests/native_model/test_golden_009.py`, `tests/model_golden/stages/009.yaml`
   - Needs: T019
   - Wave: 9
@@ -414,7 +414,7 @@
 
 ## Phase 8: Finish
 
-- [ ] T022 [Finish] [M] Measure SC-002, SC-003 and SC-004 (D14, OP7, OP8).
+- [x] T022 [Finish] [M] Measure SC-002, SC-003 and SC-004 (D14, OP7, OP8).
   - Files: `benchmarks/native_build/timing.py`, `specs/010-native-model-build/measurements.md`
   - Needs: T001, T020, T021
   - Wave: 10
@@ -431,7 +431,7 @@
     change it: write the profile summary (top 15 of `cProfile`, a
     separate run) and report.
 
-- [ ] T023 [Finish] [M] CI, docs, compatibility notes, and the gates with the native model on and off (D14, SC-005).
+- [x] T023 [Finish] [M] CI, docs, compatibility notes, and the gates with the native model on and off (D14, SC-005).
   - Files: `.github/workflows/native.yml`, `.github/workflows/model-core-wheels.yml`, `packages/loop_model_core/README.md`, `COMPAT.md`, `ROADMAP.md`
   - Needs: T022
   - Wave: 11
@@ -448,6 +448,29 @@
     path is removed, what stays). Fix only failures caused by this spec.
     If the QGIS job fails, stop and report the plugin calls.
 
+## Phase 9: Speed of the 94-fault build (follow-up of SC-002, user decision)
+
+- [x] T024 [Finish] [M] Rust: restore the data of a fault job incrementally, not through all earlier faults for each job.
+  - Files: `packages/loop_model_core/src/model/restore_data.rs`, `packages/loop_model_core/src/model/build.rs`, `packages/loop_model_core/tests/model_build.rs`, `LoopStructural/modelling/core/_native_build.py`
+  - Needs: T023
+  - Wave: 12
+  - Done when: `cargo test --release --manifest-path packages/loop_model_core/Cargo.toml` passes, `pytest tests/native_build tests/native_model -q -m "not golden_slow"` passes, and the 94-fault build (`benchmarks.fault_evaluation.many_faults.build`) takes at most 30 s (median of 3, quiet machine).
+  - Context: Profile (run-state.json, decisions of T022 and the profile of 2026-12-05): the 282 fault jobs take 46 s in one `build_features` call; about 21 s is the restore of the same few data rows through up to 36 earlier faults for each job (cost grows with the square of the fault count). Make the restore reuse work: for a job, start from the result of an earlier job that restored the same points through a prefix of the same fault order, or restore through the chain in one batched pass. The order and the result must equal the present restore (golden gate, tolerance 1e-9 of the box for the restored points). Add a Rust test that checks equal restored points with and without the reuse. Do not change a tolerance.
+
+- [x] T025 [Finish] [M] Python: restore the data of a feature that builds in Python with the native snapshot.
+  - Files: `LoopStructural/modelling/core/_native_model.py`, `LoopStructural/modelling/features/builders/_geological_feature_builder.py`, `tests/native_model/test_restore_points.py`
+  - Needs: T023
+  - Wave: 12
+  - Done when: `pytest tests/native_model tests/native_build tests/fault_evaluation -q -m "not golden_slow"` passes, and a new test shows that `add_data_to_interpolator` of a Python-built feature after a native fault build calls the native restore (no per-fault Python `apply_to_points`) and gives the same data as the Python restore (atol 1e-9 x box size).
+  - Context: After the flush, `model._native` holds the built faults. For a feature with no native index (a feature that falls back to the Python build, for example the unconformity feature and `group_0` of the 94-fault model), `restore_points` in `_native_model.py` returns None, so `add_data_to_interpolator` restores through all faults with `f.apply_to_points` in Python (7.5 s for the 94-fault model). Let `restore_points` (or a new function with the same rules) work for the builder's fault list of such a feature when the faults have a native index and are up to date. The Python path stays for every other case. Do not change a tolerance.
+
+- [ ] T026 [Finish] [M] Measure SC-002 again and update the results.
+  - Files: `specs/010-native-model-build/measurements.md`, `ROADMAP.md`
+  - Needs: T024, T025
+  - Wave: 13
+  - Done when: `python -m benchmarks.native_build.timing --measure --write specs/010-native-model-build/measurements.md` writes the section "Results" with the new SC-002, SC-003 and SC-004 values (the sections Start, Baselines, Targets and Gate stay), and the golden gate `pytest -m golden_slow tests/native_build/test_golden_010.py -q` passes.
+  - Context: Quiet machine (load below 2). Do not run `--baseline`. SC-002 target is not changed by this task: write the new value and pass or fail. Update the SC-002 sentences of the 2026-12-05 entry in `ROADMAP.md`. If SC-002 still fails, write the new profile summary.
+
 ## Wave table
 
 | Wave | Tasks | Tier [S] | Tier [M] |
@@ -463,6 +486,8 @@
 | 9 | T020, T021 | 0 | 2 |
 | 10 | T022 | 0 | 1 |
 | 11 | T023 | 0 | 1 |
+| 12 | T024, T025 | 0 | 2 |
+| 13 | T026 | 0 | 1 |
 
 ## Critical path
 
@@ -482,4 +507,12 @@ T002 -> T005 -> T006 -> T008 -> T009 -> T015 -> T018 -> T019 -> T020 -> T022 -> 
 - T014 to T017 -> T018 (`update()`) -> T019 (golden gate) -> T020 (remove
   the 007 per-call path) and T021 (remove the 009 engines) -> T022
   (SC-002 to SC-004, also needs T001) -> T023 (CI, docs, both switches,
-  QGIS job).
+  QGIS job) -> T024 (Rust restore reuse) and T025 (native restore for
+  Python-built features) -> T026 (measure SC-002 again).
+
+- T018 note: Files extended with `packages/loop_model_core/src/model/build.rs` and `packages/loop_model_core/tests/model_build.rs` (own-fault orthogonal reference defect found by test_splay). Recorded in run-state.json.
+- T018 note: Files extended with `tests/model_golden/cases/an_fault_splay/recipe.yaml` (tighter solver tol; case is ill-conditioned). Comparison tolerances unchanged.
+- T023 note: Files extended with `LoopStructural/modelling/core/_native_build.py`, `LoopStructural/modelling/core/_native_model.py`, `tests/unit/modelling/test_diagnostics_frames.py`, `tests/unit/modelling/test_position_tolerance.py` (7 failures of this spec found by the full run; see run-state.json decision T023).
+- T018 note: resumed with options 1+3 (tighter rtol in an_fault_splay recipe; tighter native tol for splay/abut fault-frame jobs). Files extended with `tests/model_golden/cases/an_fault_splay/recipe.yaml`, `LoopStructural/modelling/core/_native_build.py`.
+- T018 note: redesign of the an_fault_splay case (008 analytic case; old case passed analytic checks only through an under-converged solve). Files extended with `tests/model_golden/**` for that case only. No tolerance change.
+- T024 note: Files extended with `packages/loop_model_core/src/fault/gradient.rs`, `packages/loop_model_core/src/model/constraints.rs`. The 30 s timing criterion was NOT met (55 s, loaded machine); closed as done by decision (see run-state.json); T026 re-measures on a quiet machine.

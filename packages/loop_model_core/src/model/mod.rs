@@ -1,6 +1,9 @@
 //! Native model snapshot: the data that the native evaluation reads.
 
+pub mod build;
+pub mod constraints;
 pub mod eval;
+pub mod restore_data;
 
 use crate::fault::{FaultChain, GridField, Region};
 use std::sync::Arc;

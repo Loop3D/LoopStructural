@@ -19,9 +19,17 @@ model:
     name: fault
     profile: {type: BaseFault}
     regions: []
-    settings: {fault_buffer: 0.2, fault_dip: 90, fault_dip_anisotropy: 0.0, 
-        fault_trace_anisotropy: 0.0, force_mesh_geometry: false, 
-        interpolatortype: FDI, nelements: 2000, points: false}
+    settings:
+      fault_buffer: 0.2
+      fault_dip: 90
+      fault_dip_anisotropy: 0.0
+      fault_trace_anisotropy: 0.0
+      force_mesh_geometry: false
+      interpolatortype: FDI
+      nelements: 2000
+      points: false
+      solver_kwargs: {rtol: 1e-12}
+      tol: 1e-10
     splays: []
     steps: 10
   - cut_by: []
@@ -29,15 +37,21 @@ model:
     kind: foliation
     name: strati
     regions: []
-    settings: {cpw: 1.0, interpolatortype: FDI, nelements: 10000, npw: 1.0, 
-        regularisation: 1.0, tol: 1e-06}
+    settings:
+      cpw: 1.0
+      interpolatortype: FDI
+      nelements: 10000
+      npw: 1.0
+      regularisation: 1.0
+      solver_kwargs: {rtol: 1e-12}
+      tol: 1e-10
   position_tolerance: null
   stratigraphic_column:
     elements:
     - {colour: grey, id: 0, max_value: 0, min_value: -.inf, name: Basement, 
-        thickness: .inf, uuid: de6000b2-3219-4dad-aecc-50cbd3b6e835}
+        thickness: .inf, uuid: 15275cdf-00e5-4bbc-bdae-e1d48a7cf466}
     - {name: Base Unconformity, unconformity_type: erode, uuid: 
-        d846914e-6c32-4fe2-9582-7cb97b0c9d86}
+        69ce714e-719c-4cff-a1df-189c91e9846c}
     group_mapping: {}
   unconformities: []
 schema: LoopStructural.GeologicalModelRecipe

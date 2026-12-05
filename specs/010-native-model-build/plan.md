@@ -36,7 +36,7 @@ blocks a task. The maintainer can change a default before the task starts.
 
 ## Answers
 
-(empty)
+User instruction: do not stop to ask. All open points OP1 to OP10 use the defaults of the table above. Python on this host is `python3`.
 
 ## Summary
 
@@ -548,7 +548,10 @@ and the jobs of coordinates 0, 1 and 2.
    restored, jumping, scale, threads)` (no region mask:
    `ignore_regions=True`); keep the rows with a finite, non-zero gradient;
    unit vector; `to_local_vector`; `add_tangent(points_local, vectors,
-   [weight; n])`. Excluded count: `("orthogonal", n)`.
+   [weight; n])`. Excluded count: `("orthogonal", n)`. With no cutters the
+   reference gradient is the analytic grid gradient (as
+   `GeologicalFeature.evaluate_gradient`); with cutters it is the tetrahedron
+   gradient.
 6. Splay rows (`constraints.rs`, port of `default_splay_region` and
    `install_equality_constraints`): `ext[i] = chain.frame_value(host, 2,
    s_i)` and `surf[i] = chain.frame_value(host, 0, s_i)` at the surface

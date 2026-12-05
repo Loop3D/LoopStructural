@@ -39,7 +39,9 @@ def compare_models(a, b, rtol_box=1e-8):
     for fa, fb in zip(a.features, b.features):
         with evaluation_scope(a):
             check(fa.name, fa.evaluate_value(xyz), a.evaluate_feature_value(fa.name, xyz))
-        check(fa.name, a.evaluate_feature_value(fa.name, xyz), b.evaluate_feature_value(fb.name, xyz))
+        check(
+            fa.name, a.evaluate_feature_value(fa.name, xyz), b.evaluate_feature_value(fb.name, xyz)
+        )
         if isinstance(fa, StructuralFrame):
             for i in range(3):
                 with evaluation_scope(a):
@@ -127,11 +129,13 @@ _UNCONFORMITY_DATA = pd.DataFrame(
 
 
 def basic_6_unconformities_and_faults(
-    displacement=50, minor_axis=300, major_axis=500, intermediate_axis=300
+    displacement=50, minor_axis=300, major_axis=500, intermediate_axis=300, tight=False,
+    series1=2.0,
 ):
+    kw = _TIGHT if tight else {}
     model = GeologicalModel(np.zeros(3), np.array([1000, 1000, 200]))
     model.data = _UNCONFORMITY_DATA
-    model.create_and_add_foliation("strati2", buffer=0.0)
+    model.create_and_add_foliation("strati2", buffer=0.0, **kw)
     model.add_unconformity(model["strati2"], 0)
     model.create_and_add_fault(
         "fault",
@@ -140,15 +144,16 @@ def basic_6_unconformities_and_faults(
         major_axis=major_axis,
         intermediate_axis=intermediate_axis,
         fault_center=[700, 500, 0],
+        **kw,
     )
-    model.create_and_add_foliation("strati", buffer=0.0)
+    model.create_and_add_foliation("strati", buffer=0.0, **kw)
     model.add_unconformity(model["strati"], 0)
-    model.create_and_add_foliation("strati3", buffer=0.0)
-    model.create_and_add_foliation("nconf", buffer=0.0)
+    model.create_and_add_foliation("strati3", buffer=0.0, **kw)
+    model.create_and_add_foliation("nconf", buffer=0.0, **kw)
     model.add_onlap_unconformity(model["nconf"], 0)
-    model.create_and_add_foliation("strati4")
+    model.create_and_add_foliation("strati4", **kw)
     column = model.stratigraphic_column
-    column.add_unit("series1", thickness=2.0, id=0, colour="red")
+    column.add_unit("series1", thickness=series1, id=0, colour="red")
     column.add_unit("series2", thickness=3.0, id=1, colour="red")
     column.add_unit("series3", thickness=5.0, id=2, colour="red")
     column.add_unconformity(name="strati2_unconformity")
@@ -176,7 +181,10 @@ def basic_7_fault_parameters_c():
 
 
 def basic_7_fault_parameters_d():
-    return basic_6_unconformities_and_faults(displacement=50, minor_axis=500)
+    # thresholds 2.5/5.5/10.5 stay off the z-layers (step 4) of the gate grid
+    return basic_6_unconformities_and_faults(
+        displacement=50, minor_axis=500, tight=True, series1=2.5
+    )
 
 
 # ---------------------------------------------------------------- 2_fold
@@ -267,6 +275,10 @@ def fold_3_p2_fold():
 # ---------------------------------------------------------------- 3_fault
 
 
+# Tight solver tolerances for cases whose gap between engines is solver convergence (spec 010 T019).
+_TIGHT = {"tol": 1e-10, "solver_kwargs": {"rtol": 1e-12}}
+
+
 def fault_1_fault_only():
     from LoopStructural.datasets import load_intrusion
 
@@ -284,8 +296,8 @@ def fault_1_faulted_intrusion():
     data, bb = load_intrusion()
     model = GeologicalModel(bb[0, :], bb[1, :])
     model.data = data
-    model.create_and_add_fault("fault", 400, nelements=2000)
-    model.create_and_add_foliation("strati")
+    model.create_and_add_fault("fault", 400, nelements=2000, **_TIGHT)
+    model.create_and_add_foliation("strati", **_TIGHT)
     model.update()
     return model
 
@@ -395,7 +407,7 @@ def fault_4_minor_axis_6():
 # ------------------------------------------------------------- 4_advanced
 
 
-def _map_processor(with_faults):
+def _map_processor(with_faults, tight=False):
     from LoopStructural.datasets import load_geological_map_data
     from LoopStructural.modelling import ProcessInputData
 
@@ -427,6 +439,11 @@ def _map_processor(with_faults):
         )
     processor = ProcessInputData(**kwargs)
     processor.foliation_properties["supergroup_0"] = {"regularisation": 1.0}
+    if tight:
+        processor.foliation_properties["supergroup_0"].update(_TIGHT)
+        props = processor.fault_properties
+        props["tol"] = _TIGHT["tol"]
+        props["solver_kwargs"] = [_TIGHT["solver_kwargs"]] * len(props)
     return processor
 
 
@@ -446,7 +463,7 @@ def advanced_1_map_foliation():
 
 
 def advanced_1_map_with_faults():
-    model = GeologicalModel.from_processor(_map_processor(True))
+    model = GeologicalModel.from_processor(_map_processor(True, tight=True))
     model.update()
     return model
 
@@ -470,7 +487,7 @@ def advanced_3_local_weights_a():
 
 
 def advanced_3_local_weights_b():
-    return _local_weights(interpolatortype="FDI", cpw=10.0, npw=1.0, regularisation=1.0)
+    return _local_weights(interpolatortype="FDI", cpw=10.0, npw=1.0, regularisation=1.0, **_TIGHT)
 
 
 def advanced_3_local_weights_c():

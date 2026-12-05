@@ -37,6 +37,36 @@ pub fn feature_gradient_threads(
     scale: f64,
     threads: usize,
 ) -> (Vec<[f64; 3]>, usize) {
+    let prep = prepare_gradient(
+        chain, points, order, sides, restored, jumping, scale, threads,
+    );
+    (finish_gradient(field, &prep, threads), prep.count)
+}
+
+/// The part of a gradient that does not read the field: the tetrahedra of the points, the
+/// points with no usable tetrahedron, and the corners restored through the order.
+#[derive(Debug, Clone)]
+pub struct PreparedGradient {
+    tets: Vec<Tet>,
+    bad: Vec<bool>,
+    /// Restored corners of each tetrahedron; unset (zero) where `bad`.
+    restored: Vec<Tet>,
+    /// The number of points refined at least once.
+    pub count: usize,
+}
+
+/// Find the tetrahedra of `points` and restore their corners through `order`.
+#[allow(clippy::too_many_arguments)]
+pub fn prepare_gradient(
+    chain: &FaultChain,
+    points: &[[f64; 3]],
+    order: &[usize],
+    sides: &[Side],
+    restored: &[bool],
+    jumping: &[bool],
+    scale: f64,
+    threads: usize,
+) -> PreparedGradient {
     let mut tets: Vec<Tet> = points.iter().map(|&p| tetrahedron(p, scale)).collect();
     let mut active: Vec<usize> = (0..points.len()).collect();
     active = straddling(chain, jumping, sides, &tets, &active, threads);
@@ -56,16 +86,33 @@ pub fn feature_gradient_threads(
     for &i in &active {
         bad[i] = true;
     }
-    let grads = map(&tets, threads, |i, t| {
+    let restored = map(&tets, threads, |i, t| {
         if bad[i] {
+            return [[0.0; 3]; 4];
+        }
+        std::array::from_fn(|c| chain.restore(order, t[c], false, sides, restored))
+    });
+    PreparedGradient {
+        tets,
+        bad,
+        restored,
+        count,
+    }
+}
+
+/// The gradient of `field` at the points of `prep`; NaN where the tetrahedron is bad.
+pub fn finish_gradient(
+    field: &GridField,
+    prep: &PreparedGradient,
+    threads: usize,
+) -> Vec<[f64; 3]> {
+    map(&prep.tets, threads, |i, t| {
+        if prep.bad[i] {
             return [f64::NAN; 3];
         }
-        let v: [f64; 4] = std::array::from_fn(|c| {
-            field.value(chain.restore(order, t[c], false, sides, restored))
-        });
+        let v: [f64; 4] = std::array::from_fn(|c| field.value(prep.restored[i][c]));
         gradient_from_tetrahedron(t, &v)
-    });
-    (grads, count)
+    })
 }
 
 /// Run `f(index, item)` for each item, in order. Parallel with the feature `parallel`.

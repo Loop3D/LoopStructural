@@ -1,15 +1,16 @@
-stage: "009"
-# Cases without the tags fold, p1, p2, minus 5 cases that the surface_distance measure of spec 008 cannot compare.
-# test_golden_009.py checks those 5 cases directly. exclude_tags is empty so that the list can be shorter.
-exclude_tags: []
+stage: "010"
+# Cases without the tags fold, p1, p2, region, inequality (spec 010, D11).
+exclude_tags: [fold, p1, p2, region, inequality]
 cases:
   - an_dipping_plane
   - an_erosional_unconformity
+  - an_fault_splay
   - an_fault_throw
   - an_fault_tip
   - an_flat_layers
   - ex_advanced_1_map_foliation
   - ex_advanced_1_map_processor
+  - ex_advanced_1_map_with_faults
   - ex_advanced_3_local_weights_a
   - ex_advanced_3_local_weights_b
   - ex_advanced_3_local_weights_c
@@ -18,8 +19,11 @@ cases:
   - ex_basic_5_using_stratigraphic_column
   - ex_basic_6_unconformities_and_faults
   - ex_basic_7_fault_parameters_a
+  - ex_basic_7_fault_parameters_b
   - ex_basic_7_fault_parameters_c
+  - ex_basic_7_fault_parameters_d
   - ex_fault_1_fault_only
+  - ex_fault_1_faulted_intrusion
   - ex_fault_2_fault_network
   - ex_fault_3_default_displacement
   - ex_fault_3_drag_displacement

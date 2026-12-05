@@ -1,6 +1,6 @@
 """Native restoration agrees with the Python path (spec 007, story 2, FR-003, FR-005).
 
-The native result comes from ``_native_faults.restore``. The reference comes from
+The native result comes from ``_native_model.restore_points``. The reference comes from
 ``restore_through`` with the native path turned off.
 """
 
@@ -12,7 +12,7 @@ import pytest
 pytest.importorskip("loop_model_core")
 
 from LoopStructural import LoopStructuralConfig
-from LoopStructural.modelling.features import _native_faults
+from LoopStructural.modelling.core import _native_model
 from LoopStructural.utils._fault_block import _cutters, check_block, restore_through
 from tests.fault_evaluation.golden import _coordinates
 from tests.fault_evaluation.models import build_model, sample_points
@@ -67,13 +67,13 @@ def test_native_restore_matches_python(name, monkeypatch, record_property):
     for feature in features:
         monkeypatch.delenv(ENV_VAR, raising=False)
         monkeypatch.setattr(LoopStructuralConfig, "native_faults", None)
-        if _native_faults.chain_for(feature) is None:
+        if _native_model.restore_points(feature, points[:1]) is None:
             skipped.append(feature.name)
             continue
         supported.append(feature.name)
         for kwargs in _variants(feature):
             monkeypatch.setattr(LoopStructuralConfig, "native_faults", None)
-            native = _native_faults.restore(feature, points, **kwargs)
+            native = _native_model.restore_points(feature, points, **kwargs)
             if native is None:
                 # Documented fallback (plan.md, T016). Simple check: a reverse
                 # call of a feature with a cutting fault goes to the Python path.
@@ -119,7 +119,7 @@ def test_native_used_by_default(monkeypatch):
     monkeypatch.delenv(ENV_VAR, raising=False)
     monkeypatch.setattr(LoopStructuralConfig, "native_faults", None)
     points = _case("f1_u0")[1]
-    assert isinstance(_native_faults.restore(_supported_feature(), points), np.ndarray)
+    assert isinstance(_native_model.restore_points(_supported_feature(), points), np.ndarray)
 
 
 def test_native_off_by_setting(monkeypatch):
@@ -127,7 +127,7 @@ def test_native_off_by_setting(monkeypatch):
     monkeypatch.delenv(ENV_VAR, raising=False)
     monkeypatch.setattr(LoopStructuralConfig, "native_faults", False)
     points = _case("f1_u0")[1]
-    assert _native_faults.restore(_supported_feature(), points) is None
+    assert _native_model.restore_points(_supported_feature(), points) is None
 
 
 def test_native_off_by_variable(monkeypatch):
@@ -136,6 +136,6 @@ def test_native_off_by_variable(monkeypatch):
     feature = _supported_feature()
     monkeypatch.setenv(ENV_VAR, "0")
     monkeypatch.setattr(LoopStructuralConfig, "native_faults", None)
-    assert _native_faults.restore(feature, points) is None
+    assert _native_model.restore_points(feature, points) is None
     monkeypatch.setattr(LoopStructuralConfig, "native_faults", True)
-    assert isinstance(_native_faults.restore(feature, points), np.ndarray)
+    assert isinstance(_native_model.restore_points(feature, points), np.ndarray)

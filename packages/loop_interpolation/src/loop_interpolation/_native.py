@@ -69,6 +69,7 @@ Python column layouts are x y z | data | weight.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from time import perf_counter
 
 import numpy as np
@@ -100,6 +101,9 @@ MAXITER_PER_NODE = 10
 
 _REGULARISATION_KEYS = ("dxx", "dyy", "dzz", "dxy", "dxz", "dyz")
 _BORDER_KEYS = ("dx", "dy", "dz")
+
+# Solver keywords the native solver accepts and skips; its stop test is ``tol``.
+_IGNORED_KEYS = ("constant_norm_iterations", "rtol", "atol")
 
 _INSTALL_HINT = (
     "solver='native' needs the package loop_interpolation_core. "
@@ -201,7 +205,7 @@ def check_supported(interpolator, setup_kwargs, solver_kwargs) -> None:
             raise _unsupported("interface_pair_fallback", "the fallback 'chain' is not supported")
 
     for key in solver_kwargs:
-        if key not in _SOLVER_KEYS and key != "constant_norm_iterations":
+        if key not in _SOLVER_KEYS and key not in _IGNORED_KEYS:
             raise NotImplementedError(
                 f"solver='native' does not support the solver keyword '{key}'. "
                 f"Supported keywords: {', '.join(_SOLVER_KEYS)}"
@@ -223,8 +227,13 @@ def _core_settings(tol, solver_kwargs, n_nodes=None) -> dict:
         settings["max_iter"] = int(MAXITER_PER_NODE * n_nodes)
     if tol is not None:
         settings["tol"] = float(tol)
+    dropped = [k for k in ("rtol", "atol") if k in solver_kwargs]
+    if dropped:
+        logger.warning(
+            "solver='native' ignores %s; its stop test is tol (%s).", ", ".join(dropped), tol
+        )
     for key, value in solver_kwargs.items():
-        if key == "constant_norm_iterations":
+        if key in _IGNORED_KEYS:
             continue
         if value is None:
             continue
@@ -263,8 +272,26 @@ def _weight(interpolator, key: str, default: float = 1.0):
 # - A normal vector of length 0 is kept. It constrains the gradient to 0.
 # The native path does the same. A negative weight becomes its absolute value,
 # because the core accepts only weights that are more than 0.
-def _add_weighted(add, points, data, weights, drop_zero_norm=False, name="data") -> None:
-    """Call ``add(points, data, weights)`` for the rows that the matrix path keeps."""
+# Family of the stored data -> getter of the table (row indices refer to this table)
+_GETTERS = {
+    "value": lambda i: i.get_value_constraints(),
+    "gradient": lambda i: i.get_gradient_constraints(),
+    "normal": lambda i: i.get_norm_constraints(),
+    "tangent": lambda i: i.get_tangent_constraints(),
+}
+
+
+# Family -> (weight key, data columns, weight column, divisor of the weight)
+_FAMILIES = {
+    "value": ("cpw", 3, 4, 1.0),
+    "gradient": ("gpw", slice(3, 6), 6, 1.0),
+    "normal": ("npw", slice(3, 6), 6, 3.0),
+    "tangent": ("tpw", slice(3, 6), 6, 1.0),
+}
+
+
+def _keep_rows(points, data, weights, drop_zero_norm=False, name="data"):
+    """Return the indices and weights of the rows that the matrix path keeps."""
     data2 = data.reshape(data.shape[0], -1)
     keep = np.isfinite(weights) & (weights != 0)
     keep &= np.isfinite(points).all(axis=1) & np.isfinite(data2).all(axis=1)
@@ -273,121 +300,84 @@ def _add_weighted(add, points, data, weights, drop_zero_norm=False, name="data")
     n_dropped = int(keep.size - np.count_nonzero(keep))
     if n_dropped:
         logger.debug("native: %d of %d %s rows dropped (bad data)", n_dropped, keep.size, name)
-    if not np.any(keep):
-        return
-    add(
-        _flat(points[keep]),
-        _flat(data[keep]),
-        _flat(np.abs(weights[keep])),
+    rows = np.flatnonzero(keep).astype(np.int64)
+    return rows, np.ascontiguousarray(np.abs(weights[keep]), dtype=np.float64)
+
+
+def _add_weighted(add, points, data, weights, drop_zero_norm=False, name="data") -> None:
+    """Call ``add(points, data, weights)`` for the rows that the matrix path keeps."""
+    rows, w = _keep_rows(points, data, weights, drop_zero_norm, name)
+    if rows.size:
+        add(_flat(points[rows]), _flat(data[rows]), w)
+
+
+def _family_inputs(interpolator, family, weight_key, value_cols, scale_col, divisor=1.0):
+    """Return ``{"rows", "weights"}`` of a point family (value, gradient, normal, tangent)."""
+    rows = _rows(_GETTERS[family](interpolator))
+    empty = {"rows": np.zeros(0, dtype=np.int64), "weights": np.zeros(0)}
+    if rows.shape[0] == 0:
+        return empty
+    w = _weights(_weight(interpolator, weight_key) / divisor, rows.shape[0])
+    if scale_col is not None and rows.shape[1] > scale_col:
+        w = w * rows[:, scale_col]
+    data = rows[:, value_cols]
+    keep, weights = _keep_rows(
+        rows[:, :3],
+        data,
+        w,
+        drop_zero_norm=family in ("gradient", "tangent"),
+        name=family,
     )
+    return {"rows": keep, "weights": weights}
 
 
-def _add_data(problem, interpolator) -> None:
-    """Send the point constraints to the core."""
-    # value: weight = cpw * column 4
-    value = _rows(interpolator.get_value_constraints())
-    if value.shape[0] > 0:
-        w = _weights(_weight(interpolator, "cpw"), value.shape[0]) * value[:, 4]
-        _add_weighted(problem.add_value, value[:, :3], value[:, 3], w, name="value")
-
-    # gradient: weight = gpw * column 6
-    gradient = _rows(interpolator.get_gradient_constraints())
-    if gradient.shape[0] > 0:
-        w = _weights(_weight(interpolator, "gpw"), gradient.shape[0]) * gradient[:, 6]
-        _add_weighted(
-            problem.add_gradient,
-            gradient[:, :3],
-            gradient[:, 3:6],
-            w,
-            drop_zero_norm=True,
-            name="gradient",
-        )
-
-    # normal: weight = npw / 3 * column 6 (1 when there is no column)
-    normal = _rows(interpolator.get_norm_constraints())
-    if normal.shape[0] > 0:
-        w = _weights(_weight(interpolator, "npw") / 3.0, normal.shape[0])
-        if normal.shape[1] > 6:
-            w = w * normal[:, 6]
-        _add_weighted(problem.add_normal, normal[:, :3], normal[:, 3:6], w, name="normal")
-
-    # tangent: weight = tpw * column 6
-    tangent = _rows(interpolator.get_tangent_constraints())
-    if tangent.shape[0] > 0:
-        w = _weights(_weight(interpolator, "tpw"), tangent.shape[0]) * tangent[:, 6]
-        _add_weighted(
-            problem.add_tangent,
-            tangent[:, :3],
-            tangent[:, 3:6],
-            w,
-            drop_zero_norm=True,
-            name="tangent",
-        )
-
-    # gradient orthogonal constraints of a native setup (for example the
-    # orthogonal coordinates of a structural frame): the same rows as tangents
-    orthogonal = getattr(interpolator, "_native_orthogonal", None)
-    if not isinstance(orthogonal, dict):
-        orthogonal = {}
-    for name, (points, vectors, w) in orthogonal.items():
-        _add_weighted(
-            problem.add_tangent,
-            points,
-            vectors,
-            _weights(w, points.shape[0]),
-            drop_zero_norm=True,
-            name=name,
-        )
-
-    # equality constraints of a native setup: a value at a support node
-    equality = getattr(interpolator, "_native_equality", None)
-    if not isinstance(equality, dict):
-        equality = {}
-    for name, (points, values, w) in equality.items():
-        _add_weighted(problem.add_value, points, values, _weights(w, points.shape[0]), name=name)
-
-    # interface: one weight (ipw)
+def _interface_inputs(interpolator):
+    """Return ``{"rows", "weight"}`` of the interface rows, or None."""
     interface = _rows(interpolator.get_interface_constraints())
-    if interface.shape[0] > 1:
-        ipw = np.asarray(_weight(interpolator, "ipw"), dtype=np.float64)
-        if ipw.size > 1 and not np.all(ipw == ipw.flat[0]):
-            raise _unsupported(
-                "interface per-point weights", "the core takes one weight for all interface points"
-            )
-        ipw = float(ipw.flat[0])
-        # Same rules as the matrix path:
-        # - A row with a nan id or a nan or inf position is dropped.
-        # - A group with fewer than two points gives no pair and is dropped.
-        # - A negative weight becomes its absolute value (see _add_weighted).
-        # - A weight of 0 or a nan weight gives no constraint.
-        valid = np.isfinite(interface[:, :4]).all(axis=1)
-        ids, counts = np.unique(interface[valid, 3], return_counts=True)
-        valid &= np.isin(interface[:, 3], ids[counts > 1])
-        n_dropped = int(valid.size - np.count_nonzero(valid))
-        if n_dropped:
-            logger.debug(
-                "native: %d of %d interface rows dropped (bad id, bad position or single point)",
-                n_dropped,
-                valid.size,
-            )
-        if np.isfinite(ipw) and ipw != 0 and np.any(valid):
-            problem.add_interface(_flat(interface[valid, :3]), _flat(interface[valid, 3]), abs(ipw))
-
-
-def _add_inequalities(problem, interpolator, setup_kwargs) -> None:
-    """Send the value bounds and the pair bounds to the core."""
-    bounds = _rows(interpolator.get_inequality_value_constraints())
-    if bounds.shape[0] > 0:
-        problem.add_value_bound(
-            _flat(bounds[:, :3]),
-            _flat(bounds[:, 3]),
-            _flat(bounds[:, 4]),
-            _flat(np.ones(bounds.shape[0])),
+    if interface.shape[0] <= 1:
+        return None
+    ipw = np.asarray(_weight(interpolator, "ipw"), dtype=np.float64)
+    if ipw.size > 1 and not np.all(ipw == ipw.flat[0]):
+        raise _unsupported(
+            "interface per-point weights", "the core takes one weight for all interface points"
         )
+    ipw = float(ipw.flat[0])
+    # Same rules as the matrix path:
+    # - A row with a nan id or a nan or inf position is dropped.
+    # - A group with fewer than two points gives no pair and is dropped.
+    # - A negative weight becomes its absolute value (see _keep_rows).
+    # - A weight of 0 or a nan weight gives no constraint.
+    valid = np.isfinite(interface[:, :4]).all(axis=1)
+    ids, counts = np.unique(interface[valid, 3], return_counts=True)
+    valid &= np.isin(interface[:, 3], ids[counts > 1])
+    n_dropped = int(valid.size - np.count_nonzero(valid))
+    if n_dropped:
+        logger.debug(
+            "native: %d of %d interface rows dropped (bad id, bad position or single point)",
+            n_dropped,
+            valid.size,
+        )
+    if np.isfinite(ipw) and ipw != 0 and np.any(valid):
+        return {"rows": np.flatnonzero(valid).astype(np.int64), "weight": abs(ipw)}
+    return None
 
+
+def _inequality_inputs(interpolator, setup_kwargs) -> tuple[dict, dict]:
+    """Return the ``value_bound`` and ``pair_bound`` inputs."""
+    bounds = _rows(interpolator.get_inequality_value_constraints())
+    n = bounds.shape[0]
+    value_bound = {"rows": np.arange(n, dtype=np.int64), "weights": np.ones(n)}
+    empty = np.zeros(0)
+    pair_bound = {
+        "a": np.zeros(0, dtype=np.int64),
+        "b": np.zeros(0, dtype=np.int64),
+        "lower": empty,
+        "upper": empty,
+        "weights": empty,
+    }
     pairs_data = _rows(interpolator.get_inequality_pairs_constraints())
     if pairs_data.shape[0] == 0:
-        return
+        return value_bound, pair_bound
     upper_bound = setup_kwargs.get("inequality_pair_upper_bound", np.finfo(float).eps)
     lower_bound = setup_kwargs.get("inequality_pair_lower_bound", -np.inf)
     pairs = setup_kwargs.get("inequality_pairs", None)
@@ -400,16 +390,17 @@ def _add_inequalities(problem, interpolator, setup_kwargs) -> None:
     finite = np.isfinite(pairs_data[:, :3]).all(axis=1)
     if not finite.all():
         logger.debug("native: %d inequality pair rows dropped (bad position)", int((~finite).sum()))
-        pairs_data = pairs_data[finite]
-    ids = pairs_data[:, 3]
+    index = np.flatnonzero(finite)  # row index in the stored table
+    ids = pairs_data[index, 3]
     if not pairs:
         # Same default as the matrix solver: each unordered pair of rock ids.
         unique = np.unique(ids)
         pairs = [(a, b) for i, a in enumerate(unique) for b in unique[i + 1 :]]
+    a_rows, b_rows = [], []
     for upper_id, lower_id in pairs:
-        points_a = pairs_data[ids == upper_id, :3]
-        points_b = pairs_data[ids == lower_id, :3]
-        n_a, n_b = points_a.shape[0], points_b.shape[0]
+        rows_a = index[ids == upper_id]
+        rows_b = index[ids == lower_id]
+        n_a, n_b = rows_a.size, rows_b.size
         if n_a == 0 or n_b == 0:
             continue
         # One row for each combination of a point of each rock id. A pair with
@@ -427,18 +418,19 @@ def _add_inequalities(problem, interpolator, setup_kwargs) -> None:
             flat = _sample_indices(rng, total, max_rows)
         else:
             flat = np.arange(total)
-        # Send the rows in chunks. Index arithmetic makes the chunk, so the
-        # full set of combinations is never in memory.
-        for start in range(0, flat.size, _PAIR_CHUNK):
-            k = flat[start : start + _PAIR_CHUNK]
-            n = k.size
-            problem.add_pair_bound(
-                _flat(points_a[k // n_b]),
-                _flat(points_b[k % n_b]),
-                _flat(np.full(n, lower_bound)),
-                _flat(np.full(n, upper_bound)),
-                _flat(np.ones(n)),
-            )
+        a_rows.append(rows_a[flat // n_b])
+        b_rows.append(rows_b[flat % n_b])
+    if a_rows:
+        a = np.concatenate(a_rows).astype(np.int64)
+        count = a.size
+        pair_bound = {
+            "a": a,
+            "b": np.concatenate(b_rows).astype(np.int64),
+            "lower": np.full(count, lower_bound),
+            "upper": np.full(count, upper_bound),
+            "weights": np.ones(count),
+        }
+    return value_bound, pair_bound
 
 
 def _sample_indices(rng, total: int, count: int) -> np.ndarray:
@@ -459,23 +451,21 @@ def _sample_indices(rng, total: int, count: int) -> np.ndarray:
     return picked
 
 
-def _add_regularisation(problem, interpolator, setup_kwargs) -> None:
-    """Send the regularisation, border and directional weights to the core."""
+def _regularisation_inputs(interpolator, setup_kwargs) -> tuple[dict, dict, list]:
+    """Return the regularisation, border and directional inputs."""
     reg = {}
     for key in _REGULARISATION_KEYS:
         value = float(_weight(interpolator, key))
         reg[key] = value / 4.0 if key in ("dxy", "dxz", "dyz") else value
-    problem.set_regularisation(reg)
-    problem.set_border_regularisation(
-        {key: float(_weight(interpolator, key)) for key in _BORDER_KEYS}
-    )
+    border = {key: float(_weight(interpolator, key)) for key in _BORDER_KEYS}
 
     config = interpolator.resolve_regularisation_config(
         regularisation=setup_kwargs.get("regularisation", None),
         directional_regularisation=setup_kwargs.get("directional_regularisation", None),
     )
+    directional = []
     if len(config.directional) == 0:
-        return
+        return reg, border, directional
     sample_points = np.asarray(interpolator.get_regularisation_sample_points(), dtype=float)
     world_samples = interpolator.local_to_world_points(sample_points)
     for term in config.directional:
@@ -492,7 +482,166 @@ def _add_regularisation(problem, interpolator, setup_kwargs) -> None:
             )
             continue
         vectors = interpolator.world_to_local_vectors(vectors)
-        problem.add_directional_regularisation(_flat(vectors), float(term.weight))
+        directional.append({"vectors": _flat(vectors), "weight": float(term.weight)})
+    return reg, border, directional
+
+
+def problem_inputs(
+    interpolator, setup_kwargs: dict, solver_kwargs: dict, tol: float | None
+) -> dict:
+    """Return the core inputs of an interpolator: row indices, core weights, settings.
+
+    Parameters
+    ----------
+    interpolator : FiniteDifferenceInterpolator
+    setup_kwargs : dict
+        The keywords of ``setup_interpolator``.
+    solver_kwargs : dict
+        The keywords of the solver.
+    tol : float or None
+        Relative residual tolerance. ``solver_kwargs["tol"]`` wins.
+
+    Returns
+    -------
+    dict
+        Keys ``value``, ``gradient``, ``normal``, ``tangent`` (``rows``,
+        ``weights``), ``interface`` (``rows``, ``weight`` or None),
+        ``value_bound``, ``pair_bound``, ``regularisation``, ``border``,
+        ``directional``, ``ridge_factor`` (always None here) and ``settings``.
+        A row index is an index into ``interpolator.data[family]``. The
+        ``inequality`` table gives ``value_bound`` and ``inequality_pairs``
+        gives ``a`` and ``b`` of ``pair_bound``. The orthogonal and equality
+        dicts are not in the result.
+    """
+    setup_kwargs = dict(setup_kwargs or {})
+    solver_kwargs = dict(solver_kwargs or {})
+    reg, border, directional = _regularisation_inputs(interpolator, setup_kwargs)
+    value_bound, pair_bound = _inequality_inputs(interpolator, setup_kwargs)
+    return {
+        **{
+            family: _family_inputs(interpolator, family, *args)
+            for family, args in _FAMILIES.items()
+        },
+        "interface": _interface_inputs(interpolator),
+        "value_bound": value_bound,
+        "pair_bound": pair_bound,
+        "regularisation": reg,
+        "border": border,
+        "directional": directional,
+        "ridge_factor": None,
+        "settings": _core_settings(
+            solver_kwargs.get("tol", tol), solver_kwargs, interpolator.support.n_nodes
+        ),
+    }
+
+
+def _send(problem, data: Mapping[str, np.ndarray], inputs: dict) -> None:
+    """Call the Problem methods for the rows of `inputs` from the tables of `data`."""
+    problem.set_regularisation(inputs["regularisation"])
+    problem.set_border_regularisation(inputs["border"])
+    for term in inputs["directional"]:
+        problem.add_directional_regularisation(term["vectors"], term["weight"])
+    _send_data(problem, data, inputs)
+    _send_inequalities(problem, data, inputs)
+
+
+def _send_data(problem, data: Mapping[str, np.ndarray], inputs: dict) -> None:
+    """Send the value, gradient, normal, tangent and interface rows."""
+    for family, method in (
+        ("value", "add_value"),
+        ("gradient", "add_gradient"),
+        ("normal", "add_normal"),
+        ("tangent", "add_tangent"),
+    ):
+        rows = inputs[family]["rows"]
+        if rows.size:
+            add = getattr(problem, method)  # looked up only when rows exist
+            table = np.asarray(data[family], dtype=np.float64)[rows]
+            values = table[:, 3] if family == "value" else table[:, 3:6]
+            add(_flat(table[:, :3]), _flat(values), inputs[family]["weights"])
+    interface = inputs["interface"]
+    if interface is not None:
+        table = np.asarray(data["interface"], dtype=np.float64)[interface["rows"]]
+        problem.add_interface(_flat(table[:, :3]), _flat(table[:, 3]), interface["weight"])
+
+
+def _send_inequalities(problem, data: Mapping[str, np.ndarray], inputs: dict) -> None:
+    """Send the value bounds and the pair bounds."""
+    bound = inputs["value_bound"]
+    if bound["rows"].size:
+        table = np.asarray(data["inequality"], dtype=np.float64)[bound["rows"]]
+        problem.add_value_bound(
+            _flat(table[:, :3]), _flat(table[:, 3]), _flat(table[:, 4]), bound["weights"]
+        )
+    pair = inputs["pair_bound"]
+    if not pair["a"].size:
+        return
+    table = np.asarray(data["inequality_pairs"], dtype=np.float64)
+    # The rows go in chunks, so no call holds all combinations at once.
+    for start in range(0, pair["a"].size, _PAIR_CHUNK):
+        k = slice(start, start + _PAIR_CHUNK)
+        problem.add_pair_bound(
+            _flat(table[pair["a"][k], :3]),
+            _flat(table[pair["b"][k], :3]),
+            pair["lower"][k],
+            pair["upper"][k],
+            pair["weights"][k],
+        )
+
+
+def _tables(interpolator) -> dict:
+    """Return the tables that the getters give (they may differ from ``data``)."""
+    data = {family: get(interpolator) for family, get in _GETTERS.items()}
+    data["interface"] = interpolator.get_interface_constraints()
+    data["inequality"] = interpolator.get_inequality_value_constraints()
+    data["inequality_pairs"] = interpolator.get_inequality_pairs_constraints()
+    return data
+
+
+def _add_data(problem, interpolator) -> None:
+    """Send the point constraints, and the rows of a native setup, to the core."""
+    inputs = {
+        family: _family_inputs(interpolator, family, *args) for family, args in _FAMILIES.items()
+    }
+    inputs["interface"] = _interface_inputs(interpolator)
+    data = _tables(interpolator)
+    _send_data(problem, data, inputs)
+    _add_extra_rows(problem, interpolator)
+
+
+def _add_inequalities(problem, interpolator, setup_kwargs) -> None:
+    """Send the value bounds and the pair bounds to the core."""
+    value_bound, pair_bound = _inequality_inputs(interpolator, setup_kwargs)
+    data = {
+        "inequality": interpolator.get_inequality_value_constraints(),
+        "inequality_pairs": interpolator.get_inequality_pairs_constraints(),
+    }
+    _send_inequalities(problem, data, {"value_bound": value_bound, "pair_bound": pair_bound})
+
+
+def _add_extra_rows(problem, interpolator) -> None:
+    """Send the orthogonal and equality rows of a native setup to the core."""
+    # gradient orthogonal constraints (for example the orthogonal coordinates
+    # of a structural frame): the same rows as tangents
+    orthogonal = getattr(interpolator, "_native_orthogonal", None)
+    if not isinstance(orthogonal, dict):
+        orthogonal = {}
+    for name, (points, vectors, w) in orthogonal.items():
+        _add_weighted(
+            problem.add_tangent,
+            points,
+            vectors,
+            _weights(w, points.shape[0]),
+            drop_zero_norm=True,
+            name=name,
+        )
+
+    # equality constraints: a value at a support node
+    equality = getattr(interpolator, "_native_equality", None)
+    if not isinstance(equality, dict):
+        equality = {}
+    for name, (points, values, w) in equality.items():
+        _add_weighted(problem.add_value, points, values, _weights(w, points.shape[0]), name=name)
 
 
 def solve(interpolator, tol, solver_kwargs, x0=None, ridge_factor=None) -> bool:
@@ -551,17 +700,15 @@ def solve(interpolator, tol, solver_kwargs, x0=None, ridge_factor=None) -> bool:
         np.asarray(support.nsteps, dtype=np.int64),
         np.asarray(support.step_vector, dtype=np.float64),
     )
-    _add_regularisation(problem, interpolator, setup_kwargs)
-    _add_data(problem, interpolator)
-    _add_inequalities(problem, interpolator, setup_kwargs)
+    inputs = problem_inputs(interpolator, setup_kwargs, solver_kwargs, tol)
+    _send(problem, _tables(interpolator), inputs)
+    _add_extra_rows(problem, interpolator)
     if ridge_factor is not None:
         problem.set_ridge_factor(float(ridge_factor))
     if x0 is not None:
         problem.set_start(np.ascontiguousarray(x0, dtype=np.float64))
 
-    # tol: the solver_kwargs value wins over the tol argument.
-    settings = _core_settings(solver_kwargs.get("tol", tol), solver_kwargs, support.n_nodes)
-    field, report = problem.solve(settings)
+    field, report = problem.solve(inputs["settings"])
 
     # The core can return float32. ``c`` is always float64.
     field = np.asarray(field, dtype=np.float64)
