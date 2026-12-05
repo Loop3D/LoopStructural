@@ -125,6 +125,12 @@
     {
       "wave": 12,
       "base": "089881bd58801dffbed0f1622b9ddd212cd0640b",
+      "commit": "3c4825fe7768d62df33cb07e73a3e2578cce4ff1",
+      "review": "pass after fix (1 major + 2 minor: tests added; native rotate/restore_fault_step equal FaultSegment.apply_to_vectors/apply_to_points at 1e-9 x box incl. NaN rows; recheck waived: tests only, no code mismatch)"
+    },
+    {
+      "wave": 13,
+      "base": "3c4825fe7768d62df33cb07e73a3e2578cce4ff1",
       "commit": null,
       "review": "pending"
     }
@@ -301,10 +307,10 @@
     ]
   },
   "findings": {
-    "found": 15,
+    "found": 18,
     "rejected": 0,
     "dropped": 0,
-    "fixed": 15,
+    "fixed": 18,
     "open_minor": [
       "W1: T012 black reformatted unrelated lines in analytic.py/cases.py/test_analytic.py",
       "W1: T001 timing._native_build_off patches GeologicalModel.__init__ and never restores; T022 must restore",

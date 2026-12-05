@@ -691,3 +691,47 @@ fn orthogonal_rows_cache_gives_the_rows_without_cache() {
         assert!(!cached.rows.is_empty());
     }
 }
+
+#[test]
+fn orthogonal_rows_cache_misses_recompute() {
+    // The cache has no counter: this checks that the rows are right after each kind of miss
+    // (other points, other order, other scale) and after the entry was replaced.
+    let c = chain(vec![
+        fault(1.0, Profile1::Ones, 0.7, 2),
+        fault(0.5, Profile1::Ones, 0.4, 2),
+    ]);
+    let feat = |order: Vec<usize>| {
+        Some(Arc::new(Feature {
+            name: "f".into(),
+            field: grid_field(|x, y, z| x * y + z),
+            order,
+            regions: vec![],
+        }))
+    };
+    let m = model(c, vec![feat(vec![0]), feat(vec![0, 1])]);
+    let spec = |i, points: Vec<f64>, scale| Orthogonal {
+        reference: Reference::Feature(i),
+        points,
+        weight: 1.0,
+        scale,
+    };
+    let p1 = vec![0.5, 0.5, 0.5, 2.0, 1.0, 3.0, 1.2, 3.5, 2.0];
+    let p2 = vec![0.6, 0.4, 0.7, 1.5, 1.1, 2.0, 1.0, 3.0, 2.5];
+    let first = spec(0, p1.clone(), 1.0);
+    let others = [
+        spec(0, p2, 1.0),         // other points
+        spec(1, p1.clone(), 1.0), // other order
+        spec(0, p1, 0.5),         // other scale
+    ];
+    let mut cache = GradientCache::default();
+    let run = |s: &Orthogonal, cache: &mut GradientCache| {
+        let got = orthogonal_rows_cached(&m, &world_grid(), s, None, cache);
+        assert_eq!(got, orthogonal_rows(&m, &world_grid(), s));
+        assert!(!got.rows.is_empty());
+    };
+    for other in &others {
+        run(&first, &mut cache);
+        run(other, &mut cache); // a miss
+        run(&first, &mut cache); // the entry was replaced: a miss again
+    }
+}
