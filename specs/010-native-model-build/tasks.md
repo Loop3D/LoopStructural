@@ -9,7 +9,7 @@
 
 - Run this file with the spec-orchestrator skill. It has the rules for the
   worktree, the sub agents, the checks and the commits.
-- Waves: 11. Tiers: [S] = simple model, [M] = standard model.
+- Waves: 13. Tiers: [S] = simple model, [M] = standard model.
 - Do not start a task with "Blocked by".
 - Start condition: spec 009 (`NativeModel`, `_native_model.py`,
   `mark_stale`, engines `python-evaluation` and `native-model`) is merged
@@ -448,6 +448,29 @@
     path is removed, what stays). Fix only failures caused by this spec.
     If the QGIS job fails, stop and report the plugin calls.
 
+## Phase 9: Speed of the 94-fault build (follow-up of SC-002, user decision)
+
+- [ ] T024 [Finish] [M] Rust: restore the data of a fault job incrementally, not through all earlier faults for each job.
+  - Files: `packages/loop_model_core/src/model/restore_data.rs`, `packages/loop_model_core/src/model/build.rs`, `packages/loop_model_core/tests/model_build.rs`, `LoopStructural/modelling/core/_native_build.py`
+  - Needs: T023
+  - Wave: 12
+  - Done when: `cargo test --release --manifest-path packages/loop_model_core/Cargo.toml` passes, `pytest tests/native_build tests/native_model -q -m "not golden_slow"` passes, and the 94-fault build (`benchmarks.fault_evaluation.many_faults.build`) takes at most 30 s (median of 3, quiet machine).
+  - Context: Profile (run-state.json, decisions of T022 and the profile of 2026-12-05): the 282 fault jobs take 46 s in one `build_features` call; about 21 s is the restore of the same few data rows through up to 36 earlier faults for each job (cost grows with the square of the fault count). Make the restore reuse work: for a job, start from the result of an earlier job that restored the same points through a prefix of the same fault order, or restore through the chain in one batched pass. The order and the result must equal the present restore (golden gate, tolerance 1e-9 of the box for the restored points). Add a Rust test that checks equal restored points with and without the reuse. Do not change a tolerance.
+
+- [ ] T025 [Finish] [M] Python: restore the data of a feature that builds in Python with the native snapshot.
+  - Files: `LoopStructural/modelling/core/_native_model.py`, `LoopStructural/modelling/features/builders/_geological_feature_builder.py`, `tests/native_model/test_restore_points.py`
+  - Needs: T023
+  - Wave: 12
+  - Done when: `pytest tests/native_model tests/native_build tests/fault_evaluation -q -m "not golden_slow"` passes, and a new test shows that `add_data_to_interpolator` of a Python-built feature after a native fault build calls the native restore (no per-fault Python `apply_to_points`) and gives the same data as the Python restore (atol 1e-9 x box size).
+  - Context: After the flush, `model._native` holds the built faults. For a feature with no native index (a feature that falls back to the Python build, for example the unconformity feature and `group_0` of the 94-fault model), `restore_points` in `_native_model.py` returns None, so `add_data_to_interpolator` restores through all faults with `f.apply_to_points` in Python (7.5 s for the 94-fault model). Let `restore_points` (or a new function with the same rules) work for the builder's fault list of such a feature when the faults have a native index and are up to date. The Python path stays for every other case. Do not change a tolerance.
+
+- [ ] T026 [Finish] [M] Measure SC-002 again and update the results.
+  - Files: `specs/010-native-model-build/measurements.md`, `ROADMAP.md`
+  - Needs: T024, T025
+  - Wave: 13
+  - Done when: `python -m benchmarks.native_build.timing --measure --write specs/010-native-model-build/measurements.md` writes the section "Results" with the new SC-002, SC-003 and SC-004 values (the sections Start, Baselines, Targets and Gate stay), and the golden gate `pytest -m golden_slow tests/native_build/test_golden_010.py -q` passes.
+  - Context: Quiet machine (load below 2). Do not run `--baseline`. SC-002 target is not changed by this task: write the new value and pass or fail. Update the SC-002 sentences of the 2026-12-05 entry in `ROADMAP.md`. If SC-002 still fails, write the new profile summary.
+
 ## Wave table
 
 | Wave | Tasks | Tier [S] | Tier [M] |
@@ -463,6 +486,8 @@
 | 9 | T020, T021 | 0 | 2 |
 | 10 | T022 | 0 | 1 |
 | 11 | T023 | 0 | 1 |
+| 12 | T024, T025 | 0 | 2 |
+| 13 | T026 | 0 | 1 |
 
 ## Critical path
 
@@ -482,7 +507,8 @@ T002 -> T005 -> T006 -> T008 -> T009 -> T015 -> T018 -> T019 -> T020 -> T022 -> 
 - T014 to T017 -> T018 (`update()`) -> T019 (golden gate) -> T020 (remove
   the 007 per-call path) and T021 (remove the 009 engines) -> T022
   (SC-002 to SC-004, also needs T001) -> T023 (CI, docs, both switches,
-  QGIS job).
+  QGIS job) -> T024 (Rust restore reuse) and T025 (native restore for
+  Python-built features) -> T026 (measure SC-002 again).
 
 - T018 note: Files extended with `packages/loop_model_core/src/model/build.rs` and `packages/loop_model_core/tests/model_build.rs` (own-fault orthogonal reference defect found by test_splay). Recorded in run-state.json.
 - T018 note: Files extended with `tests/model_golden/cases/an_fault_splay/recipe.yaml` (tighter solver tol; case is ill-conditioned). Comparison tolerances unchanged.
