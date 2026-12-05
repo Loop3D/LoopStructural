@@ -9,7 +9,9 @@ use loop_model_core::model::build::{
     BuildReport, Data, Equality, FaultShell, FeatureShell, Grid, Inputs, Job, NativeBuildError,
     Orthogonal, Pairs, Reference, Rows, Table, Target,
 };
-use loop_model_core::model::constraints::{orthogonal_rows, splay_rows};
+use loop_model_core::model::constraints::{
+    GradientCache, orthogonal_rows, orthogonal_rows_cached, splay_rows,
+};
 use loop_model_core::model::restore_data::{
     gradient_from_tetrahedron, regular_tetrahedron, restore_data,
 };
@@ -654,4 +656,38 @@ fn own_unconformity_region_reads_the_new_field_and_others_stay() {
     assert_eq!(a.values, f.field.values);
     assert_eq!(a.nsteps, f.field.nsteps);
     assert_eq!(b.values, known.values);
+}
+
+#[test]
+fn orthogonal_rows_cache_gives_the_rows_without_cache() {
+    // A faulted feature: the restore is cached for the 2nd and 3rd field with equal points.
+    let c = chain(vec![fault(1.0, Profile1::Ones, 0.7, 2)]);
+    let feat = |f: fn(f64, f64, f64) -> f64| {
+        Some(Arc::new(Feature {
+            name: "f".into(),
+            field: grid_field(f),
+            order: vec![0],
+            regions: vec![],
+        }))
+    };
+    let m = model(
+        c,
+        vec![
+            feat(|x, y, _| x + 2.0 * y),
+            feat(|x, y, z| x * y + z),
+            feat(|x, y, z| (x + z).sin() + y),
+        ],
+    );
+    let spec = |i| Orthogonal {
+        reference: Reference::Feature(i),
+        points: vec![0.5, 0.5, 0.5, 2.0, 1.0, 3.0, 1.2, 3.5, 2.0],
+        weight: 1.0,
+        scale: 1.0,
+    };
+    let mut cache = GradientCache::default();
+    for i in 0..3 {
+        let cached = orthogonal_rows_cached(&m, &world_grid(), &spec(i), None, &mut cache);
+        assert_eq!(cached, orthogonal_rows(&m, &world_grid(), &spec(i)));
+        assert!(!cached.rows.is_empty());
+    }
 }

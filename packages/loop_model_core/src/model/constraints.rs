@@ -1,8 +1,10 @@
 //! Rows that depend on other fields: orthogonal rows and splay rows.
 
+use crate::fault::gradient::{PreparedGradient, finish_gradient, prepare_gradient};
 use crate::fault::{GridField, Side};
 use crate::model::Model;
 use crate::model::build::{Equality, Grid, Orthogonal, Reference};
+use std::sync::Arc;
 
 /// Rotate a world vector into the local frame of the grid (`R v`).
 fn to_local_vector(grid: &Grid, v: [f64; 3]) -> [f64; 3] {
@@ -66,6 +68,33 @@ pub fn orthogonal_rows_with(
     spec: &Orthogonal,
     own: Option<(&GridField, &[usize])>,
 ) -> OrthogonalRows {
+    orthogonal_rows_cached(model, grid, spec, own, &mut GradientCache::default())
+}
+
+/// The restored tetrahedra of the last orthogonal entry. The restore does not read the field,
+/// so the entries of the 3 members of a fault with the same points and order share it.
+#[derive(Default)]
+pub struct GradientCache {
+    entry: Option<CacheEntry>,
+}
+
+struct CacheEntry {
+    world: Vec<[f64; 3]>,
+    order: Vec<usize>,
+    scale: f64,
+    /// The faults of the chain (held, so no address is reused): a changed chain is a miss.
+    faults: Vec<Arc<crate::fault::Fault>>,
+    prepared: PreparedGradient,
+}
+
+/// As `orthogonal_rows_with`, reusing the restore of `cache` for equal points and order.
+pub fn orthogonal_rows_cached(
+    model: &Model,
+    grid: &Grid,
+    spec: &Orthogonal,
+    own: Option<(&GridField, &[usize])>,
+    cache: &mut GradientCache,
+) -> OrthogonalRows {
     let chain = &model.chain;
     let (field, order): (&GridField, &[usize]) = match (own, spec.reference) {
         (Some(o), _) => o,
@@ -91,10 +120,28 @@ pub fn orthogonal_rows_with(
     let grads: Vec<[f64; 3]> = if order.is_empty() {
         world.iter().map(|&p| field.gradient(p)).collect()
     } else {
-        crate::fault::gradient::feature_gradient_threads(
-            chain, field, &world, order, &sides, &restored, &jumping, spec.scale, 0,
-        )
-        .0
+        let faults = chain.faults.clone();
+        let hit = cache.entry.as_ref().is_some_and(|e| {
+            e.world == world
+                && e.order == order
+                && e.scale == spec.scale
+                && e.faults.len() == faults.len()
+                && e.faults.iter().zip(&faults).all(|(a, b)| Arc::ptr_eq(a, b))
+        });
+        if !hit {
+            let prepared = prepare_gradient(
+                chain, &world, order, &sides, &restored, &jumping, spec.scale, 0,
+            );
+            cache.entry = Some(CacheEntry {
+                world: world.clone(),
+                order: order.to_vec(),
+                scale: spec.scale,
+                faults,
+                prepared,
+            });
+        }
+        let prepared = cache.entry.as_ref().map(|e| &e.prepared);
+        prepared.map_or_else(Vec::new, |p| finish_gradient(field, p, 0))
     };
     let mut rows = Vec::with_capacity(local.len() * 7);
     let mut excluded = 0;

@@ -1,7 +1,7 @@
 //! Native build of model features: the job types and the build entry point.
 
 use crate::fault::{Fault, GridField, Profile, Region};
-use crate::model::constraints::{orthogonal_rows_with, splay_rows};
+use crate::model::constraints::{GradientCache, orthogonal_rows_cached, splay_rows};
 use crate::model::restore_data::restore_data;
 use crate::model::{Feature, Model};
 use loop_interpolation_core::{
@@ -389,6 +389,7 @@ impl Model {
         let mut reports = Vec::with_capacity(jobs.len());
         // The frame members of the faults that are in progress.
         let mut frames: HashMap<usize, [Option<GridField>; 3]> = HashMap::new();
+        let mut gradient_cache = GradientCache::default();
         for j in Self::job_order(&jobs)? {
             let job = &jobs[j];
             let solve_err = |reason: String| NativeBuildError::Solve {
@@ -504,7 +505,7 @@ impl Model {
                     }
                     _ => None,
                 };
-                let r = orthogonal_rows_with(&work, g, o, own);
+                let r = orthogonal_rows_cached(&work, g, o, own, &mut gradient_cache);
                 if r.excluded > 0 {
                     excluded.push(("orthogonal".to_string(), r.excluded));
                 }
