@@ -129,11 +129,13 @@ _UNCONFORMITY_DATA = pd.DataFrame(
 
 
 def basic_6_unconformities_and_faults(
-    displacement=50, minor_axis=300, major_axis=500, intermediate_axis=300
+    displacement=50, minor_axis=300, major_axis=500, intermediate_axis=300, tight=False,
+    series1=2.0,
 ):
+    kw = _TIGHT if tight else {}
     model = GeologicalModel(np.zeros(3), np.array([1000, 1000, 200]))
     model.data = _UNCONFORMITY_DATA
-    model.create_and_add_foliation("strati2", buffer=0.0)
+    model.create_and_add_foliation("strati2", buffer=0.0, **kw)
     model.add_unconformity(model["strati2"], 0)
     model.create_and_add_fault(
         "fault",
@@ -142,15 +144,16 @@ def basic_6_unconformities_and_faults(
         major_axis=major_axis,
         intermediate_axis=intermediate_axis,
         fault_center=[700, 500, 0],
+        **kw,
     )
-    model.create_and_add_foliation("strati", buffer=0.0)
+    model.create_and_add_foliation("strati", buffer=0.0, **kw)
     model.add_unconformity(model["strati"], 0)
-    model.create_and_add_foliation("strati3", buffer=0.0)
-    model.create_and_add_foliation("nconf", buffer=0.0)
+    model.create_and_add_foliation("strati3", buffer=0.0, **kw)
+    model.create_and_add_foliation("nconf", buffer=0.0, **kw)
     model.add_onlap_unconformity(model["nconf"], 0)
-    model.create_and_add_foliation("strati4")
+    model.create_and_add_foliation("strati4", **kw)
     column = model.stratigraphic_column
-    column.add_unit("series1", thickness=2.0, id=0, colour="red")
+    column.add_unit("series1", thickness=series1, id=0, colour="red")
     column.add_unit("series2", thickness=3.0, id=1, colour="red")
     column.add_unit("series3", thickness=5.0, id=2, colour="red")
     column.add_unconformity(name="strati2_unconformity")
@@ -178,7 +181,10 @@ def basic_7_fault_parameters_c():
 
 
 def basic_7_fault_parameters_d():
-    return basic_6_unconformities_and_faults(displacement=50, minor_axis=500)
+    # thresholds 2.5/5.5/10.5 stay off the z-layers (step 4) of the gate grid
+    return basic_6_unconformities_and_faults(
+        displacement=50, minor_axis=500, tight=True, series1=2.5
+    )
 
 
 # ---------------------------------------------------------------- 2_fold
