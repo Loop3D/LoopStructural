@@ -526,8 +526,6 @@ def restore_points(
     np.ndarray or None
         The restored points, or None if the Python path must be used.
     """
-    from ...utils._fault_block import is_in, restore_order
-
     model = getattr(feature, "model", None)
     points = np.asarray(points)
     if (
@@ -542,14 +540,83 @@ def restore_points(
     state = _state_for(model, [feature])
     if state.features[id(feature)].index is None:
         return None
+    return _restore(
+        state,
+        feature.faults,
+        points,
+        feature,
+        reverse=reverse,
+        block=block,
+        restored_through=restored_through,
+    )
+
+
+def _fresh_state(model: object, faults: Sequence, points: np.ndarray) -> _State | None:
+    """Return the snapshot if it holds the faults and is not older than the last change."""
+    state = getattr(model, "_native", None)
+    if (
+        not faults
+        or points.dtype.kind != "f"
+        or points.ndim != 2
+        or points.shape[1] != 3
+        or not native_model_enabled(model)
+        or state is None
+        or state.epoch != current_epoch()
+        or any(id(f) not in state.faults for f in faults)
+    ):
+        return None
+    return state
+
+
+def restore_fault_list(
+    model: object, faults: Sequence, points: np.ndarray, *, restored_through: Sequence = ()
+) -> np.ndarray | None:
+    """Restore points through a fault list with the snapshot, as ``restore_through`` does.
+
+    For a feature that is built in Python (no native index), whose faults are in the
+    snapshot. Returns None, with no sync, if the snapshot is missing, older than the last
+    change or lacks a fault: the Python path must be used.
+    """
+    points = np.asarray(points)
+    state = _fresh_state(model, faults, points)
+    if state is None:
+        return None
+    return _restore(state, faults, points, None, restored_through=restored_through)
+
+
+def restore_fault_step(
+    model: object, fault: object, points: np.ndarray, done: Sequence
+) -> np.ndarray | None:
+    """Restore points through one fault, as ``fault.apply_to_points(points, restored_through=done)``.
+
+    None if the Python path must be used (see ``restore_fault_list``).
+    """
+    points = np.asarray(points)
+    state = _fresh_state(model, [fault], points)
+    if state is None:
+        return None
+    return _restore(state, [fault], points, None, restored_through=done, chain=False)
+
+
+def _restore(
+    state: _State,
+    faults: Sequence,
+    points: np.ndarray,
+    owner: object,
+    *,
+    reverse: bool = False,
+    block: dict | None = None,
+    restored_through: Sequence = (),
+    chain: bool = True,
+) -> np.ndarray | None:
+    from ...utils._fault_block import is_in, restore_order
+
     if any(f is None for f in state.fault_list):
         return None
     index = {id(f): i for i, f in enumerate(state.fault_list)}
-    order = [
-        index.get(id(f))
-        for f in restore_order(feature.faults, reverse=reverse, owner=feature)
-        if not is_in(f, restored_through)
-    ]
+    # chain False: exactly these faults, without the faults that cut them
+    ordered = restore_order(faults, reverse=reverse, owner=owner) if chain else faults
+    order = [index.get(id(f)) for f in ordered if not is_in(f, restored_through)]
     sides, restored = _call_state(state, block, restored_through)
     if sides is None:
         sides, restored = [2] * len(index), [False] * len(index)
@@ -651,7 +718,11 @@ def feature_gradient(
         The gradients, or None if the Python path must be used.
     """
     model = feature.model
-    if (ignore_regions and feature.regions) or not (np.isfinite(scale) and scale > 0) or not native_model_enabled(model):
+    if (
+        (ignore_regions and feature.regions)
+        or not (np.isfinite(scale) and scale > 0)
+        or not native_model_enabled(model)
+    ):
         return None
     state = _state_for(model, [feature])
     entry = state.features[id(feature)]

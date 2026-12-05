@@ -457,7 +457,7 @@
   - Done when: `cargo test --release --manifest-path packages/loop_model_core/Cargo.toml` passes, `pytest tests/native_build tests/native_model -q -m "not golden_slow"` passes, and the 94-fault build (`benchmarks.fault_evaluation.many_faults.build`) takes at most 30 s (median of 3, quiet machine).
   - Context: Profile (run-state.json, decisions of T022 and the profile of 2026-12-05): the 282 fault jobs take 46 s in one `build_features` call; about 21 s is the restore of the same few data rows through up to 36 earlier faults for each job (cost grows with the square of the fault count). Make the restore reuse work: for a job, start from the result of an earlier job that restored the same points through a prefix of the same fault order, or restore through the chain in one batched pass. The order and the result must equal the present restore (golden gate, tolerance 1e-9 of the box for the restored points). Add a Rust test that checks equal restored points with and without the reuse. Do not change a tolerance.
 
-- [ ] T025 [Finish] [M] Python: restore the data of a feature that builds in Python with the native snapshot.
+- [x] T025 [Finish] [M] Python: restore the data of a feature that builds in Python with the native snapshot.
   - Files: `LoopStructural/modelling/core/_native_model.py`, `LoopStructural/modelling/features/builders/_geological_feature_builder.py`, `tests/native_model/test_restore_points.py`
   - Needs: T023
   - Wave: 12

@@ -26,9 +26,33 @@ from ....utils.helper import (
     weight_name,
     xyz_names,
 )
+from ....utils.maths import gradient_from_tetrahedron, regular_tetraherdron_for_points
 from ._base_builder import BaseBuilder
 
 logger = getLogger(__name__)
+
+
+def _native_step(model, fault, done):
+    """Return ``move(points)`` and ``rotate(vectors)`` of one fault, restored through ``done``.
+
+    They do what ``fault.apply_to_points`` and ``fault.apply_to_vectors`` do, with the
+    native snapshot of the model if it holds the fault and is up to date.
+    """
+    from ...core._native_model import restore_fault_step
+
+    kwargs = {"restored_through": done} if done else {}
+
+    def move(points):
+        native = restore_fault_step(model, fault, points, done)
+        return native if native is not None else fault.apply_to_points(points, **kwargs)
+
+    def rotate(vector):
+        # as FaultSegment.apply_to_vectors, with the nodes moved by move
+        tetra = regular_tetraherdron_for_points(vector[:, :3], 1.0)
+        corners = np.einsum('ikj,ij->ik', tetra - vector[:, None, :3], vector[:, 3:])
+        return gradient_from_tetrahedron(move(tetra.reshape(-1, 3)).reshape(-1, 4, 3), corners)
+
+    return move, rotate
 
 
 class GeologicalFeatureBuilder(BaseBuilder):
@@ -224,25 +248,28 @@ class GeologicalFeatureBuilder(BaseBuilder):
             xyz = data.loc[:, xyz_names()].to_numpy(float)
             done = ()
             for f in cutters_first(with_cutters(self.faults)):
-                kwargs = {"restored_through": done} if done else {}
+                move, rotate = _native_step(self.model, f, done)
                 for mask, names in (
                     (mask_normal, normal_vec_names()),
                     (mask_gradient, gradient_vec_names()),
                     (mask_tangent, tangent_vec_names()),
                 ):
                     if np.sum(mask) > 0:
-                        data.loc[mask, names] = f.apply_to_vectors(
-                            np.hstack((xyz[mask], data.loc[mask, names].to_numpy(float))),
-                            **kwargs,
+                        data.loc[mask, names] = rotate(
+                            np.hstack((xyz[mask], data.loc[mask, names].to_numpy(float)))
                         )
-                xyz = f.apply_to_points(xyz, **kwargs)
+                xyz = move(xyz)
                 done = done + (f,)
 
         # Each fault once: a fault displaced by a younger fault of this list
         # evaluates its frame at the points already restored by that fault.
         if restore:
-            data.loc[:, xyz_names()] = restore_through(
-                data.loc[:, xyz_names()].to_numpy(float), self.faults
+            from ...core._native_model import restore_fault_list
+
+            xyz = data.loc[:, xyz_names()].to_numpy(float)
+            restored = restore_fault_list(self.model, self.faults, xyz)
+            data.loc[:, xyz_names()] = (
+                restored if restored is not None else restore_through(xyz, self.faults)
             )
 
         # self.check_interpolation_geometry(data.loc[:,xyz_names()].to_numpy())
