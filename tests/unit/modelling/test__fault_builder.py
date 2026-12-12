@@ -149,3 +149,161 @@ def test_add_splay_with_the_default_region_builds():
     main.builder.update()
     mask = region(np.random.default_rng(0).random((50, 3)))
     assert mask.dtype == bool and mask.shape == (50,)
+
+
+def _fault_trace_dataframe():
+    return pd.DataFrame(
+        {
+            "X": [5.0, 5.0],
+            "Y": [2.0, 8.0],
+            "Z": [5.0, 5.0],
+            "feature_name": ["fault", "fault"],
+            "val": [0.0, 0.0],
+            "coord": [0, 0],
+        }
+    )
+
+
+@pytest.mark.parametrize("interpolatortype", ["FDI", "PLI"])
+@pytest.mark.parametrize(
+    "attr,new_value",
+    [
+        ("fault_normal_vector", np.array([0.8, 0.6, 0.0])),
+        ("fault_slip_vector", np.array([0.0, -0.6, -0.8])),
+        ("fault_centre", np.array([5.5, 5.0, 5.0])),
+        ("fault_major_axis", 12.0),
+        ("fault_minor_axis", 5.0),
+        ("fault_intermediate_axis", 11.0),
+    ],
+)
+def test_property_change_keeps_zero_anisotropy(interpolatortype, attr, new_value):
+    model = GeologicalModel([0, 0, 0], [10, 10, 10])
+    data = _fault_trace_dataframe()
+    fault = model.create_and_add_fault(
+        "fault",
+        1.0,
+        data=data,
+        interpolatortype=interpolatortype,
+        nelements=500,
+        fault_center=np.array([5.0, 5.0, 5.0]),
+        fault_normal_vector=np.array([1.0, 0.0, 0.0]),
+        fault_slip_vector=np.array([0.0, 0.0, -1.0]),
+        major_axis=10.0,
+        minor_axis=4.0,
+        intermediate_axis=10.0,
+        fault_trace_anisotropy=0.0,
+        fault_dip_anisotropy=0.0,
+    )
+    builder = fault.builder
+    assert "fault_trace_anisotropy" not in builder.builders[0]._orthogonal_features
+    assert "fault_dip_anisotropy" not in builder.builders[0]._orthogonal_features
+
+    setattr(builder, attr, new_value)
+    builder.up_to_date()
+
+    assert "fault_trace_anisotropy" not in builder.builders[0]._orthogonal_features
+    assert "fault_dip_anisotropy" not in builder.builders[0]._orthogonal_features
+    assert "fault_trace_anisotropy_orthogonal" not in builder.builders[0].interpolator.constraints
+    assert "fault_dip_anisotropy_orthogonal" not in builder.builders[0].interpolator.constraints
+
+
+@pytest.mark.parametrize(
+    "trace_weight,dip_weight",
+    [
+        (0.35, 0.65),
+        (0.4, 0.0),
+        (0.0, 0.8),
+    ],
+)
+def test_property_change_keeps_requested_anisotropy_weights(trace_weight, dip_weight):
+    model = GeologicalModel([0, 0, 0], [10, 10, 10])
+    data = _fault_trace_dataframe()
+    fault = model.create_and_add_fault(
+        "fault",
+        1.0,
+        data=data,
+        interpolatortype="PLI",
+        nelements=500,
+        fault_center=np.array([5.0, 5.0, 5.0]),
+        fault_normal_vector=np.array([1.0, 0.0, 0.0]),
+        fault_slip_vector=np.array([0.0, 0.0, -1.0]),
+        major_axis=10.0,
+        minor_axis=4.0,
+        intermediate_axis=10.0,
+        fault_trace_anisotropy=trace_weight,
+        fault_dip_anisotropy=dip_weight,
+    )
+    builder = fault.builder
+
+    builder.fault_normal_vector = np.array([0.0, 1.0, 0.0])
+    builder.up_to_date()
+
+    orth = builder.builders[0]._orthogonal_features
+    constraints = builder.builders[0].interpolator.constraints
+    if trace_weight > 0:
+        assert np.isclose(orth["fault_trace_anisotropy"][1], trace_weight)
+        assert "fault_trace_anisotropy_orthogonal" in constraints
+    else:
+        assert "fault_trace_anisotropy" not in orth
+        assert "fault_trace_anisotropy_orthogonal" not in constraints
+
+    if dip_weight > 0:
+        assert np.isclose(orth["fault_dip_anisotropy"][1], dip_weight)
+        assert "fault_dip_anisotropy_orthogonal" in constraints
+    else:
+        assert "fault_dip_anisotropy" not in orth
+        assert "fault_dip_anisotropy_orthogonal" not in constraints
+
+
+def test_property_change_keeps_named_fault_construction_settings():
+    model = GeologicalModel([0, 0, 0], [10, 10, 10])
+    builder = FaultBuilder("PLI", model.bounding_box, 500, model=model, name="fault")
+    raw = model.prepare_data(_fault_trace_dataframe(), include_feature_name=False)
+    builder.create_data_from_geometry(
+        raw,
+        fault_center=np.array([5.0, 5.0, 5.0]),
+        fault_normal_vector=np.array([1.0, 0.0, 0.0]),
+        major_axis=10.0,
+        minor_axis=4.0,
+        intermediate_axis=10.0,
+        w=2.5,
+        points=True,
+        force_mesh_geometry=True,
+        fault_buffer=0.35,
+        fault_trace_anisotropy=0.25,
+        fault_dip=65.0,
+        fault_dip_anisotropy=0.75,
+        fault_pitch=60.0,
+        plane_line_threshold=0.1,
+    )
+
+    builder.fault_normal_vector = np.array([0.0, 1.0, 0.0])
+
+    coord0 = builder.builders[0].data
+    edge_rows = coord0[coord0["val"].isin([-1.0, 1.0])]
+    assert len(edge_rows) == 2
+    assert np.allclose(edge_rows["w"].to_numpy(dtype=float), 2.5)
+    assert np.isclose(builder.fault_dip, 65.0)
+    assert np.isclose(builder.builders[0]._orthogonal_features["fault_trace_anisotropy"][1], 0.25)
+    assert np.isclose(builder.builders[0]._orthogonal_features["fault_dip_anisotropy"][1], 0.75)
+    # For normal [0, 1, 0], strike (down_dip x normal) is [1, 0, 0]; 60 deg pitch gives [0.5, 0, -sqrt(3)/2]
+    np.testing.assert_allclose(
+        builder.fault_slip_vector,
+        np.array([0.5, 0.0, -np.sqrt(3.0) / 2.0]),
+        rtol=0,
+        atol=1e-12,
+    )
+
+    # Explicitly setting fault_slip_vector overrides the stored fault_pitch
+    builder.fault_slip_vector = np.array([0.0, 0.0, -1.0])
+    np.testing.assert_allclose(
+        builder.fault_slip_vector,
+        np.array([0.0, 0.0, -1.0]),
+        rtol=0,
+        atol=1e-12,
+    )
+
+    # Rebuilding with zero anisotropy clears previously registered anisotropy features
+    builder._on_geometry_change(fault_trace_anisotropy=0.0, fault_dip_anisotropy=0.0)
+    assert "fault_trace_anisotropy" not in builder.builders[0]._orthogonal_features
+    assert "fault_dip_anisotropy" not in builder.builders[0]._orthogonal_features
