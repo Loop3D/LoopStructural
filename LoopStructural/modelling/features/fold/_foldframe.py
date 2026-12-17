@@ -1,5 +1,6 @@
 import numpy as np
 
+from ....modelling.features._direction_distance import DistanceFeature
 from ....modelling.features._structural_frame import StructuralFrame
 from ....utils import getLogger
 from ....utils._api_registry import public_api
@@ -20,6 +21,10 @@ class FoldFrame(StructuralFrame):
         features
         """
         super().__init__(name, features, fold, model)
+        # The scalar field frame uses the angle without a sign, see
+        # calculate_fold_axis_rotation.
+        self.signed_axis_rotation = isinstance(features[1], DistanceFeature)
+
     @classmethod
     def from_structural_frame(cls, frame, fold=None):
         """
@@ -70,7 +75,7 @@ class FoldFrame(StructuralFrame):
         # self.features[1].faults_enabled = False
         s1g = self.features[0].evaluate_gradient(points[:, :3])
         s1g /= np.linalg.norm(s1g, axis=1)[:, None]
-        s1gyg = self.features[1].evaluate_gradient(points[:, :3])
+        s1gyg = self.features[1].evaluate_direction(points[:, :3])
         s1gyg /= np.linalg.norm(s1gyg, axis=1)[:, None]
         l1 = points[:, 3:]
         l1 /= np.linalg.norm(l1, axis=1)[:, None]
@@ -85,6 +90,20 @@ class FoldFrame(StructuralFrame):
         projected_l1 /= np.linalg.norm(projected_l1, axis=1)[:, None]
         projected_s1gyg /= np.linalg.norm(projected_s1gyg, axis=1)[:, None]
 
+        if self.signed_axis_rotation:
+            # The fold axis is normal to the projected pole. Its signed angle from the
+            # direction, about s1g, is the angle that FoldEvent applies. The angle below
+            # this block has no sign: it is correct only if the pole is on the positive
+            # side of cross(s1g, s1gyg), and gives a mirror image of the axis if not.
+            axis = np.cross(s1g, projected_l1)
+            far = np.rad2deg(
+                np.arctan2(
+                    np.einsum("ij,ij->i", np.cross(projected_s1gyg, axis), s1g),
+                    np.einsum("ij,ij->i", projected_s1gyg, axis),
+                )
+            )
+            return (far + 90) % 180 - 90, fad
+
         # einsum dot product
         far = np.einsum("ij,ij->i", projected_l1, projected_s1gyg)
         far = np.rad2deg(np.arccos(np.clip(far, -1.0, 1.0)))
@@ -97,6 +116,32 @@ class FoldFrame(StructuralFrame):
         far[far < -90] = far[far < -90] + 180
 
         return far, fad
+
+    def calculate_fold_axis_sign(self, feature_builder, axis):
+        """
+        Find if a fold axis points along cross(s1g, pole) for the majority of the poles.
+
+        FoldEvent rotates s1g about the fold axis by the limb rotation angle. The angle
+        is correct for this sense of the axis only. The other sense gives a mirror image
+        of the fold limbs.
+
+        Parameters
+        ----------
+        feature_builder : GeologicalFeatureBuilder
+            the builder of the folded feature
+        axis : callable
+            returns the fold axis at points
+
+        Returns
+        -------
+        float
+            1 if the axis has the correct sense, otherwise -1
+        """
+        data = feature_builder.get_orientation_constraints()
+        s1g = self.features[0].evaluate_direction(data[:, :3])
+        poles = data[:, 3:6] / np.linalg.norm(data[:, 3:6], axis=1)[:, None]
+        side = np.einsum("ij,ij->i", np.cross(s1g, poles), axis(data[:, :3]))
+        return -1.0 if np.nansum(side) < 0 else 1.0
 
     def calculate_fold_limb_rotation(self, feature_builder, axis=None):
         """

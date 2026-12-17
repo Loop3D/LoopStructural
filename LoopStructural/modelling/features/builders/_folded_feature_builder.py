@@ -118,6 +118,14 @@ class FoldedFeatureBuilder(GeologicalFeatureBuilder):
             if not self.fold.foldframe[1].is_valid():
                 raise InterpolatorError("Fold frame direction coordinate is not valid")
             far, fad = self.fold.foldframe.calculate_fold_axis_rotation(self)
+            signed = self.fold.foldframe.signed_axis_rotation
+            if signed:
+                # The profile is the tangent of the angle, so it cannot fit angles near 90
+                # degrees (folds with the same axis). Fit the difference from the mean line.
+                finite = far[np.isfinite(far)]
+                offset = np.rad2deg(np.angle(np.mean(np.exp(2j * np.deg2rad(finite))))) / 2
+                far = (far - offset + 90) % 180 - 90
+                self.fold.fold_axis_offset = float(offset)
             fold_axis_rotation = get_fold_rotation_profile(self.axis_profile_type, far, fad)
             if "axis_function" in kwargs:
                 # allow predefined function to be used
@@ -127,6 +135,11 @@ class FoldedFeatureBuilder(GeologicalFeatureBuilder):
             else:
                 fold_axis_rotation.fit(params={'wavelength': kwargs.get("axis_wl", None)})
             self.fold.fold_axis_rotation = fold_axis_rotation
+            if signed:
+                self.fold.fold_axis_sign = 1.0
+                self.fold.fold_axis_sign = self.fold.foldframe.calculate_fold_axis_sign(
+                    self, self.fold.get_fold_axis_orientation
+                )
             fold_axis_rotation.add_observer(self)
 
     def set_fold_limb_rotation(self):

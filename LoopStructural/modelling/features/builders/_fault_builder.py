@@ -43,6 +43,10 @@ class FaultBuilder(StructuralFrameBuilder):
             FaultSegment,
         )  # defer import until needed
 
+        if kwargs.get("direction_distance"):
+            # FaultSegment moves points along the gradient of coordinate 1, which is not
+            # the slip direction of a frame with a separate direction and distance
+            raise NotImplementedError("direction_distance is only possible for fold frames")
         StructuralFrameBuilder.__init__(
             self,
             interpolatortype,

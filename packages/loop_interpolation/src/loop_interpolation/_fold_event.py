@@ -71,7 +71,9 @@ class FoldEvent:
         if self.fold_axis_rotation is not None:
             logger.debug("FoldEvent: evaluating fold axis via rotation function")
             dgx = self.foldframe.features[0].evaluate_gradient(points)
-            dgy = self.foldframe.features[1].evaluate_gradient(points)
+            # a coordinate with a separate direction and distance gives its own direction
+            along = self.foldframe.features[1]
+            dgy = getattr(along, "evaluate_direction", along.evaluate_gradient)(points)
             valid_x = np.all(~np.isnan(dgx), axis=1)
             valid_y = np.all(~np.isnan(dgy), axis=1)
             nrm = np.linalg.norm(dgx[valid_x], axis=1)

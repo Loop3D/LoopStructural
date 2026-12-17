@@ -1,4 +1,5 @@
 from ._base_builder import BaseBuilder
+from ._distance_feature_builder import DistanceFeatureBuilder
 from ._fault_builder import FaultBuilder
 from ._folded_feature_builder import FoldedFeatureBuilder
 from ._geological_feature_builder import GeologicalFeatureBuilder

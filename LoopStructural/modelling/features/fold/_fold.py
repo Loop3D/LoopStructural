@@ -34,6 +34,10 @@ class FoldEvent:
         self.fold_axis = fold_axis
         self.invert_norm = invert_norm
         self.name = name
+        # sense of the axis from fold_axis_rotation, see FoldFrame.calculate_fold_axis_sign
+        self.fold_axis_sign = 1.0
+        # mean axis rotation angle in degrees, added to fold_axis_rotation
+        self.fold_axis_offset = 0.0
 
     def get_fold_axis_orientation(self, points):
         """
@@ -52,7 +56,7 @@ class FoldEvent:
             logger.info("Using fold_axis_rotation function")
             # get the gz direction
             dgx = self.foldframe.features[0].evaluate_gradient(points)
-            dgy = self.foldframe.features[1].evaluate_gradient(points)
+            dgy = self.foldframe.features[1].evaluate_direction(points)
             dgx[np.all(~np.isnan(dgx), axis=1), :] /= np.linalg.norm(
                 dgx[np.all(~np.isnan(dgx), axis=1), :], axis=1
             )[:, None]
@@ -61,10 +65,10 @@ class FoldEvent:
             )[:, None]
             # get gy
             gy = self.foldframe.features[1].evaluate_value(points)
-            R1 = self.rot_mat(-dgx, self.fold_axis_rotation(gy))
+            R1 = self.rot_mat(-dgx, self.fold_axis_rotation(gy) + self.fold_axis_offset)
             fold_axis = np.einsum("ijk,ki->kj", R1, dgy)
             fold_axis /= np.linalg.norm(fold_axis, axis=1)[:, None]
-            return fold_axis
+            return self.fold_axis_sign * fold_axis
 
         # use constant fold axis
         if self.fold_axis is not None:
