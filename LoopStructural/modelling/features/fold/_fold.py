@@ -8,6 +8,12 @@ logger = getLogger(__name__)
 class FoldEvent:
     """ """
 
+    # Class level, so that events from an older pickle file have them too.
+    # sense of the axis from fold_axis_rotation, see FoldFrame.calculate_fold_axis_sign
+    fold_axis_sign = 1.0
+    # mean axis rotation angle in degrees, added to fold_axis_rotation
+    fold_axis_offset = 0.0
+
     def __init__(
         self,
         foldframe,
@@ -34,10 +40,6 @@ class FoldEvent:
         self.fold_axis = fold_axis
         self.invert_norm = invert_norm
         self.name = name
-        # sense of the axis from fold_axis_rotation, see FoldFrame.calculate_fold_axis_sign
-        self.fold_axis_sign = 1.0
-        # mean axis rotation angle in degrees, added to fold_axis_rotation
-        self.fold_axis_offset = 0.0
 
     def get_fold_axis_orientation(self, points):
         """
@@ -56,7 +58,9 @@ class FoldEvent:
             logger.info("Using fold_axis_rotation function")
             # get the gz direction
             dgx = self.foldframe.features[0].evaluate_gradient(points)
-            dgy = self.foldframe.features[1].evaluate_direction(points)
+            # a feature that has no direction of its own gives its gradient
+            along = self.foldframe.features[1]
+            dgy = getattr(along, "evaluate_direction", along.evaluate_gradient)(points)
             dgx[np.all(~np.isnan(dgx), axis=1), :] /= np.linalg.norm(
                 dgx[np.all(~np.isnan(dgx), axis=1), :], axis=1
             )[:, None]

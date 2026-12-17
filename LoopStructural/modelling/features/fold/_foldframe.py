@@ -9,6 +9,9 @@ logger = getLogger(__name__)
 
 
 class FoldFrame(StructuralFrame):
+    # also for frames from an older pickle file
+    signed_axis_rotation = False
+
     @public_api(tier="stable")
     def __init__(self, name, features, fold=None, model=None):
         """
@@ -75,7 +78,9 @@ class FoldFrame(StructuralFrame):
         # self.features[1].faults_enabled = False
         s1g = self.features[0].evaluate_gradient(points[:, :3])
         s1g /= np.linalg.norm(s1g, axis=1)[:, None]
-        s1gyg = self.features[1].evaluate_direction(points[:, :3])
+        # a feature that has no direction of its own gives its gradient
+        along = self.features[1]
+        s1gyg = getattr(along, "evaluate_direction", along.evaluate_gradient)(points[:, :3])
         s1gyg /= np.linalg.norm(s1gyg, axis=1)[:, None]
         l1 = points[:, 3:]
         l1 /= np.linalg.norm(l1, axis=1)[:, None]
@@ -90,7 +95,7 @@ class FoldFrame(StructuralFrame):
         projected_l1 /= np.linalg.norm(projected_l1, axis=1)[:, None]
         projected_s1gyg /= np.linalg.norm(projected_s1gyg, axis=1)[:, None]
 
-        if self.signed_axis_rotation:
+        if getattr(self, "signed_axis_rotation", False):
             # The fold axis is normal to the projected pole. Its signed angle from the
             # direction, about s1g, is the angle that FoldEvent applies. The angle below
             # this block has no sign: it is correct only if the pole is on the positive
