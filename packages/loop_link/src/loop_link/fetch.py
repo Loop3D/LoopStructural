@@ -597,7 +597,7 @@ def fetch_object(
         tool.request(
             lambda n: encode.fetch_frame(n, id),
             until=("object.end",),
-            feature="selection and fetch (geoviewer protocol 1.18)",
+            feature="selection and fetch (loop3d protocol 1.18)",
             object_id=id,
             on_frame=assembler.feed,
             progress=progress,

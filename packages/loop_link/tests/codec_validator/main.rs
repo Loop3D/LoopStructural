@@ -1,11 +1,11 @@
-//! Check frames with the real geoviewer codec.
+//! Check frames with the real loop3d codec.
 //!
 //! Usage: codec-validator FILE...
 //! For each file the program reads the bytes, decodes the frame and validates the object.
 //! It prints `OK <path>` or `FAIL <path>: <error>`.
 //! Exit code: 0 if all files are valid, 1 if one file is not valid, 2 for a usage error.
 
-use geoviewer_protocol::Frame;
+use protocol::Frame;
 
 fn main() {
     let paths: Vec<String> = std::env::args().skip(1).collect();

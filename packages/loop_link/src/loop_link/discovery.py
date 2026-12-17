@@ -13,6 +13,7 @@ import os
 import socket
 import sys
 import warnings
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -20,9 +21,15 @@ from loop_link.errors import NoViewerError, TokenError
 
 DEFAULT_PORT: int = 47615
 
-_TOKEN_TEXT = "Set GEOVIEWER_TOKEN, or save a token in the link popup of the viewer."
+# The viewer had the name geoviewer before the rename to loop3d (loop3d spec 114). The old names
+# are read after the new names, so that a viewer of an old version is found too.
+_NAME = "loop3d"
+_OLD_NAME = "geoviewer"
+_TOKEN_VARIABLES = ("LOOP3D_TOKEN", "GEOVIEWER_TOKEN")
+
+_TOKEN_TEXT = "Set LOOP3D_TOKEN, or save a token in the link popup of the viewer."
 _NO_VIEWER_TEXT = (
-    "No viewer found. Start geoviewer and turn the link on. " "This library never starts a viewer."
+    "No viewer found. Start loop3d and turn the link on. This library never starts a viewer."
 )
 
 
@@ -54,19 +61,37 @@ def _is_loopback(host: str) -> bool:
         return False
 
 
+def _settings_dir_named(name: str) -> Path:
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
+        return base / name
+    return Path.home() / f".{name}"
+
+
 def settings_dir() -> Path:
     r"""Return the folder where the viewer keeps its settings.
 
     Returns
     -------
     pathlib.Path
-        ``%APPDATA%\\geoviewer`` on Windows, else ``~/.geoviewer``.
+        ``%APPDATA%\\loop3d`` on Windows, else ``~/.loop3d``.
     """
-    if sys.platform == "win32":
-        appdata = os.environ.get("APPDATA")
-        base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
-        return base / "geoviewer"
-    return Path.home() / ".geoviewer"
+    return _settings_dir_named(_NAME)
+
+
+def settings_dirs() -> tuple[Path, ...]:
+    r"""Return the settings folders to search, the new folder first.
+
+    The viewer had the name geoviewer before the rename to loop3d. An old viewer keeps its
+    settings in ``%APPDATA%\\geoviewer`` on Windows, else in ``~/.geoviewer``.
+
+    Returns
+    -------
+    tuple of pathlib.Path
+        The folder of :func:`settings_dir`, then the folder of the old name.
+    """
+    return (settings_dir(), _settings_dir_named(_OLD_NAME))
 
 
 def _read_json(path: Path) -> object:
@@ -86,16 +111,19 @@ def _file_token(settings: Path) -> str:
     return ""
 
 
-def _resolve_token(token: str | None, settings: Path, local: bool) -> str:
+def _resolve_token(token: str | None, folders: Sequence[Path], local: bool) -> str:
     if token:
         return token
-    env_token = os.environ.get("GEOVIEWER_TOKEN")
-    if env_token:
-        return env_token
+    for variable in _TOKEN_VARIABLES:
+        env_token = os.environ.get(variable)
+        if env_token:
+            return env_token
     # The saved token belongs to the viewer on this computer: never send it to another host.
-    file_token = _file_token(settings) if local else ""
-    if file_token:
-        return file_token
+    if local:
+        for folder in folders:
+            file_token = _file_token(folder)
+            if file_token:
+                return file_token
     raise TokenError(_TOKEN_TEXT)
 
 
@@ -108,14 +136,23 @@ def _is_alive(host: str, port: int, timeout: float) -> bool:
     return True
 
 
-def _find_port(settings: Path, host: str, timeout: float) -> int:
+def _instance_files(folders: Sequence[Path], host: str) -> list[Path]:
+    # The instance files list the ports of the viewers on this computer only.
+    if not _is_loopback(host):
+        return []
+    files: list[Path] = []
+    for folder in folders:
+        try:
+            files.extend(sorted((folder / "instances").glob("*.json")))
+        except OSError:
+            continue
+    return files
+
+
+def _find_port(folders: Sequence[Path], host: str, timeout: float) -> int:
     live: list[tuple[tuple[bool, int], int]] = []
-    folder = settings / "instances"
-    try:
-        # The instance files list the ports of the viewers on this computer only.
-        files = sorted(folder.glob("*.json")) if _is_loopback(host) else []
-    except OSError:
-        files = []
+    seen: set[int] = set()
+    files = _instance_files(folders, host)
     for path in files:
         data = _read_json(path)
         if not isinstance(data, dict):
@@ -129,6 +166,10 @@ def _find_port(settings: Path, host: str, timeout: float) -> int:
             focused = 0
         if not isinstance(port, int) or isinstance(port, bool) or not isinstance(kind, str):
             continue
+        # A copied old folder can list the same port as the new folder.
+        if port in seen:
+            continue
+        seen.add(port)
         if _is_alive(host, port, timeout):
             live.append(((kind != "window", -focused), port))
     if live:
@@ -156,14 +197,16 @@ def find_viewer(
         function does not check it and does not read the instance files.
     token : str, optional
         The access token. If not given, the function reads the
-        ``GEOVIEWER_TOKEN`` environment variable, then ``link.json``. For a
-        host that is not loopback, it does not read ``link.json``.
+        ``LOOP3D_TOKEN`` environment variable, then the old
+        ``GEOVIEWER_TOKEN`` variable, then ``link.json`` of each settings
+        folder. For a host that is not loopback, it does not read ``link.json``.
     host : str
         The host of the viewer. For a host that is not loopback, the function
         does not read the instance files and gives a warning, because the link
         is not encrypted.
     settings : pathlib.Path, optional
-        The settings folder. The default is :func:`settings_dir`.
+        The settings folder. If not given, the function searches the folders of
+        :func:`settings_dirs`.
     timeout : float
         The time in seconds to wait for each connection test.
 
@@ -179,7 +222,7 @@ def find_viewer(
     NoViewerError
         If no viewer is running.
     """
-    folder = settings if settings is not None else settings_dir()
+    folders = (settings,) if settings is not None else settings_dirs()
     local = _is_loopback(host)
     if not local:
         warnings.warn(
@@ -187,7 +230,7 @@ def find_viewer(
             UserWarning,
             stacklevel=2,
         )
-    resolved = _resolve_token(token, folder, local)
+    resolved = _resolve_token(token, folders, local)
     if port is not None:
         return ViewerAddress(host=host, port=port, token=resolved)
-    return ViewerAddress(host=host, port=_find_port(folder, host, timeout), token=resolved)
+    return ViewerAddress(host=host, port=_find_port(folders, host, timeout), token=resolved)

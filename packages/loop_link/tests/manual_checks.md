@@ -2,8 +2,8 @@
 
 Purpose: check that an object is visible in the viewer within 5 s after a reconnect.
 
-1. In PowerShell, set the token. Type `$env:GEOVIEWER_TOKEN = "secret"` and press Enter.
-2. Start the viewer. Type `geoviewer-headless --port 0` and press Enter.
+1. In PowerShell, set the token. Type `$env:LOOP3D_TOKEN = "secret"` and press Enter.
+2. Start the viewer. Type `loop3d-headless --port 0` and press Enter.
 3. Read the port number that the viewer prints.
 4. Save this script as a file outside the repository.
 

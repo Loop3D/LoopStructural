@@ -1,4 +1,4 @@
-"""Push many objects to GeoViewer in one call.
+"""Push many objects to loop3d in one call.
 
 The module has no Qt code and no module state. The progress callback runs on the
 calling thread.
@@ -81,7 +81,7 @@ class PushResult:
         str
             The summary text.
         """
-        text = f"{self.sent} objects sent to GeoViewer"
+        text = f"{self.sent} objects sent to loop3d"
         if self.removed:
             text += f", {self.removed} old objects removed"
         if self.skipped:

@@ -80,7 +80,8 @@ class ToolConnection:
     host : str
         The host of the viewer.
     settings_dir : pathlib.Path, optional
-        The settings folder of the viewer.
+        The settings folder of the viewer. The default is the folders of
+        :func:`loop_link.discovery.settings_dirs`.
     timeout : float
         The time in seconds to wait for the connection and for each reply frame.
     resolve : callable, optional

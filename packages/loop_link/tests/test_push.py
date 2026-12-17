@@ -138,7 +138,7 @@ def test_progress_text_before_each_object_on_calling_thread(
 
 
 def test_main_thread_is_not_blocked_by_slow_push(tmp_path: Path, monkeypatch: Any) -> None:
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+    monkeypatch.setenv("LOOP3D_TOKEN", "secret")
     slow = FakeViewer(read_delay=0.05)
     try:
         slow_settings = tmp_path / "slow"
@@ -174,20 +174,20 @@ def test_summary_texts() -> None:
     refusal = Refusal(object_id="x", code="invalid_object", message="No.")
     skipped = [("a", "reason")]
     cases = [
-        (PushResult(sent=3), "3 objects sent to GeoViewer."),
-        (PushResult(sent=3, removed=1), "3 objects sent to GeoViewer, 1 old objects removed."),
-        (PushResult(sent=3, skipped=skipped), "3 objects sent to GeoViewer, 1 objects skipped."),
+        (PushResult(sent=3), "3 objects sent to loop3d."),
+        (PushResult(sent=3, removed=1), "3 objects sent to loop3d, 1 old objects removed."),
+        (PushResult(sent=3, skipped=skipped), "3 objects sent to loop3d, 1 objects skipped."),
         (
             PushResult(sent=3, removed=1, skipped=skipped),
-            "3 objects sent to GeoViewer, 1 old objects removed, 1 objects skipped.",
+            "3 objects sent to loop3d, 1 old objects removed, 1 objects skipped.",
         ),
         (
             PushResult(sent=3, refused=[refusal, refusal]),
-            "3 objects sent to GeoViewer. The viewer refused 2 messages.",
+            "3 objects sent to loop3d. The viewer refused 2 messages.",
         ),
         (
             PushResult(sent=3, removed=1, refused=[refusal, refusal]),
-            "3 objects sent to GeoViewer, 1 old objects removed. The viewer refused 2 messages.",
+            "3 objects sent to loop3d, 1 old objects removed. The viewer refused 2 messages.",
         ),
     ]
     for result, expected in cases:

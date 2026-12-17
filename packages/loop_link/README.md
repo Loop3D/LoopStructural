@@ -12,14 +12,17 @@ Optional extras: `pyvista`, `loopstructural`, `pandas`.
 
 ## Token
 
-The package needs a token. It reads the `GEOVIEWER_TOKEN` environment
-variable. If this variable is not set, it uses the token that the viewer
-saved.
+The package needs a token. It reads the `LOOP3D_TOKEN` environment
+variable, then the old `GEOVIEWER_TOKEN` variable. If no variable is set, it
+uses the token that the viewer saved in its settings folder
+(`%APPDATA%\loop3d` on Windows, else `~/.loop3d`). The package also searches
+the old folder `geoviewer` (`~/.geoviewer`), so that it finds a viewer of a
+version before the rename to loop3d.
 
 The link is not encrypted. For a host that is not on this computer
 (`Viewer(host=...)` with an address that is not loopback), the package does
 not use the saved token and does not read the instance files of the local
-viewer. Give the token with `token=` or `GEOVIEWER_TOKEN`. The package gives
+viewer. Give the token with `token=` or `LOOP3D_TOKEN`. The package gives
 a warning, because the token and the data go over the network as plain text.
 
 ## Example
@@ -53,7 +56,7 @@ print(result.object)
 ```
 
 Select, read and fetch use the tool connection. They work while another program holds the data connection.
-A viewer without geoviewer protocol 1.18 gives `MissingFeatureError`.
+A viewer without loop3d protocol 1.18 gives `MissingFeatureError`.
 A fetch of a drillhole keeps the first interval set. It warns about dropped properties.
 
 ## Filter and colour
@@ -73,7 +76,7 @@ print(viewer.colour_map_names())
 ```
 
 Filter and colour use the tool connection. They work while another program holds the data connection.
-The colour map names come from the viewer. A viewer without geoviewer protocol 1.18 gives `MissingFeatureError` for `colour_map_names()`.
+The colour map names come from the viewer. A viewer without loop3d protocol 1.18 gives `MissingFeatureError` for `colour_map_names()`.
 A filter call waits for the end of the build by default. `wait=False` does not wait, `cancel` is a `threading.Event`, and `progress` gets the fraction.
 The counts need a viewer of protocol 1.20. An older viewer gives a `FilterResult` with no counts.
 `state` is `building` when the viewer stopped to wait (the build goes on) and `unbuilt` when the viewer has no counts for the new filters.
@@ -81,8 +84,8 @@ A value filter uses the integer ids of the categories. These are the codes of `C
 
 ## Test against the real codec
 
-Some tests give the frames of `loop_link` to the real geoviewer codec.
-The geoviewer repository is private, so these tests are optional.
-Set `LOOP_LINK_GEOVIEWER_REPO` to a geoviewer checkout and install Rust (`cargo`).
+Some tests give the frames of `loop_link` to the real loop3d codec.
+The loop3d repository is private, so these tests are optional.
+Set `LOOP_LINK_GEOVIEWER_REPO` to a loop3d checkout and install Rust (`cargo`).
 The tests build a small validator program the first time that they run.
 Without the variable, or without `cargo`, these tests skip.

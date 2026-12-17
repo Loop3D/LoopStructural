@@ -47,7 +47,7 @@ def scene(
     viewer = None
     try:
         fake.write_instance_file(settings)
-        monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+        monkeypatch.setenv("LOOP3D_TOKEN", "secret")
         viewer = Viewer(settings_dir=settings, heartbeat_interval=0.1, timeout=WAIT)
         yield viewer, np.array(origin)
     finally:

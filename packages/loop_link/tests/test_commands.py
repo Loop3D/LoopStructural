@@ -24,7 +24,7 @@ from loop_link.encode import command_frame, commands_list_frame
 from loop_link.errors import InvalidInputError
 from loop_link.protocol import Frame, ProtocolError, decode_frame
 
-FEATURE = "filter and colour commands (geoviewer protocol 1.11)"
+FEATURE = "filter and colour commands (loop3d protocol 1.11)"
 
 
 def test_commands_list_header():
