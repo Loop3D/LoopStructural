@@ -265,7 +265,11 @@ class StructuralFrameBuilder(BaseBuilder):
 
         # set regularisation so the the main surface (foliation, fault) is smooth
         # and the fields are allowed to vary more
-        regularisation = kwargs.pop("regularisation", [1.0, 1.0, 1.0])
+        regularisation = kwargs.pop("regularisation", None)
+        if regularisation is None:
+            regularisation = [1.0, 1.0, 1.0]
+            if self.direction_distance is not None:
+                regularisation[1] = self.direction_distance.regularisation
         if isinstance(regularisation, (int, float)):
             regularisation = np.zeros(3) + regularisation
         logger.info(f"Setting regularisation to {regularisation}")

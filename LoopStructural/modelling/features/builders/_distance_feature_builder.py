@@ -61,6 +61,7 @@ class DistanceFeatureBuilder(GeologicalFeatureBuilder):
         super().__init__(interpolatortype, bounding_box, nelements, name, **kwargs)
         self.surface = surface
         self.settings = settings
+        self.update_build_arguments({"regularisation": settings.regularisation})
         self.fold = fold
         self.direction: FrameDirection | None = None
         self.start: StartSurface | None = None

@@ -266,3 +266,28 @@ def test_distance_follows_a_new_solution_of_coordinate_0():
     frame.builder[0].update_build_arguments({"regularisation": 0.2})
     frame[1].evaluate_value(p)
     assert frame[1].interpolator.c is not first
+
+
+@pytest.mark.parametrize(
+    "option, kwargs, expected",
+    [
+        (None, {}, [1.0, 1.0]),
+        (True, {}, [1.0, 0.1]),
+        (DirectionDistance(regularisation=0.3), {}, [1.0, 0.3]),
+        (True, {"regularisation": 0.7}, [0.7, 0.7]),
+        (True, {"regularisation": [1.0, 0.5, 1.0]}, [1.0, 0.5]),
+    ],
+)
+def test_default_regularisation_of_the_distance(option, kwargs, expected):
+    model = GeologicalModel(LO, HI)
+    data = frame_data()
+    if option is None:
+        # the scalar field needs data
+        direction = data.iloc[[0]].assign(coord=1, gx=1.0, gy=0.0, gz=0.0, val=np.nan)
+        data = pd.concat([data, direction], ignore_index=True)
+    model.data = data
+    frame = model.create_and_add_fold_frame(
+        "s1", nelements=500, direction_distance=option, **kwargs
+    )
+    used = [frame.builder[i].build_arguments["regularisation"] for i in (0, 1)]
+    assert used == expected

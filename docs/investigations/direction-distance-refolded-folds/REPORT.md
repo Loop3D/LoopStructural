@@ -46,7 +46,7 @@ Median error of the S0 normal in degrees:
 | Step | Method |
 |---|---|
 | `t` | Calculated at each point. The fold axis of the parent fold is projected into S1, and `t` is normal to it in S1, so `t` goes across the parent fold. |
-| `T` | Least squares: `t . grad(T) = 1` in each cell, `T = 0` on the start surface, and the regularisation. |
+| `T` | Least squares: `t . grad(T) = 1` in each cell, `T = 0` on the start surface, and the regularisation. Its default weight is 0.1, not 1 (section 5). |
 | Start surface | The hinge surface of the parent fold that is nearest to the data. |
 | Axis rotation | The signed angle from `t` to the F1 axis, as a function of `T`. The mean angle is removed before the fit. |
 
@@ -93,7 +93,33 @@ Five-fold cross-validation of the 89 S0 poles. Error in degrees, median / 90th p
   degrees from the hinge. The script fits the angle in degrees with a robust loss. This is a separate
   problem in the library.
 
-## 5. Synthetic test
+## 5. Distance along bedding in the Laurent model
+
+S0 can also be a fold frame. Coordinate 1 is then the distance along bedding from the F1 hinge
+surface, in metres. The example is
+[`examples/2_fold/plot_4_distance_along_bedding.py`](../../../examples/2_fold/plot_4_distance_along_bedding.py).
+
+![S0 frame of the Laurent model](laurent_s0_frame.png)
+
+`path_distance` (step 50 m) gives the traced length along the modelled bedding. All points come to the
+hinge surface. Differences between coordinate 1 and the trace, with 20000 elements for S0:
+
+| Points | Median path | Regularisation | Median difference | 90th percentile | Too short by |
+|---|---|---|---|---|---|
+| S0 data | 3333 m | 1.0 | 423 m | 953 m | 15 % |
+| S0 data | 3333 m | **0.1 (default)** | 95 m | 291 m | 2 % |
+| Box around the data | 2324 m | 1.0 | 290 m | 1003 m | 16 % |
+| Box around the data | 2324 m | **0.1 (default)** | 116 m | 297 m | 2 % |
+
+- The F1 limbs are approximately 75 degrees from the hinge orientation, so the distance changes quickly
+  across the layers. A regularisation of 1 decreases this change. This is why the default is 0.1. The results
+  of sections 1 and 4 do not change with this default, because the F2 folds are open.
+- The check is for the modelled bedding. It does not show that the modelled bedding is correct. The
+  median angle to the S0 poles is approximately 6 degrees.
+- Coordinate 2 has a direction only. A flattened map of a bed also needs a distance along the fold
+  axis, which was not tested.
+
+## 6. Synthetic test
 
 Flat bedding gets two similar folds, so S0, S1, the F1 axis, `t` and `T` have exact formulas. The
 formulas agree with finite differences. Each model has 10 S2 poles, 60 S1 poles and 90 S0 poles, in a box of
@@ -104,7 +130,7 @@ formulas agree with finite differences. Each model has 10 S2 poles, 60 S1 poles 
 - For type 3, the limb angle changes with the F2 strain, which a fold profile cannot show. This error (8 to
   9 degrees) is the same with the exact frame.
 
-## 6. Limits
+## 7. Limits
 
 1. **The true folds are similar folds**, and for these the axis rotation is an exact function of `T`.
    This is favourable for the method. Other fold shapes were not tested.
@@ -119,7 +145,7 @@ formulas agree with finite differences. Each model has 10 S2 poles, 60 S1 poles 
 6. The option adds one solve if coordinate 1 was not solved before (the mean axis method). It replaces
    the solve of the scalar field.
 
-## 7. Commands
+## 8. Commands
 
 ```
 python -m scripts.validation.refolded_folds

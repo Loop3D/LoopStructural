@@ -157,6 +157,10 @@ class DirectionDistance:
         weight of the rows ``t . grad(T) = rate``
     start_weight : float
         weight of the points on the start surface
+    regularisation : float
+        regularisation of the distance, if the frame gets no ``regularisation``. It is
+        less than for a scalar field: in a tight fold the distance changes quickly
+        across the layers, and a value of 1 makes it too short.
     n_start : int
         maximum number of points on the start surface
     min_gradient : float
@@ -174,6 +178,7 @@ class DirectionDistance:
     rate: float = 1.0
     weight: float = 1.0
     start_weight: float = 1.0
+    regularisation: float = 0.1
     n_start: int = field(default=500, repr=False)
     min_gradient: float = field(default=0.1, repr=False)
     min_sine: float = field(default=0.05, repr=False)
