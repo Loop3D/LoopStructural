@@ -9,6 +9,7 @@ package with the loop3d viewer.
 | `loop3d-send-data` | Send objects, LoopStructural models, pyvista meshes and drillhole tables. |
 | `loop3d-filter-colour` | Filters, filter counts and colours. |
 | `loop3d-selection-fetch` | Read, set and watch the selection. Fetch objects back to numpy. |
+| `loop3d-tags-notes` | Tags and notes of objects. |
 | `loop3d-tool-commands` | Slices, view presets, screenshots and other viewer commands, with `tool_probe`. |
 
 ## Install in Claude Code
@@ -43,7 +44,8 @@ Copy-Item -Recurse skills\loop3d-* "$HOME\.agents\skills\"
 
 ## Versions
 
-- The skills are for loop3d protocol 1.37 and loop-link after 0.1.0.
+- The skills are for loop3d protocol 1.37 and loop-link after 0.1.0. `loop3d-tags-notes`
+  needs a loop3d viewer with spec 124 (object tags and notes).
 - loop-link 0.1.0 searches only the old `geoviewer` names. See `loop3d-connect` for the
   workaround.
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .annotations import Tag
 from .commands import ColourSettings, FilterResult
 from .errors import (
     BusyError,
@@ -50,6 +51,7 @@ __all__ = [
     "SelectionWatcher",
     "StaleRevisionError",
     "Surface",
+    "Tag",
     "TetraMesh",
     "TokenError",
     "UnsupportedObjectError",

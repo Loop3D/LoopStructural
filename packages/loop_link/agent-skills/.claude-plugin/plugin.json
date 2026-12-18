@@ -1,7 +1,7 @@
 {
   "name": "loop-link",
   "version": "0.1.0",
-  "description": "Skills to send geoscience data from Python to the loop3d viewer with the loop-link package, and to drive the viewer with its tool commands.",
+  "description": "Skills to send geoscience data from Python to the loop3d viewer with the loop-link package, to tag objects and keep notes, and to drive the viewer with its tool commands.",
   "author": { "name": "Loop3D" },
   "homepage": "https://github.com/Loop3D/LoopStructural/tree/master/packages/loop_link",
   "repository": "https://github.com/Loop3D/LoopStructural",

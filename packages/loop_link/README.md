@@ -82,6 +82,25 @@ The counts need a viewer of protocol 1.20. An older viewer gives a `FilterResult
 `state` is `building` when the viewer stopped to wait (the build goes on) and `unbuilt` when the viewer has no counts for the new filters.
 A value filter uses the integer ids of the categories. These are the codes of `Categorical`.
 
+## Tags and notes
+
+```python
+from loop_link import Viewer
+
+viewer = Viewer()
+viewer.add_tag(["grid", "faults"], "checked")
+viewer.set_tag_colour("checked", (46, 125, 50))
+print(viewer.tags())            # [Tag(name='checked', colour=(46, 125, 50), objects=2)]
+print(viewer.object_tags("grid"))
+viewer.set_note("grid", "Grade from the 2024 assays.")
+print(viewer.note("grid"))
+```
+
+The other calls are `remove_tag`, `rename_tag` and `delete_tag`. An empty text removes a note.
+Tags and notes use the tool connection. The viewer keeps them in its scene file: `send` does not change them and `fetch` does not return them.
+Two tag names that differ only by case are the same tag. A tag name has at most 32 characters, and a note has at most 100 000 characters.
+A viewer without loop3d spec 124 gives `MissingFeatureError`.
+
 ## Test against the real codec
 
 Some tests give the frames of `loop_link` to the real loop3d codec.

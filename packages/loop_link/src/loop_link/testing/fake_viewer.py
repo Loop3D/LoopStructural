@@ -179,6 +179,20 @@ _COMMANDS: dict[str, tuple[str, bool, dict[str, tuple[str, bool]]]] = {
         {"id": ("str", True), "colour": ("colour", True)},
     ),
 }
+# The tag and note commands (loop3d spec 124): {field: value type}. All fields are required.
+_ANNOTATION_COMMANDS: dict[str, dict[str, str]] = {
+    "tag.list": {},
+    "tag.get": {"id": "str"},
+    "tag.add": {"ids": "str_list", "name": "str"},
+    "tag.remove": {"ids": "str_list", "name": "str"},
+    "tag.rename": {"name": "str", "new_name": "str"},
+    "tag.set_colour": {"name": "str", "colour": "str"},
+    "tag.delete": {"name": "str"},
+    "note.get": {"id": "str"},
+    "note.set": {"id": "str", "text": "str"},
+}
+# The colours of new tags, in turn.
+_TAG_PALETTE = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
 # The fields of each kind of filter edit.
 _EDIT_FIELDS: dict[str, dict[str, str]] = {
     "add": {"array": "str"},
@@ -213,6 +227,8 @@ def _value_ok(kind: str, value: object) -> bool:
         )
     if kind == "scale":
         return value in ("linear", "log")
+    if kind == "str_list":
+        return isinstance(value, list) and all(isinstance(v, str) for v in value)
     return isinstance(value, dict)
 
 
@@ -486,6 +502,9 @@ class FakeViewer:
         For ``protocol_minor`` 20 or more, the seconds after which a filter build gives
         the result ``{"status": "done", "state": "building"}``. The edit stays applied.
         It has no effect if it is not shorter than the build.
+    annotations : bool
+        When ``True``, the tool endpoint has the tag and note commands of loop3d spec 124.
+        When ``False``, it answers them with ``unknown_command``, as an older viewer does.
 
     Attributes
     ----------
@@ -514,6 +533,7 @@ class FakeViewer:
         filter_delay: float = 0.0,
         busy_wait: float = 5.0,
         filter_stop_after: float | None = None,
+        annotations: bool = True,
     ) -> None:
         self.token = token
         self.crs = crs
@@ -528,6 +548,12 @@ class FakeViewer:
         self.filter_delay = filter_delay
         self.busy_wait = busy_wait
         self.filter_stop_after = filter_stop_after
+        self.annotations = annotations
+        # Tag key (the lower-case name) to {"name", "colour"}, in the order of creation.
+        self.tags: dict[str, dict[str, str]] = {}
+        # Object id to the tag keys of the object, and object id to its note.
+        self.object_tags: dict[str, list[str]] = {}
+        self.notes: dict[str, str] = {}
         self._filters: dict[str, dict[str, dict[str, Any]]] = {}
         self._colouring: dict[str, dict[str, Any]] = {}
         self._busy_until = 0.0
@@ -762,10 +788,15 @@ class FakeViewer:
         if kind == "scene.remove":
             with self._state_lock:
                 self.objects.pop(header.get("id"), None)
+                # The object goes with its tags and its note. The tags stay in the list.
+                self.object_tags.pop(header.get("id"), None)
+                self.notes.pop(header.get("id"), None)
             return []
         if kind == "scene.clear":
             with self._state_lock:
                 self.objects.clear()
+                self.object_tags.clear()
+                self.notes.clear()
             return []
         return [_error("unknown_message", f"The message type {kind!r} is not known.")]
 
@@ -986,6 +1017,8 @@ class FakeViewer:
 
     def _command_run(self, frame: Frame) -> Frame:
         """Check and run one command. Return the ``command.result`` or ``request.error`` frame."""
+        if frame.header.get("command") in _ANNOTATION_COMMANDS:
+            return self._annotation_run(frame)
         problem = self._command_problem(frame)
         if problem is not None:
             return problem
@@ -1001,6 +1034,119 @@ class FakeViewer:
             result = self._colour_command(command, given)
         header = {"type": "command.result", "request": request, "result": result}
         return Frame(header=header, buffers={})
+
+    def _annotation_run(self, frame: Frame) -> Frame:
+        """Run one tag or note command, with the rules of loop3d spec 124."""
+        request = frame.header.get("request")
+        command = frame.header["command"]
+        if not self.annotations:
+            return _request_error(
+                request, "unknown_command", f"The command {command!r} is not known."
+            )
+        given = frame.header.get("input")
+        fields = {key: (kind, True) for key, kind in _ANNOTATION_COMMANDS[command].items()}
+        bad = _check_input(fields, given)
+        if bad is not None:
+            return _request_error(
+                request, "invalid_input", f"The input field {bad!r} is not valid.", bad
+            )
+        with self._state_lock:
+            outcome = self._annotate(command, given)
+        if isinstance(outcome, tuple):
+            field_name, text = outcome
+            return _request_error(request, "invalid_input", text, field_name)
+        header = {"type": "command.result", "request": request, "result": outcome}
+        return Frame(header=header, buffers={})
+
+    def _annotate(self, command: str, given: dict[str, Any]) -> dict[str, Any] | tuple[str, str]:
+        """Apply a tag or note command. Return the reply, or ``(field, text)`` for a refusal.
+
+        The caller holds the state lock.
+        """
+        done: dict[str, Any] = {"status": "done"}
+        if command == "tag.list":
+            counts = dict.fromkeys(self.tags, 0)
+            for keys in self.object_tags.values():
+                for key in keys:
+                    counts[key] += 1
+            return {
+                "tags": [
+                    {"name": tag["name"], "colour": tag["colour"], "objects": counts[key]}
+                    for key, tag in self.tags.items()
+                ]
+            }
+        if "id" in given and given["id"] not in self.objects:
+            return ("id", f"no object has the id `{given['id']}`")
+        if command == "tag.get":
+            return {
+                "tags": [self.tags[key]["name"] for key in self.object_tags.get(given["id"], [])]
+            }
+        if command == "note.get":
+            return {"note": self.notes.get(given["id"], "")}
+        if command == "note.set":
+            if given["text"]:
+                self.notes[given["id"]] = given["text"]
+            else:
+                self.notes.pop(given["id"], None)
+            return done
+        if "ids" in given:
+            if not given["ids"]:
+                return ("ids", "no object is given")
+            for object_id in given["ids"]:
+                if object_id not in self.objects:
+                    return ("ids", f"no object has the id `{object_id}`")
+        name = given["name"].strip()
+        key = name.lower()
+        if not name:
+            return ("name", "the tag name is empty")
+        if len(name) > 32:
+            return ("name", "the tag name has more than 32 characters")
+        if command == "tag.add":
+            if key not in self.tags:
+                colour = _TAG_PALETTE[len(self.tags) % len(_TAG_PALETTE)]
+                self.tags[key] = {"name": name, "colour": colour}
+            for object_id in given["ids"]:
+                keys = self.object_tags.setdefault(object_id, [])
+                if key not in keys:
+                    keys.append(key)
+            return done
+        if key not in self.tags:
+            return ("name", f"no tag has the name `{name}`")
+        if command == "tag.remove":
+            for object_id in given["ids"]:
+                keys = self.object_tags.get(object_id, [])
+                if key in keys:
+                    keys.remove(key)
+            return done
+        if command == "tag.set_colour":
+            colour = given["colour"]
+            if (
+                len(colour) != 7
+                or colour[0] != "#"
+                or not all(c in "0123456789abcdefABCDEF" for c in colour[1:])
+            ):
+                return ("colour", f"`{colour}` is not a colour of the form #rrggbb")
+            self.tags[key]["colour"] = colour.lower()
+            return done
+        if command == "tag.delete":
+            del self.tags[key]
+            for keys in self.object_tags.values():
+                if key in keys:
+                    keys.remove(key)
+            return done
+        # tag.rename
+        new_name = given["new_name"].strip()
+        new_key = new_name.lower()
+        if not new_name or len(new_name) > 32:
+            return ("new_name", "the new tag name is not valid")
+        if new_key != key and new_key in self.tags:
+            return ("new_name", "A tag with this name exists")
+        tag = self.tags.pop(key)
+        tag["name"] = new_name
+        self.tags[new_key] = tag
+        for keys in self.object_tags.values():
+            keys[:] = [new_key if item == key else item for item in keys]
+        return done
 
     def _filter_edit(self, object_id: str, edit: dict[str, Any]) -> dict[str, Any]:
         """Apply one filter edit and return the result dict.

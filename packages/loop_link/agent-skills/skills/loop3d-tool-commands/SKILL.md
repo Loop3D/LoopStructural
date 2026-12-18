@@ -1,13 +1,13 @@
 ---
 name: loop3d-tool-commands
-description: Run the loop3d viewer commands that loop-link does not wrap, with the loop3d example program tool_probe. Covers the command list and its input schemas, slice planes, view presets, object visibility, the object tree fold, vertical exaggeration, panels, theme, window size, window images, screenshots and picks. Use when the user wants to control the loop3d view, slices or presets from a script or an agent, or to take an image of the view. Do not use to send, filter, colour, select or fetch data (use the loop-link skills).
+description: Run the loop3d viewer commands that loop-link does not wrap, with the loop3d example program tool_probe. Covers the command list and its input schemas, slice planes, view presets, object visibility, the object tree fold, vertical exaggeration, panels, theme, window size, window images, screenshots and picks. Use when the user wants to control the loop3d view, slices or presets from a script or an agent, or to take an image of the view. Do not use to send, filter, colour, select or fetch data, or for tags and notes (use the loop-link skills).
 license: MIT
 ---
 
 # Run loop3d tool commands
 
-loop3d has about 135 commands. loop-link wraps only the filter, colour, selection and fetch
-commands. For the other commands use `tool_probe`, a small tool program of loop3d.
+loop3d has about 145 commands. loop-link wraps only the filter, colour, selection, fetch, tag
+and note commands. For the other commands use `tool_probe`, a small tool program of loop3d.
 
 ## Get tool_probe
 
@@ -58,6 +58,7 @@ unknown field with `invalid_input`.
 | `preset.list` | `{}` | |
 | `view.set_exaggeration` | `{"factor": 2.5}` | 0.1 to 100 (1.31). |
 | `view.zoom_all` | `{}` | |
+| `tag.*`, `note.*` | | Use loop-link `Viewer.add_tag`, `Viewer.set_note` and the other calls of loop3d-tags-notes. |
 | `colour.set_categories`, `colour.get` | see `list` | Category colours, and the colour settings of an object (1.26). |
 | `ui.show_panel`, `ui.hide_panel` | `{"panel": "slice_planes"}` | Needs a window (1.28). |
 | `ui.set_theme` | `{"theme": "dark"}` | Needs a window. |
@@ -105,5 +106,5 @@ Use `window.save_image` for an image with the panels. Use `shot` for the 3D view
 - `tool_probe` is a test example, not a product program. Its output format can change.
 - A tool change of the theme, the layout or the window size is saved only when the viewer closes.
 - The preset and slice commands make no undo step.
-- A follow-up for loop-link is to wrap these commands in Python, so that this skill is not
-  necessary.
+- A follow-up for loop-link is to wrap the other commands in Python, so that this skill is
+  not necessary.
