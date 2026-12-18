@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loop-link"
-description = "Send geoscience data to the LoopConnect viewer"
+description = "Send geoscience data to the loop3d viewer and control it from Python"
 version = "0.2.0"
 requires-python = ">=3.10"
 authors = [{ name = "Lachlan Grose", email = "lachlan.grose@monash.edu" }]
