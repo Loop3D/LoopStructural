@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/Loop3D/LoopStructural/compare/loop-link-v0.2.0...loop-link-v0.2.1) (2026-12-18)
+
+
+### Documentation
+
+* **loop-link:** update the README for loop3d and loop-link 0.2.0 ([#438](https://github.com/Loop3D/LoopStructural/issues/438)) ([0a9449c](https://github.com/Loop3D/LoopStructural/commit/0a9449c7feb2749e393d64c782e5f36bc977bf4e))
+
 ## [0.2.0](https://github.com/Loop3D/LoopStructural/compare/loop-link-v0.1.0...loop-link-v0.2.0) (2026-12-18)
 
 
