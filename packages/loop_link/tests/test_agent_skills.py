@@ -27,7 +27,7 @@ from loop_link.testing import FakeViewer
 
 PLUGIN = Path(__file__).resolve().parents[1] / "agent-skills"
 REPO = Path(__file__).resolve().parents[3]
-SKILLS = ("connect", "send-data", "filter-colour", "selection-fetch", "tool-commands")
+SKILLS = ("connect", "send-data", "filter-colour", "selection-fetch", "tags-notes", "tool-commands")
 WAIT = 3.0
 
 
@@ -236,3 +236,32 @@ def test_select_read_watch_and_fetch(fake: FakeViewer) -> None:
 
         viewer.select("model/block", cells=[])
         assert viewer.selection().empty
+
+
+# -- loop3d-tags-notes ----------------------------------------------------------------------
+
+
+def test_tags_and_notes(fake: FakeViewer) -> None:
+    """loop3d-tags-notes: add, colour, list, read and remove a tag, and set and clear a note."""
+    with Viewer(timeout=WAIT) as viewer:
+        for object_id in ("model/fault_1", "model/fault_2"):
+            viewer.send(_samples(), id=object_id)
+        viewer.flush()
+
+        viewer.add_tag(["model/fault_1", "model/fault_2"], "checked")
+        viewer.set_tag_colour("checked", (46, 125, 50))
+        [tag] = viewer.tags()
+        assert (tag.name, tag.objects, tag.colour) == ("checked", 2, (46, 125, 50))
+        assert viewer.object_tags("model/fault_1") == ["checked"]
+        viewer.remove_tag("model/fault_2", "checked")
+
+        tagged = [e.id for e in viewer.inventory() if "checked" in viewer.object_tags(e.id)]
+        assert tagged == ["model/fault_1"]
+
+        viewer.set_note("model/fault_1", "Dip from the 2024 survey.\nCheck the south end.")
+        assert viewer.note("model/fault_1").endswith("south end.")
+        viewer.set_note("model/fault_1", "")
+        assert viewer.note("model/fault_1") == ""
+
+        with pytest.raises(InvalidInputError):
+            viewer.add_tag("model/fault_1", "x" * 33)

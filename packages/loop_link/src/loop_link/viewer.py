@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 import weakref
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -16,6 +16,17 @@ import numpy as np
 from loop_link import discovery, encode, protocol
 from loop_link._websocket import WebSocketClient, WebSocketClosed, WebSocketError
 from loop_link.adapters import convert
+from loop_link.annotations import (
+    Tag,
+    check_ids,
+    check_tag_name,
+    colour_text,
+    note_text,
+    parse_names,
+    parse_note,
+    parse_tag_list,
+    run_reply,
+)
 from loop_link.commands import (
     ColourSettings,
     FilterResult,
@@ -1122,6 +1133,210 @@ class Viewer:
             raise InvalidInputError(
                 f"The viewer has no colour map '{name}'. The names are: {', '.join(names)}."
             )
+
+    # -- tags and notes -------------------------------------------------------
+
+    def tags(self) -> list[Tag]:
+        """Return the tags of the scene, with their colours and object counts.
+
+        A tag that no object has stays in the list until :meth:`delete_tag` removes it.
+
+        Returns
+        -------
+        list of Tag
+            The tags, in the order of the viewer.
+
+        Raises
+        ------
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags. It is older than loop3d spec 124.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        return parse_tag_list(run_reply(self._tool(), "tag.list", {}))
+
+    def object_tags(self, object_id: str) -> list[str]:
+        """Return the names of the tags of one object.
+
+        Parameters
+        ----------
+        object_id : str
+            The identifier of the object.
+
+        Returns
+        -------
+        list of str
+            The tag names. An object with no tags gives an empty list.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            The id is not valid, or the scene has no object with this id.
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        object_id = check_text(object_id, "object_id")
+        result = run_reply(self._tool(), "tag.get", {"id": object_id}, object_id=object_id)
+        return parse_names(result)
+
+    def add_tag(self, object_ids: str | Iterable[str], name: str) -> None:
+        """Give a tag to one or more objects. A new name makes a new tag.
+
+        Parameters
+        ----------
+        object_ids : str or iterable of str
+            The identifier of one object, or the identifiers of the objects.
+        name : str
+            The tag name, at most 32 characters. The viewer removes the spaces at the ends.
+            Two names that differ only by case are the same tag.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid, an object does not exist, or the scene has 1 000 tags.
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        body = {"ids": check_ids(object_ids), "name": check_tag_name(name)}
+        run_reply(self._tool(), "tag.add", body)
+
+    def remove_tag(self, object_ids: str | Iterable[str], name: str) -> None:
+        """Take a tag from one or more objects. The tag stays in the tag list.
+
+        Parameters
+        ----------
+        object_ids : str or iterable of str
+            The identifier of one object, or the identifiers of the objects.
+        name : str
+            The tag name.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid, an object does not exist, or no tag has the name.
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        body = {"ids": check_ids(object_ids), "name": check_tag_name(name)}
+        run_reply(self._tool(), "tag.remove", body)
+
+    def rename_tag(self, name: str, new_name: str) -> None:
+        """Rename a tag. The objects keep the tag.
+
+        Parameters
+        ----------
+        name : str
+            The name of the tag.
+        new_name : str
+            The new name, at most 32 characters. Another tag must not have this name.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            A name is not valid, no tag has ``name``, or a tag has ``new_name``.
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        body = {"name": check_tag_name(name), "new_name": check_tag_name(new_name, "new_name")}
+        run_reply(self._tool(), "tag.rename", body)
+
+    def set_tag_colour(self, name: str, colour: Sequence[int]) -> None:
+        """Set the colour of a tag.
+
+        Parameters
+        ----------
+        name : str
+            The name of the tag.
+        colour : sequence of int
+            The red, green and blue values from 0 to 255.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid, or no tag has the name.
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        body = {"name": check_tag_name(name), "colour": colour_text(colour)}
+        run_reply(self._tool(), "tag.set_colour", body)
+
+    def delete_tag(self, name: str) -> None:
+        """Delete a tag. All objects lose the tag.
+
+        Parameters
+        ----------
+        name : str
+            The name of the tag.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            The name is not valid, or no tag has the name.
+        loop_link.errors.MissingFeatureError
+            The viewer has no tags.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        run_reply(self._tool(), "tag.delete", {"name": check_tag_name(name)})
+
+    def note(self, object_id: str) -> str:
+        """Return the note of one object.
+
+        Parameters
+        ----------
+        object_id : str
+            The identifier of the object.
+
+        Returns
+        -------
+        str
+            The note. An object with no note gives ``""``.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            The id is not valid, or the scene has no object with this id.
+        loop_link.errors.MissingFeatureError
+            The viewer has no notes.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        object_id = check_text(object_id, "object_id")
+        result = run_reply(self._tool(), "note.get", {"id": object_id}, object_id=object_id)
+        return parse_note(result)
+
+    def set_note(self, object_id: str, text: str) -> None:
+        """Set the note of one object. An empty text removes the note.
+
+        Parameters
+        ----------
+        object_id : str
+            The identifier of the object.
+        text : str
+            The note, at most 100 000 characters.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid, or the scene has no object with this id.
+        loop_link.errors.MissingFeatureError
+            The viewer has no notes.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        object_id = check_text(object_id, "object_id")
+        body = {"id": object_id, "text": note_text(text)}
+        run_reply(self._tool(), "note.set", body, object_id=object_id)
 
     # -- fetching -------------------------------------------------------------
 
