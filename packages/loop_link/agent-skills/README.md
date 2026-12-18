@@ -10,7 +10,7 @@ package with the loop3d viewer.
 | `loop3d-filter-colour` | Filters, filter counts and colours. |
 | `loop3d-selection-fetch` | Read, set and watch the selection. Fetch objects back to numpy. |
 | `loop3d-tags-notes` | Tags and notes of objects. |
-| `loop3d-tool-commands` | Slices, view presets, screenshots and other viewer commands, with `tool_probe`. |
+| `loop3d-tool-commands` | Any viewer command (slices, view presets, panels and more), screenshots and picks. |
 
 ## Install in Claude Code
 

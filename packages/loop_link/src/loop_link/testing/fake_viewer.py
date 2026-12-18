@@ -191,6 +191,19 @@ _ANNOTATION_COMMANDS: dict[str, dict[str, str]] = {
     "note.get": {"id": "str"},
     "note.set": {"id": "str", "text": "str"},
 }
+# The view commands of the fake viewer: description, needs a window, and the input fields
+# (name to (JSON Schema type, required)). A real viewer has about 135 tool commands.
+_VIEW_COMMANDS: dict[str, tuple[str, bool, dict[str, tuple[str, bool]]]] = {
+    "view.zoom_all": ("Zoom the view to show all objects.", True, {}),
+    "view.set_exaggeration": (
+        "Set the vertical exaggeration of the view.",
+        True,
+        {"factor": ("number", True)},
+    ),
+    "slice.list": ("List the slice planes.", False, {}),
+}
+# The side of a screenshot when the request gives no size.
+_DEFAULT_IMAGE_SIZE = (64, 48)
 # The colours of new tags, in turn.
 _TAG_PALETTE = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
 # The fields of each kind of filter edit.
@@ -505,6 +518,9 @@ class FakeViewer:
     annotations : bool
         When ``True``, the tool endpoint has the tag and note commands of loop3d spec 124.
         When ``False``, it answers them with ``unknown_command``, as an older viewer does.
+    pick_hits : list of dict, optional
+        The hits of each ``pick.request``, in the form of the protocol. A pick gives the
+        first ``max_hits`` of them.
 
     Attributes
     ----------
@@ -534,6 +550,7 @@ class FakeViewer:
         busy_wait: float = 5.0,
         filter_stop_after: float | None = None,
         annotations: bool = True,
+        pick_hits: list[dict[str, Any]] | None = None,
     ) -> None:
         self.token = token
         self.crs = crs
@@ -549,6 +566,9 @@ class FakeViewer:
         self.busy_wait = busy_wait
         self.filter_stop_after = filter_stop_after
         self.annotations = annotations
+        self.pick_hits = list(pick_hits or [])
+        self.exaggeration = 1.0
+        self.zoom_all_count = 0
         # Tag key (the lower-case name) to {"name", "colour"}, in the order of creation.
         self.tags: dict[str, dict[str, str]] = {}
         # Object id to the tag keys of the object, and object id to its note.
@@ -920,6 +940,10 @@ class FakeViewer:
             return [self._commands_list(request)]
         if self.protocol_minor >= 11 and kind == "command.run":
             return [self._command_run(frame)]
+        if self.protocol_minor >= 12 and kind == "screenshot.request":
+            return [self._screenshot(frame)]
+        if self.protocol_minor >= 12 and kind == "pick.request":
+            return [self._pick(frame)]
         if self.protocol_minor >= 18 and kind == "object.fetch":
             return list(self._fetch_frames(frame))
         if self.protocol_minor >= 18 and kind in ("selection.set", "selection.get"):
@@ -965,6 +989,23 @@ class FakeViewer:
             if name == "filter.edit" and self.protocol_minor >= 20:
                 entry["long"] = True
             entries.append(entry)
+        for name, (description, needs_window, fields) in _VIEW_COMMANDS.items():
+            entries.append(
+                {
+                    "name": name,
+                    "description": description,
+                    "needs_window": needs_window,
+                    "tool_available": True,
+                    "unavailable_reason": None,
+                    "input_schema": {
+                        "type": "object",
+                        "properties": {key: {"type": kind} for key, (kind, _) in fields.items()},
+                        "required": [key for key, (_, required) in fields.items() if required],
+                        "additionalProperties": False,
+                    },
+                    "result_schema": {"type": "object"},
+                }
+            )
         header = {"type": "commands", "request": request, "viewer": self.kind, "commands": entries}
         return Frame(header=header, buffers={})
 
@@ -990,7 +1031,7 @@ class FakeViewer:
         spec = _COMMANDS.get(command) if isinstance(command, str) else None
         if spec is None:
             return _request_error(
-                request, "invalid_input", f"The command {command!r} is not known."
+                request, "unknown_command", f"The command {command!r} is not known."
             )
         _, needs_window, fields = spec
         given = frame.header.get("input")
@@ -1019,6 +1060,8 @@ class FakeViewer:
         """Check and run one command. Return the ``command.result`` or ``request.error`` frame."""
         if frame.header.get("command") in _ANNOTATION_COMMANDS:
             return self._annotation_run(frame)
+        if frame.header.get("command") in _VIEW_COMMANDS:
+            return self._view_run(frame)
         problem = self._command_problem(frame)
         if problem is not None:
             return problem
@@ -1033,6 +1076,88 @@ class FakeViewer:
         else:
             result = self._colour_command(command, given)
         header = {"type": "command.result", "request": request, "result": result}
+        return Frame(header=header, buffers={})
+
+    def _view_run(self, frame: Frame) -> Frame:
+        """Run one view command of ``_VIEW_COMMANDS``."""
+        request = frame.header.get("request")
+        command = frame.header["command"]
+        _, needs_window, _ = _VIEW_COMMANDS[command]
+        given = frame.header.get("input")
+        if not isinstance(given, dict):
+            return _request_error(request, "invalid_input", "The input is not an object.")
+        if needs_window and self.kind == "headless":
+            return _request_error(request, "needs_window", "The viewer has no window.")
+        result: dict[str, Any] = {"status": "done"}
+        if command == "view.zoom_all":
+            with self._state_lock:
+                self.zoom_all_count += 1
+        elif command == "view.set_exaggeration":
+            factor = given.get("factor")
+            if not isinstance(factor, (int, float)) or isinstance(factor, bool) or factor <= 0:
+                return _request_error(
+                    request, "invalid_input", "The factor must be more than 0.", "factor"
+                )
+            with self._state_lock:
+                self.exaggeration = float(factor)
+        else:
+            result = {"slices": []}
+        header = {"type": "command.result", "request": request, "result": result}
+        return Frame(header=header, buffers={})
+
+    def _screenshot(self, frame: Frame) -> Frame:
+        """Return a ``screenshot.result`` with a test image, or a ``request.error``.
+
+        The image has red from 0 at the left to 255 at the right, green from 0 at the top
+        to 255 at the bottom, blue 128 and alpha 255.
+        """
+        request = frame.header.get("request")
+        width = frame.header.get("width")
+        height = frame.header.get("height")
+        if width is None and height is None:
+            width, height = _DEFAULT_IMAGE_SIZE
+        for name, value in (("width", width), ("height", height)):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+                return _request_error(request, "invalid_input", f"The {name} is not valid.", name)
+            if value > 8192:
+                return _request_error(request, "too_large", f"The {name} is more than 8192.")
+        image = np.empty((height, width, 4), dtype=np.uint8)
+        image[:, :, 0] = np.linspace(0, 255, width, dtype=np.float64).astype(np.uint8)[None, :]
+        image[:, :, 1] = np.linspace(0, 255, height, dtype=np.float64).astype(np.uint8)[:, None]
+        image[:, :, 2] = 128
+        image[:, :, 3] = 255
+        header = {
+            "type": "screenshot.result",
+            "request": request,
+            "width": width,
+            "height": height,
+        }
+        return Frame(header=header, buffers={"image": image})
+
+    def _pick(self, frame: Frame) -> Frame:
+        """Return a ``pick.result`` with the first ``max_hits`` of ``pick_hits``."""
+        request = frame.header.get("request")
+        max_hits = frame.header.get("max_hits")
+        target = frame.header.get("target")
+        if not isinstance(max_hits, int) or isinstance(max_hits, bool) or max_hits < 1:
+            return _request_error(request, "invalid_input", "max_hits is not valid.", "max_hits")
+        if max_hits > 1000:
+            return _request_error(request, "too_large", "max_hits is more than 1000.")
+        if not isinstance(target, dict) or target.get("kind") not in ("screen", "ray"):
+            return _request_error(request, "invalid_input", "The target is not valid.", "target")
+        if target["kind"] == "ray" and not any(target.get("direction") or []):
+            return _request_error(
+                request, "invalid_input", "The direction has the length 0.", "target"
+            )
+        if target["kind"] == "screen" and "view" not in frame.header and self.kind == "headless":
+            return _request_error(request, "needs_window", "The viewer has no window.")
+        hits = copy.deepcopy(self.pick_hits)
+        header = {
+            "type": "pick.result",
+            "request": request,
+            "hits": hits[:max_hits],
+            "truncated": len(hits) > max_hits,
+        }
         return Frame(header=header, buffers={})
 
     def _annotation_run(self, frame: Frame) -> Frame:
