@@ -774,7 +774,7 @@ def fake_factory(
         made.append(fake)
         settings = tmp_path / "geoviewer"
         fake.write_instance_file(settings)
-        monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+        monkeypatch.setenv("LOOP3D_TOKEN", "secret")
         return fake, settings
 
     yield make

@@ -26,10 +26,10 @@ class FakeViewerHandle:
 def fake_viewer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeViewerHandle]:
     """Start a fake viewer and publish its instance file in a temporary settings folder."""
     viewer = FakeViewer()
-    settings = tmp_path / "geoviewer"
+    settings = tmp_path / "loop3d"
     try:
         viewer.write_instance_file(settings)
-        monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+        monkeypatch.setenv("LOOP3D_TOKEN", "secret")
         yield FakeViewerHandle(viewer=viewer, settings=settings)
     finally:
         viewer.close()

@@ -11,7 +11,8 @@ name = "codec-validator"
 path = "src/main.rs"
 
 [dependencies]
-geoviewer-protocol = { path = "@GEOVIEWER_PROTOCOL_PATH@" }
+# The fixture fills in loop3d-protocol, or geoviewer-protocol for an old checkout.
+protocol = { package = "@PROTOCOL_PACKAGE@", path = "@PROTOCOL_PATH@" }
 
 # An empty table makes this package its own workspace.
 [workspace]

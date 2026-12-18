@@ -30,7 +30,7 @@ __all__ = [
     "run_command",
 ]
 
-_FEATURE = "filter and colour commands (geoviewer protocol 1.11)"
+_FEATURE = "filter and colour commands (loop3d protocol 1.11)"
 _SCALES = ("linear", "log")
 _CODE_MAX = 2**32 - 1
 

@@ -1,7 +1,7 @@
 """Give the frames of loop_link to the real geoviewer codec.
 
 The codec is the Rust crate ``geoviewer-protocol``. The geoviewer repository is private, so
-these tests are optional. Set ``LOOP_LINK_GEOVIEWER_REPO`` to a geoviewer checkout. The tests
+these tests are optional. Set ``LOOP_LINK_GEOVIEWER_REPO`` to a loop3d (geoviewer) checkout. The tests
 skip if the variable is not set or if ``cargo`` is not on the PATH.
 """
 
@@ -40,15 +40,22 @@ def validator_exe() -> Path:
     """Build the codec validator and return the path of the program."""
     repo = os.environ.get(_ENV_NAME)
     if not repo:
-        pytest.skip(f"The variable {_ENV_NAME} is not set. It must name a geoviewer checkout.")
+        pytest.skip(f"The variable {_ENV_NAME} is not set. It must name a loop3d checkout.")
     if shutil.which("cargo") is None:
         pytest.skip("The program 'cargo' is not on the PATH.")
-    protocol = Path(repo).resolve() / "crates" / "geoviewer-protocol"
-    if not protocol.is_dir():
-        pytest.fail(f"The folder {protocol} does not exist. Check {_ENV_NAME}.")
+    # The protocol crate had the name geoviewer-protocol before the rename to loop3d.
+    crates = Path(repo).resolve() / "crates"
+    for package in ("loop3d-protocol", "geoviewer-protocol"):
+        protocol = crates / package
+        if protocol.is_dir():
+            break
+    else:
+        pytest.fail(f"The folder {crates / 'loop3d-protocol'} does not exist. Check {_ENV_NAME}.")
     (_BUILD_DIR / "src").mkdir(parents=True, exist_ok=True)
     template = (_SOURCE_DIR / "Cargo.toml.template").read_text(encoding="utf-8")
-    manifest = template.replace("@GEOVIEWER_PROTOCOL_PATH@", protocol.as_posix())
+    manifest = template.replace("@PROTOCOL_PACKAGE@", package).replace(
+        "@PROTOCOL_PATH@", protocol.as_posix()
+    )
     (_BUILD_DIR / "Cargo.toml").write_text(manifest, encoding="utf-8")
     shutil.copyfile(_SOURCE_DIR / "main.rs", _BUILD_DIR / "src" / "main.rs")
     result = subprocess.run(

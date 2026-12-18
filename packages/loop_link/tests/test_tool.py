@@ -482,7 +482,7 @@ def test_wrong_token_gives_token_error(direct: Callable[..., ToolConnection]) ->
 
 
 def test_no_viewer_gives_no_viewer_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+    monkeypatch.setenv("LOOP3D_TOKEN", "secret")
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
@@ -761,7 +761,7 @@ def test_tool_post_late_frames_are_skipped_by_next_request(
 def test_tool_post_without_viewer_gives_no_viewer_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+    monkeypatch.setenv("LOOP3D_TOKEN", "secret")
     tool = ToolConnection(settings_dir=tmp_path / "empty", timeout=TIMEOUT)
     try:
         with pytest.raises(NoViewerError):

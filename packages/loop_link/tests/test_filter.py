@@ -274,7 +274,7 @@ def slow_viewer(
         fake = FakeViewer(**options)
         settings = tmp_path / f"geoviewer{len(opened)}"
         fake.write_instance_file(settings)
-        monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+        monkeypatch.setenv("LOOP3D_TOKEN", "secret")
         viewer = Viewer(settings_dir=settings, heartbeat_interval=0.1, timeout=WAIT)
         opened.append((fake, viewer))
         grade = np.arange(BIG, dtype=np.float32)

@@ -1,0 +1,14 @@
+{
+  "name": "loop3d",
+  "owner": {
+    "name": "Loop3D"
+  },
+  "description": "Loop3D plugins for AI coding agents: skills to use loop-link with the loop3d viewer.",
+  "plugins": [
+    {
+      "name": "loop-link",
+      "source": "./packages/loop_link/agent-skills",
+      "description": "Skills to send data from Python to the loop3d viewer with loop-link, and to drive the viewer with its tool commands."
+    }
+  ]
+}

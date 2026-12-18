@@ -283,7 +283,7 @@ def test_flush_can_return_refusals(fake_viewer: Any, viewer_factory: FACTORY) ->
 
 def test_scene_origin_of_viewer_is_used(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The scene origin of the viewer wins over the proposed origin."""
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+    monkeypatch.setenv("LOOP3D_TOKEN", "secret")
     with own_viewer(tmp_path, origin=(100.0, 200.0, 10.0)) as (fake, settings):
         viewer = Viewer(settings_dir=settings, origin=(5.0, 5.0, 5.0), heartbeat_interval=0.1)
         try:
@@ -322,7 +322,7 @@ def test_viewer_closes_during_send(fake_viewer: Any, viewer_factory: FACTORY) ->
 
 def test_keepalive_holds_connection(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Heartbeats keep the connection open for longer than the viewer timeout."""
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "secret")
+    monkeypatch.setenv("LOOP3D_TOKEN", "secret")
     with own_viewer(tmp_path, heartbeat_timeout=0.6) as (fake, settings):
         viewer = Viewer(settings_dir=settings, heartbeat_interval=0.1)
         try:

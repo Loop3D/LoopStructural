@@ -42,7 +42,7 @@ from loop_link.selection import Selection, SelectionWatcher, parse_selection_res
 from loop_link.tool import ToolConnection
 
 _LINK_ERRORS = (OSError, WebSocketClosed, WebSocketError)
-_SELECTION_FEATURE = "selection and fetch (geoviewer protocol 1.18)"
+_SELECTION_FEATURE = "selection and fetch (loop3d protocol 1.18)"
 _KIND_NAMES = {"cells": "cell", "nodes": "vertex"}
 _INDEX_MAX = 2**32 - 1
 _COLOUR_SCALES = ("linear", "log")
@@ -83,7 +83,8 @@ class Viewer:
     origin : sequence of float
         The scene origin that this client proposes, three values.
     settings_dir : pathlib.Path, optional
-        The settings folder of the viewer.
+        The settings folder of the viewer. The default is the folders of
+        :func:`loop_link.discovery.settings_dirs`.
     timeout : float
         The time in seconds to wait for the connection and the first replies.
     heartbeat_interval : float
@@ -920,7 +921,7 @@ class Viewer:
         """
         names = self._read_colour_map_names(self._tool())
         if names is None:
-            raise MissingFeatureError("colour map names (geoviewer protocol 1.18)")
+            raise MissingFeatureError("colour map names (loop3d protocol 1.18)")
         return names
 
     def set_colour_property(self, object_id: str, array: str | None) -> None:
@@ -1262,7 +1263,7 @@ class Viewer:
             except NoViewerError as error:
                 raise ViewerClosedError(
                     "The viewer closed the connection and no viewer was found again. "
-                    "Start geoviewer and turn the link on, then send again."
+                    "Start loop3d and turn the link on, then send again."
                 ) from error
 
     def _drop_client(self) -> None:

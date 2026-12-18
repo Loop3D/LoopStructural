@@ -11,13 +11,20 @@ from pathlib import Path
 import pytest
 
 from loop_link import discovery
-from loop_link.discovery import DEFAULT_PORT, ViewerAddress, find_viewer, settings_dir
+from loop_link.discovery import (
+    DEFAULT_PORT,
+    ViewerAddress,
+    find_viewer,
+    settings_dir,
+    settings_dirs,
+)
 from loop_link.errors import NoViewerError, TokenError
 
 
 @pytest.fixture(autouse=True)
 def _no_env_token(monkeypatch):
     # The real environment must not change the result of a test.
+    monkeypatch.delenv("LOOP3D_TOKEN", raising=False)
     monkeypatch.delenv("GEOVIEWER_TOKEN", raising=False)
 
 
@@ -83,21 +90,21 @@ def test_viewer_address_is_frozen():
 
 
 def test_token_argument_wins(tmp_path, monkeypatch):
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "env-token")
+    monkeypatch.setenv("LOOP3D_TOKEN", "env-token")
     write_link(tmp_path, "file-token")
     address = find_viewer(port=1234, token="arg-token", settings=tmp_path)
     assert address.token == "arg-token"
 
 
 def test_env_token_before_file(tmp_path, monkeypatch):
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "env-token")
+    monkeypatch.setenv("LOOP3D_TOKEN", "env-token")
     write_link(tmp_path, "file-token")
     address = find_viewer(port=1234, settings=tmp_path)
     assert address.token == "env-token"
 
 
 def test_empty_env_token_is_not_a_token(tmp_path, monkeypatch):
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "")
+    monkeypatch.setenv("LOOP3D_TOKEN", "")
     write_link(tmp_path, "file-token")
     address = find_viewer(port=1234, settings=tmp_path)
     assert address.token == "file-token"
@@ -115,7 +122,7 @@ def test_no_token_raises_token_error(tmp_path):
 
 
 def test_empty_env_and_no_file_raises_token_error(tmp_path, monkeypatch):
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "")
+    monkeypatch.setenv("LOOP3D_TOKEN", "")
     with pytest.raises(TokenError):
         find_viewer(port=1234, settings=tmp_path)
 
@@ -267,7 +274,7 @@ def test_default_port_listener_is_used_without_files(tmp_path, monkeypatch, list
 def test_settings_dir_windows(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setenv("APPDATA", str(tmp_path))
-    assert settings_dir() == tmp_path / "geoviewer"
+    assert settings_dir() == tmp_path / "loop3d"
 
 
 def test_settings_dir_other_platform(tmp_path, monkeypatch):
@@ -275,7 +282,105 @@ def test_settings_dir_other_platform(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     # Path.home() reads USERPROFILE on Windows.
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    assert settings_dir() == tmp_path / ".geoviewer"
+    assert settings_dir() == tmp_path / ".loop3d"
+
+
+def test_settings_dirs_has_the_new_folder_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    assert settings_dirs() == (tmp_path / "loop3d", tmp_path / "geoviewer")
+
+
+def test_settings_dirs_other_platform(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    assert settings_dirs() == (tmp_path / ".loop3d", tmp_path / ".geoviewer")
+
+
+# The old name geoviewer
+
+
+def test_old_env_token_is_used(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEOVIEWER_TOKEN", "old-token")
+    assert find_viewer(port=1, settings=tmp_path).token == "old-token"
+
+
+def test_new_env_token_before_old_env_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOOP3D_TOKEN", "new-token")
+    monkeypatch.setenv("GEOVIEWER_TOKEN", "old-token")
+    assert find_viewer(port=1, settings=tmp_path).token == "new-token"
+
+
+def test_empty_new_env_token_falls_back_to_old(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOOP3D_TOKEN", "")
+    monkeypatch.setenv("GEOVIEWER_TOKEN", "old-token")
+    assert find_viewer(port=1, settings=tmp_path).token == "old-token"
+
+
+def _use_folders(monkeypatch, new: Path, old: Path) -> None:
+    monkeypatch.setattr(discovery, "settings_dirs", lambda: (new, old))
+
+
+def test_new_folder_token_before_old_folder_token(tmp_path, monkeypatch):
+    new, old = tmp_path / "loop3d", tmp_path / "geoviewer"
+    write_link(new, "new-file-token")
+    write_link(old, "old-file-token")
+    _use_folders(monkeypatch, new, old)
+    assert find_viewer(port=1).token == "new-file-token"
+
+
+def test_old_folder_token_is_used_when_new_has_none(tmp_path, monkeypatch):
+    new, old = tmp_path / "loop3d", tmp_path / "geoviewer"
+    write_link(old, "old-file-token")
+    _use_folders(monkeypatch, new, old)
+    assert find_viewer(port=1).token == "old-file-token"
+
+
+def test_old_folder_instance_is_found(tmp_path, monkeypatch, listeners):
+    new, old = tmp_path / "loop3d", tmp_path / "geoviewer"
+    live = listeners()
+    write_link(new)
+    write_instance(new, 111, free_port())
+    write_instance(old, 222, live)
+    _use_folders(monkeypatch, new, old)
+    assert find_viewer().port == live
+
+
+def test_instances_of_both_folders_are_ranked_together(tmp_path, monkeypatch, listeners):
+    new, old = tmp_path / "loop3d", tmp_path / "geoviewer"
+    low, high = listeners(), listeners()
+    write_link(new)
+    write_instance(new, 111, low, focused=1)
+    write_instance(old, 222, high, focused=9)
+    _use_folders(monkeypatch, new, old)
+    assert find_viewer().port == high
+
+
+def test_same_port_in_both_folders_is_tested_once(tmp_path, monkeypatch, listeners):
+    new, old = tmp_path / "loop3d", tmp_path / "geoviewer"
+    live = listeners()
+    write_link(new)
+    write_instance(new, 111, live)
+    write_instance(old, 111, live)
+    _use_folders(monkeypatch, new, old)
+    probed: list[int] = []
+    alive = discovery._is_alive
+    monkeypatch.setattr(
+        discovery,
+        "_is_alive",
+        lambda host, port, timeout: probed.append(port) or alive(host, port, timeout),
+    )
+    assert find_viewer().port == live
+    assert probed == [live]
+
+
+def test_explicit_settings_does_not_read_the_old_folder(tmp_path, monkeypatch):
+    new, old = tmp_path / "loop3d", tmp_path / "geoviewer"
+    write_link(old, "old-file-token")
+    _use_folders(monkeypatch, new, old)
+    with pytest.raises(TokenError):
+        find_viewer(port=1, settings=new)
 
 
 def test_non_finite_focused_counts_as_zero(tmp_path, listeners):
@@ -308,7 +413,7 @@ def test_remote_host_uses_explicit_or_env_token(tmp_path, monkeypatch):
     write_link(tmp_path)
     with pytest.warns(UserWarning, match="not encrypted"):
         assert find_viewer(port=1, token="given", host=REMOTE, settings=tmp_path).token == "given"
-    monkeypatch.setenv("GEOVIEWER_TOKEN", "env-token")
+    monkeypatch.setenv("LOOP3D_TOKEN", "env-token")
     with pytest.warns(UserWarning, match="not encrypted"):
         assert find_viewer(port=1, host=REMOTE, settings=tmp_path).token == "env-token"
 
