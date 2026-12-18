@@ -51,6 +51,20 @@ from loop_link.fetch import FetchResult, fetch_object
 from loop_link.protocol import ProtocolError
 from loop_link.selection import Selection, SelectionWatcher, parse_selection_result
 from loop_link.tool import ToolConnection
+from loop_link.view import (
+    Camera,
+    CommandInfo,
+    PickResult,
+    Screenshot,
+    list_commands,
+    pick,
+    ray_target,
+    screen_target,
+    take_screenshot,
+)
+from loop_link.view import (
+    run_command as run_tool_command,
+)
 
 _LINK_ERRORS = (OSError, WebSocketClosed, WebSocketError)
 _SELECTION_FEATURE = "selection and fetch (loop3d protocol 1.18)"
@@ -1337,6 +1351,203 @@ class Viewer:
         object_id = check_text(object_id, "object_id")
         body = {"id": object_id, "text": note_text(text)}
         run_reply(self._tool(), "note.set", body, object_id=object_id)
+
+    # -- tool commands, screenshots and picks -----------------------------------
+
+    def list_commands(self) -> list[CommandInfo]:
+        """Return the tool commands of the viewer, with their input schemas.
+
+        Use it to find the name and the input of a command before :meth:`run_command`.
+
+        Returns
+        -------
+        list of CommandInfo
+            The commands, in the order of the viewer.
+
+        Raises
+        ------
+        loop_link.errors.MissingFeatureError
+            The viewer has no tool commands.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        return list_commands(self._tool())
+
+    def run_command(
+        self,
+        name: str,
+        input: Mapping[str, Any] | None = None,
+        *,
+        timeout: float | None = None,
+        progress: Callable[[float], None] | None = None,
+        cancel: threading.Event | None = None,
+    ) -> dict[str, Any]:
+        """Run one tool command of the viewer and return its result.
+
+        The viewer has commands for slices, view presets, the view, panels, the window
+        and more. :meth:`list_commands` gives their names and input schemas.
+
+        Parameters
+        ----------
+        name : str
+            The name of the command, for example ``"view.zoom_all"``.
+        input : mapping, optional
+            The input of the command, JSON values. The default is no input.
+        timeout : float, optional
+            The time in seconds to wait for each reply frame. The default is the timeout
+            of the viewer. Give more time for a long command.
+        progress : callable, optional
+            Called with the fraction of each progress frame of a long command.
+        cancel : threading.Event, optional
+            When it is set, the command is cancelled.
+
+        Returns
+        -------
+        dict
+            The result. A command that changes the viewer usually gives
+            ``{"status": "done"}``. A command that reads gives its data.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            The name or the input is not valid, the viewer has no command with this
+            name, or the viewer refused the command.
+        loop_link.errors.MissingFeatureError
+            The command needs a viewer window, and the viewer has no window.
+        loop_link.errors.CancelledError
+            The command was cancelled.
+        loop_link.errors.ViewerRefusedError
+            The viewer could not run the command.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        return run_tool_command(
+            self._tool(), name, input, timeout=timeout, progress=progress, cancel=cancel
+        )
+
+    def screenshot(
+        self,
+        width: int | None = None,
+        height: int | None = None,
+        *,
+        camera: Camera | None = None,
+        timeout: float | None = 30.0,
+    ) -> Screenshot:
+        """Return an image of the view.
+
+        The view does not change, also when ``camera`` is given.
+
+        Parameters
+        ----------
+        width, height : int, optional
+            The size of the image in pixels, from 1 to 8192. Give both or neither. The
+            default is the size of the view.
+        camera : Camera, optional
+            The camera of the image, in true world coordinates. The default is the camera
+            of the view.
+        timeout : float, optional
+            The time in seconds to wait for the image.
+
+        Returns
+        -------
+        Screenshot
+            The image. Use :meth:`Screenshot.save` to write a PNG file.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid.
+        loop_link.errors.ViewerRefusedError
+            The viewer could not make the image, for example because it is too large.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        return take_screenshot(self._tool(), width, height, camera, timeout=timeout)
+
+    def pick_ray(
+        self,
+        origin: Sequence[float],
+        direction: Sequence[float],
+        *,
+        tolerance: float | None = None,
+        max_hits: int = 10,
+        timeout: float | None = None,
+    ) -> PickResult:
+        """Return the objects along a ray.
+
+        Parameters
+        ----------
+        origin : sequence of float
+            The start of the ray in true world coordinates, three values.
+        direction : sequence of float
+            The direction of the ray, three values. Its length must not be 0.
+        tolerance : float, optional
+            The distance in metres from the ray at which a hit counts. The default is the
+            default of the viewer.
+        max_hits : int
+            The largest number of hits, from 1 to 1000.
+        timeout : float, optional
+            The time in seconds to wait for the reply.
+
+        Returns
+        -------
+        PickResult
+            The hits, nearest first.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        target = ray_target(origin, direction, tolerance)
+        return pick(self._tool(), target, max_hits=max_hits, timeout=timeout)
+
+    def pick_point(
+        self,
+        x: float,
+        y: float,
+        *,
+        width: int | None = None,
+        height: int | None = None,
+        camera: Camera | None = None,
+        max_hits: int = 10,
+        timeout: float | None = None,
+    ) -> PickResult:
+        """Return the objects under a point of the view.
+
+        Parameters
+        ----------
+        x, y : float
+            The point in pixels from the top left corner of the view.
+        width, height : int, optional
+            The size of the view in pixels. Give both or neither. The default is the
+            view of the viewer.
+        camera : Camera, optional
+            The camera. It needs ``width`` and ``height``. The default is the camera of
+            the view.
+        max_hits : int
+            The largest number of hits, from 1 to 1000.
+        timeout : float, optional
+            The time in seconds to wait for the reply.
+
+        Returns
+        -------
+        PickResult
+            The hits, nearest first.
+
+        Raises
+        ------
+        loop_link.errors.InvalidInputError
+            An argument is not valid.
+        loop_link.errors.MissingFeatureError
+            The viewer has no window, and no ``width`` and ``height`` were given.
+        loop_link.errors.ViewerClosedError
+            The connection is closed.
+        """
+        target, view = screen_target(x, y, width, height, camera)
+        return pick(self._tool(), target, max_hits=max_hits, view=view, timeout=timeout)
 
     # -- fetching -------------------------------------------------------------
 

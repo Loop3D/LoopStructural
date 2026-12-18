@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 from loop_link import (
     BlockModel,
+    Camera,
     Categorical,
     ColourSettings,
     InvalidInputError,
@@ -265,3 +266,35 @@ def test_tags_and_notes(fake: FakeViewer) -> None:
 
         with pytest.raises(InvalidInputError):
             viewer.add_tag("model/fault_1", "x" * 33)
+
+
+# -- loop3d-tool-commands -------------------------------------------------------------------
+
+
+def test_tool_commands(fake: FakeViewer, tmp_path: Path) -> None:
+    """loop3d-tool-commands: list and run commands, take a screenshot, and pick."""
+    fake.pick_hits = [
+        {"object": "model/fault_1", "position": [500000.0, 7000000.0, 10.0], "distance": 990.0}
+    ]
+    with Viewer(timeout=WAIT) as viewer:
+        commands = {c.name: c for c in viewer.list_commands()}
+        assert "factor" in commands["view.set_exaggeration"].input_schema["properties"]
+
+        assert viewer.run_command("view.set_exaggeration", {"factor": 2.5}) == {"status": "done"}
+        viewer.run_command("view.zoom_all")
+        assert viewer.run_command("slice.list")["slices"] == []
+        assert fake.exaggeration == 2.5
+
+        shot = viewer.screenshot(160, 90)
+        assert shot.image.shape == (90, 160, 4)
+        assert shot.save(tmp_path / "view.png").read_bytes().startswith(b"\x89PNG")
+        camera = Camera(position=(500100, 7000200, 300), target=(500000, 7000000, 0))
+        assert viewer.screenshot(80, 60, camera=camera).width == 80
+
+        result = viewer.pick_ray((500000, 7000000, 1000), (0, 0, -1), tolerance=1.0, max_hits=5)
+        [hit] = result.hits
+        assert (hit.object_id, hit.position[2]) == ("model/fault_1", 10.0)
+        assert not viewer.pick_point(640, 360).truncated
+
+        with pytest.raises(InvalidInputError, match="list_commands"):
+            viewer.run_command("view.no_such_command")

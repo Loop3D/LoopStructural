@@ -101,6 +101,26 @@ Tags and notes use the tool connection. The viewer keeps them in its scene file:
 Two tag names that differ only by case are the same tag. A tag name has at most 32 characters, and a note has at most 100 000 characters.
 A viewer without loop3d spec 124 gives `MissingFeatureError`.
 
+## Commands, screenshots and picks
+
+The viewer has about 145 tool commands: slice planes, view presets, the view, panels, the window and more. `list_commands` gives their names and input schemas, and `run_command` runs any of them.
+
+```python
+from loop_link import Camera
+
+names = [command.name for command in viewer.list_commands()]
+viewer.run_command("view.set_exaggeration", {"factor": 2.5})
+planes = viewer.run_command("slice.list")["slices"]
+
+shot = viewer.screenshot(1600, 900)     # shot.image: uint8 (height, width, 4) RGBA
+shot.save("view.png")                    # PNG, no extra package
+
+hits = viewer.pick_ray((500000, 7000000, 1000), (0, 0, -1)).hits
+hits = viewer.pick_point(640, 360).hits
+```
+
+A command that changes the viewer returns `{"status": "done"}`, and a command that reads returns its data. `screenshot` and the picks take a `Camera` in true world coordinates. The pick positions are also true world coordinates.
+
 ## Test against the real codec
 
 Some tests give the frames of `loop_link` to the real loop3d codec.

@@ -25,14 +25,17 @@ from .objects import BlockModel, Categorical, Drillhole, Lines, Points, Surface,
 from .push import PushResult, push_objects
 from .selection import Selection, SelectionWatcher
 from .version import __version__
+from .view import Camera, CommandInfo, PickHit, PickResult, Screenshot
 from .viewer import InventoryEntry, Viewer
 
 __all__ = [
     "BlockModel",
     "BusyError",
+    "Camera",
     "CancelledError",
     "Categorical",
     "ColourSettings",
+    "CommandInfo",
     "Drillhole",
     "FetchResult",
     "FilterResult",
@@ -44,9 +47,12 @@ __all__ = [
     "MissingFeatureError",
     "NoViewerError",
     "ObjectTooLargeError",
+    "PickHit",
+    "PickResult",
     "Points",
     "PushResult",
     "Refusal",
+    "Screenshot",
     "Selection",
     "SelectionWatcher",
     "StaleRevisionError",

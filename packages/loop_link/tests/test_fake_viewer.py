@@ -656,15 +656,19 @@ def edit(viewer: FakeViewer, kind: str, **fields: Any) -> Frame:
     return run_command(viewer, "filter.edit", object="obj", edit={"kind": kind, **fields})
 
 
-def test_fake_command_list_answers_the_seven_commands() -> None:
-    """commands.list names the kind of the viewer and the 7 commands, with all keys."""
+def test_fake_command_list_answers_all_commands() -> None:
+    """commands.list names the kind of the viewer and its commands, with all keys.
+
+    The commands are the 7 filter and colour commands and the 3 view commands.
+    """
     with command_session(kind="headless") as viewer:
         (answer,) = viewer.tool_frame(commands_list_frame(4))
         assert answer.header["type"] == "commands"
         assert answer.header["request"] == 4
         assert answer.header["viewer"] == "headless"
         entries = answer.header["commands"]
-        assert sorted(e["name"] for e in entries) == sorted(COMMAND_NAMES)
+        view_names = ["slice.list", "view.set_exaggeration", "view.zoom_all"]
+        assert sorted(e["name"] for e in entries) == sorted([*COMMAND_NAMES, *view_names])
         keys = {
             "name",
             "description",
@@ -676,7 +680,8 @@ def test_fake_command_list_answers_the_seven_commands() -> None:
         }
         for item in entries:
             assert keys <= set(item)
-            assert item["needs_window"] == (item["name"] == "colour.set_scale")
+            window = item["name"] in ("colour.set_scale", "view.set_exaggeration", "view.zoom_all")
+            assert item["needs_window"] == window
 
 
 def test_fake_command_list_colour_map_enum_depends_on_protocol_minor() -> None:
@@ -702,9 +707,9 @@ def test_fake_command_below_minor_11_is_unknown_message() -> None:
 
 
 def test_fake_command_run_checks_command_and_input() -> None:
-    """An unknown command, an unknown or missing field or a wrong type is invalid_input."""
+    """An unknown command is unknown_command, as in loop3d. A bad field is invalid_input."""
     with command_session() as viewer:
-        assert error_of(run_command(viewer, "no.such", id="obj"))["code"] == "invalid_input"
+        assert error_of(run_command(viewer, "no.such", id="obj"))["code"] == "unknown_command"
         for fields, field_name in (
             ({"id": "obj", "extra": 1}, "extra"),
             ({}, "id"),

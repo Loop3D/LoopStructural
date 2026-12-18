@@ -1,110 +1,129 @@
 ---
 name: loop3d-tool-commands
-description: Run the loop3d viewer commands that loop-link does not wrap, with the loop3d example program tool_probe. Covers the command list and its input schemas, slice planes, view presets, object visibility, the object tree fold, vertical exaggeration, panels, theme, window size, window images, screenshots and picks. Use when the user wants to control the loop3d view, slices or presets from a script or an agent, or to take an image of the view. Do not use to send, filter, colour, select or fetch data, or for tags and notes (use the loop-link skills).
+description: Run any loop3d viewer command from Python with loop-link, take screenshots of the view and pick objects. Covers Viewer.list_commands, Viewer.run_command, Viewer.screenshot, Viewer.pick_ray and Viewer.pick_point, with slice planes, view presets, object visibility, the object tree fold, vertical exaggeration, panels, theme, window size and window images. Use when the user wants to control the loop3d view, slices or presets from a script or an agent, to take an image of the view, or to find the object at a point. Do not use to send, filter, colour, select or fetch data, or for tags and notes (use the other loop-link skills).
 license: MIT
 ---
 
 # Run loop3d tool commands
 
-loop3d has about 145 commands. loop-link wraps only the filter, colour, selection, fetch, tag
-and note commands. For the other commands use `tool_probe`, a small tool program of loop3d.
+loop3d has about 145 tool commands. loop-link has its own methods for the filter, colour,
+selection, fetch, tag and note commands. For all other commands, use these `Viewer` methods:
 
-## Get tool_probe
+| Method | Result |
+|---|---|
+| `viewer.list_commands()` | A list of `CommandInfo`: `name`, `description`, `needs_window`, `input_schema`, `long`. |
+| `viewer.run_command(name, input)` | Runs one command. Returns the result as a `dict`. |
+| `viewer.screenshot(width, height, camera=...)` | A `Screenshot` of the 3D view. |
+| `viewer.pick_ray(origin, direction)` | A `PickResult`: the objects along a ray. |
+| `viewer.pick_point(x, y)` | A `PickResult`: the objects under a point of the view. |
 
-`tool_probe` is an example program in the loop3d source. The user must have the loop3d
-source and Rust. In the loop3d checkout, build it with the lock script (never with `-p`):
+These methods need a loop-link after 0.1.0. Connect first (skill loop3d-connect).
 
-```sh
-scripts/cargo-lock.sh build --workspace --examples      # Bash
-scripts\cargo-lock.ps1 build --workspace --examples     # PowerShell
+## Run a command
+
+Always read the input schema before you run a command that you have not used. The viewer
+refuses an unknown field.
+
+```python
+from loop_link import Viewer
+
+with Viewer() as viewer:
+    commands = {c.name: c for c in viewer.list_commands()}
+    print(commands["slice.set_marks"].input_schema)
+
+    viewer.run_command("view.set_exaggeration", {"factor": 2.5})
+    viewer.run_command("view.zoom_all")                  # no input: send nothing
+    planes = viewer.run_command("slice.list")["slices"]  # a read command returns data
 ```
 
-The program is in the `debug/examples` folder of the target folder. If the user does not have
-`tool_probe`, tell them. Do not try other ways to send these commands.
-
-`tool_probe` finds the viewer in the same way as loop-link: the instance files in the `loop3d`
-settings folder, and the token from `LOOP3D_TOKEN` or the saved token. It never starts a viewer.
-
-## Use
-
-| Action | Result |
-|---|---|
-| `tool_probe list` | Prints each command. Run it first: it gives the names and the input schemas of this viewer. |
-| `tool_probe run <name> '<json>'` | Runs one command. Prints the progress and the result. |
-| `tool_probe shot <out.rgba> [width height]` | Writes the raw RGBA bytes of a screenshot. |
-| `tool_probe pick-ray ox oy oz dx dy dz` | Prints the objects along a ray. |
-
-The first line of output is `ActiveViewer` (a window viewer) or `Headless`.
-In PowerShell, put the JSON in single quotes, or use a variable.
+A command that changes the viewer returns `{"status": "done"}`. A command that reads
+returns its data. For a long command (`long` is `True`), give `timeout=`, `progress=` and
+`cancel=` (a `threading.Event`).
 
 ## Commands that agents use often
 
-Always check the input schema with `tool_probe list` before a command. The viewer refuses an
-unknown field with `invalid_input`.
-
 | Command | Input | Notes |
 |---|---|---|
-| `object.set_visible` | `{"id": "a", "visible": false, "include_contents": true}` | `include_contents` (1.37) also sets the objects in a group. |
-| `object.set_visible_many` | see `list` | Many objects in one call. |
-| `objects.toggle_fold` | `{}` or `{"fold": true}` | Folds or unfolds all groups in the object tree (1.35). |
+| `object.set_visible` | `{"id": "a", "visible": False, "include_contents": True}` | `include_contents` (1.37) also sets the objects in a group. |
+| `object.set_visible_many` | see the schema | Many objects in one call. |
+| `objects.toggle_fold` | `{}` or `{"fold": True}` | Folds or unfolds all groups in the object tree (1.35). |
 | `slice.list` | `{}` | Each plane has `id`, `index`, `on`, `marks_shown` (1.36). |
-| `slice.add`, `slice.remove`, `slice.set_on`, `slice.set_value` | see `list` | `index` is the place of the plane in the list, from 0. |
+| `slice.add`, `slice.remove`, `slice.set_on`, `slice.set_value` | see the schema | `index` is the place of the plane in the list, from 0. |
 | `slice.set_scope` | `{"index": 0, "scope": "selected", "ids": ["a"]}` | `all`, `visible` or `selected` (1.29). |
-| `slice.set_attached` | `{"index": 0, "ids": ["a"], "attached": true}` | A group id acts on each object in it (1.29). |
-| `slice.set_marks` | `{"index": 0, "shown": false}` | Hides the plane marks. The plane still clips (1.34). |
+| `slice.set_attached` | `{"index": 0, "ids": ["a"], "attached": True}` | A group id acts on each object in it (1.29). |
+| `slice.set_marks` | `{"index": 0, "shown": False}` | Hides the plane marks. The plane still clips (1.34). |
 | `preset.save` | `{"name": "Run 1"}` | Without lists, it keeps the current visibility and slice planes (1.36). |
 | `preset.apply`, `preset.get`, `preset.remove` | `{"name": "Run 1"}` | |
 | `preset.rename` | `{"name": "Run 1", "new_name": "Run A"}` | |
 | `preset.list` | `{}` | |
 | `view.set_exaggeration` | `{"factor": 2.5}` | 0.1 to 100 (1.31). |
 | `view.zoom_all` | `{}` | |
-| `tag.*`, `note.*` | | Use loop-link `Viewer.add_tag`, `Viewer.set_note` and the other calls of loop3d-tags-notes. |
-| `colour.set_categories`, `colour.get` | see `list` | Category colours, and the colour settings of an object (1.26). |
+| `colour.set_categories`, `colour.get` | see the schema | Category colours, and the colour settings of an object (1.26). |
 | `ui.show_panel`, `ui.hide_panel` | `{"panel": "slice_planes"}` | Needs a window (1.28). |
 | `ui.set_theme` | `{"theme": "dark"}` | Needs a window. |
 | `window.set_size` | `{"width": 1280, "height": 800}` | Needs a window. |
 | `window.save_image` | `{"path": "C:/out/view.png"}` | A PNG of the window with its panels. Needs a window. |
 
-Example: save a preset, hide the marks of the first slice plane, and save an image.
+Do not use `run_command` for `tag.*` and `note.*`. Use the methods of skill loop3d-tags-notes.
 
-```sh
-tool_probe run slice.list '{}'
-tool_probe run slice.set_marks '{"index": 0, "shown": false}'
-tool_probe run preset.save '{"name": "Section A"}'
-tool_probe run window.save_image '{"path": "C:/out/section_a.png"}'
+Example: hide the marks of the first slice plane, save a preset, and save an image.
+
+```python
+viewer.run_command("slice.set_marks", {"index": 0, "shown": False})
+viewer.run_command("preset.save", {"name": "Section A"})
+viewer.screenshot(1600, 900).save("section_a.png")
 ```
 
 ## Screenshots
 
-`tool_probe shot out.rgba 1600 900` writes raw bytes: `height x width x 4`, sRGB RGBA, the top
-row first. Convert them to PNG in Python:
+`viewer.screenshot()` gives the 3D view without the panels. The view does not change.
 
 ```python
-import numpy as np
-from PIL import Image
+from loop_link import Camera
 
-data = np.fromfile("out.rgba", dtype=np.uint8).reshape(900, 1600, 4)
-Image.fromarray(data, "RGBA").save("out.png")
+shot = viewer.screenshot(1600, 900)          # or no size: the size of the view
+shot.image                                   # numpy uint8, (height, width, 4), sRGB RGBA, top row first
+shot.save("view.png")                        # PNG, no extra package
+
+camera = Camera(position=(500100, 7000200, 300), target=(500000, 7000000, 0))
+viewer.screenshot(800, 600, camera=camera)   # another camera, true world coordinates
 ```
 
-Use `window.save_image` for an image with the panels. Use `shot` for the 3D view only.
+`Camera` also takes `projection="perspective"` or `"orthographic"`, and `height=` (metres)
+for an orthographic camera. The side of an image is at most 8192 pixels. Give `width` and
+`height` together. `shot.see_through_incomplete` is `True` when the image does not have all
+the see-through layers. Use the command `window.save_image` for an image with the panels.
+
+## Picks
+
+```python
+result = viewer.pick_ray((500000, 7000000, 1000), (0, 0, -1), tolerance=1.0, max_hits=5)
+for hit in result.hits:                      # nearest first
+    print(hit.object_id, hit.position, hit.association, hit.index, hit.values)
+
+result = viewer.pick_point(640, 360)         # pixels from the top left corner of the view
+```
+
+The coordinates are true world coordinates, not the coordinates less the scene origin.
+`hit.values` holds the values of the data arrays at the hit, by name. `result.truncated` is
+`True` when more hits exist than `max_hits` (1 to 1000). A headless viewer needs
+`width=` and `height=` for `pick_point`.
 
 ## Errors
 
-| Code | Meaning | Action |
+| Error | Cause | Action |
 |---|---|---|
-| `unknown_command` | The viewer does not know the name. | Run `list`. The viewer can be older. |
-| `invalid_input` | The input is wrong. The error names the field. | Fix the field. Check the schema. |
-| `needs_window` | A headless viewer cannot run it. | Use a window viewer. |
-| `no_gpu` | A headless viewer has no GPU for an image. | Use a window viewer. |
-| `busy` | The scene was busy for more than 5 s. | Try again later. |
-| `too_large` | An image side is more than 8192 pixels, or the image is more than 256 MiB. | Use a smaller size. |
-| `failed` | The image did not draw in 12 s, for example a hidden window. | Ask the user to show the window. |
+| `InvalidInputError` with "list_commands" | The viewer does not know the name. | Call `list_commands()`. The viewer can be older. |
+| `InvalidInputError` | The input is wrong, or the viewer refused the command. The text names the field or the reason. | Read the schema and fix the input. |
+| `MissingFeatureError` | The command needs a window, and the viewer is headless. Or the viewer is too old. | Use a window viewer, or update loop3d. |
+| `BusyError` | The scene was busy for more than 5 s. | Try again later. |
+| `CancelledError` | The `cancel` event was set. | |
+| `ViewerRefusedError` | Codes `no_gpu`, `too_large`, `failed`, `timeout`, `not_available`. `error.refusals[0].code` gives the code. | `too_large`: use a smaller image. `failed`: ask the user to show the window. |
+| `ViewerClosedError` | The connection closed, or no answer in time. | Give a larger `timeout`, or check the viewer. |
 
 ## Known limits
 
-- `tool_probe` is a test example, not a product program. Its output format can change.
 - A tool change of the theme, the layout or the window size is saved only when the viewer closes.
 - The preset and slice commands make no undo step.
-- A follow-up for loop-link is to wrap the other commands in Python, so that this skill is
-  not necessary.
+- The command names and schemas come from the viewer. Read them with `list_commands()`; do
+  not guess them.
