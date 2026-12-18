@@ -314,6 +314,34 @@ class BaseFeature(metaclass=ABCMeta):
 
         raise NotImplementedError
 
+    def evaluate_direction(self, pos: np.ndarray, ignore_regions=False, **kwargs) -> np.ndarray:
+        """Evaluate the unit direction of the feature at a given position.
+
+        For most features this is the normalised gradient. A frame coordinate with a
+        separate direction and distance gives its direction, which is not parallel to
+        the gradient of its value.
+
+        Parameters
+        ----------
+        pos : np.ndarray
+            locations, shape (N, 3)
+        ignore_regions : bool
+            do not apply the regions of the feature
+        **kwargs
+            passed to :meth:`evaluate_gradient`
+
+        Returns
+        -------
+        np.ndarray
+            unit vectors, shape (N, 3). NaN where there is no direction.
+        """
+        if ignore_regions:
+            # not every feature takes this argument
+            kwargs["ignore_regions"] = True
+        gradient = np.asarray(self.evaluate_gradient(pos, **kwargs), dtype=float)
+        length = np.linalg.norm(gradient, axis=1, keepdims=True)
+        return np.divide(gradient, length, out=np.full_like(gradient, np.nan), where=length > 0)
+
     def min(self):
         """Calculate the min value of the geological feature
         in the model

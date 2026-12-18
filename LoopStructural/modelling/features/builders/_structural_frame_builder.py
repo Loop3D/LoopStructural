@@ -19,7 +19,9 @@ logger = getLogger(__name__)
 
 
 from ....modelling.features import StructuralFrame
+from .._direction_distance import DirectionDistance
 from ._base_builder import BaseBuilder
+from ._distance_feature_builder import DistanceFeatureBuilder
 from ._folded_feature_builder import FoldedFeatureBuilder
 from ._geological_feature_builder import GeologicalFeatureBuilder
 
@@ -46,8 +48,16 @@ class StructuralFrameBuilder(BaseBuilder):
         ----------
         interpolator - a template interpolator for the frame
         kwargs
+        direction_distance : DirectionDistance or bool, optional
+            solve coordinate 1 as a separate direction and distance (experimental). True
+            uses the default settings. By default the coordinate is one scalar field with
+            a gradient that is orthogonal to the gradient of coordinate 0.
         """
         name = kwargs.pop("name", "Undefined")
+        direction_distance = kwargs.pop("direction_distance", None)
+        if direction_distance is True:
+            direction_distance = DirectionDistance()
+        self.direction_distance = direction_distance or None
         BaseBuilder.__init__(self, model, name=name)
 
         self.support = None
@@ -93,15 +103,29 @@ class StructuralFrameBuilder(BaseBuilder):
                     **kwargs,
                 )
             )  # ,region=self.region))
-        self.builders.append(
-            GeologicalFeatureBuilder(
-                interpolatortype[1],
-                bounding_box,
-                nelements[1],
-                name=f"{self.name}__1",
-                **kwargs,
+        if self.direction_distance is not None:
+            self.builders.append(
+                DistanceFeatureBuilder(
+                    interpolatortype[1],
+                    bounding_box,
+                    nelements[1],
+                    name=f"{self.name}__1",
+                    surface=self.builders[0].feature,
+                    settings=self.direction_distance,
+                    fold=self.fold,
+                    **kwargs,
+                )
             )
-        )  # ,region=self.region))
+        else:
+            self.builders.append(
+                GeologicalFeatureBuilder(
+                    interpolatortype[1],
+                    bounding_box,
+                    nelements[1],
+                    name=f"{self.name}__1",
+                    **kwargs,
+                )
+            )  # ,region=self.region))
         self.builders.append(
             GeologicalFeatureBuilder(
                 interpolatortype[2],
@@ -224,6 +248,8 @@ class StructuralFrameBuilder(BaseBuilder):
         -------
 
         """
+        # already used when the builder was made
+        kwargs.pop("direction_distance", None)
         step = kwargs.get("step", 10)
         # where the orthogonality constraints are sampled, see add_orthogonal_feature
         sample_rule = kwargs.pop("orthogonal_sample_rule", None)
@@ -239,7 +265,11 @@ class StructuralFrameBuilder(BaseBuilder):
 
         # set regularisation so the the main surface (foliation, fault) is smooth
         # and the fields are allowed to vary more
-        regularisation = kwargs.pop("regularisation", [1.0, 1.0, 1.0])
+        regularisation = kwargs.pop("regularisation", None)
+        if regularisation is None:
+            regularisation = [1.0, 1.0, 1.0]
+            if self.direction_distance is not None:
+                regularisation[1] = self.direction_distance.regularisation
         if isinstance(regularisation, (int, float)):
             regularisation = np.zeros(3) + regularisation
         logger.info(f"Setting regularisation to {regularisation}")
@@ -261,7 +291,11 @@ class StructuralFrameBuilder(BaseBuilder):
             kwargs["regularisation"] = regularisation[2]
             self.builders[2].update_build_arguments(kwargs)
 
-        if len(self.builders[1].data) > 0:
+        if self.direction_distance is not None:
+            logger.info(f"Building {self.name} coordinate 1 as a direction and a distance")
+            kwargs["regularisation"] = regularisation[1]
+            self.builders[1].update_build_arguments(kwargs)
+        elif len(self.builders[1].data) > 0:
             logger.info(f"Building {self.name} coordinate 1")
             if w1 > 0:
                 self.builders[1].add_orthogonal_feature(

@@ -64,6 +64,15 @@ class CrossProductGeologicalFeature(BaseFeature):
         # v2 /= np.linalg.norm(v2,axis=1)[:,None]
         return np.cross(v1, v2, axisa=1, axisb=1)
 
+    def evaluate_direction(self, pos: np.ndarray, ignore_regions=False, **kwargs) -> np.ndarray:
+        """Calculate the unit cross product of the directions of the two features."""
+        v = np.cross(
+            self.geological_feature_a.evaluate_direction(pos, ignore_regions, **kwargs),
+            self.geological_feature_b.evaluate_direction(pos, ignore_regions, **kwargs),
+        )
+        length = np.linalg.norm(v, axis=1, keepdims=True)
+        return np.divide(v, length, out=np.full_like(v, np.nan), where=length > 0)
+
     def evaluate_value(self, evaluation_points: np.ndarray, ignore_regions=False) -> np.ndarray:
         """
         Return 0 because there is no value for this feature

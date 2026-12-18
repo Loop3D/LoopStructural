@@ -24,6 +24,7 @@ from ._analytical_feature import AnalyticalGeologicalFeature
 from ._base_geological_feature import BaseFeature
 from ._cross_product_geological_feature import CrossProductGeologicalFeature
 from ._geological_feature import GeologicalFeature
+from ._direction_distance import DirectionDistance, DistanceFeature, StartSurface
 from ._lambda_geological_feature import LambdaGeologicalFeature
 from ._projected_vector_feature import ProjectedVectorFeature
 

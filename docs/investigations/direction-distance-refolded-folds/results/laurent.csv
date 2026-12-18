@@ -1,0 +1,891 @@
+method,fold,part,row,S0,S0 of fold
+mean axis,0,held out,105,1.327,4.321
+mean axis,0,held out,107,4.259,4.811
+mean axis,0,held out,108,2.518,3.544
+mean axis,0,held out,111,2.097,4.765
+mean axis,0,held out,112,1.822,4.074
+mean axis,0,held out,113,1.284,3.278
+mean axis,0,held out,116,8.115,1.627
+mean axis,0,held out,119,7.176,2.485
+mean axis,0,held out,134,14.051,11.278
+mean axis,0,held out,135,8.54,2.634
+mean axis,0,held out,138,9.035,13.524
+mean axis,0,held out,139,6.515,5.092
+mean axis,0,held out,141,0.976,9.413
+mean axis,0,held out,155,0.91,5.33
+mean axis,0,held out,158,2.005,3.339
+mean axis,0,held out,165,2.9,2.152
+mean axis,0,held out,167,32.031,9.838
+mean axis,0,held out,168,22.338,15.95
+mean axis,0,used,104,3.111,6.109
+mean axis,0,used,106,0.755,5.742
+mean axis,0,used,109,5.791,2.449
+mean axis,0,used,110,1.778,1.818
+mean axis,0,used,114,12.423,6.684
+mean axis,0,used,115,3.744,2.287
+mean axis,0,used,117,1.251,2.486
+mean axis,0,used,118,13.083,7.693
+mean axis,0,used,120,7.96,9.168
+mean axis,0,used,121,10.005,4.01
+mean axis,0,used,122,2.89,1.939
+mean axis,0,used,123,9.288,15.041
+mean axis,0,used,124,11.913,9.437
+mean axis,0,used,125,1.516,3.023
+mean axis,0,used,126,2.959,4.516
+mean axis,0,used,127,11.594,7.507
+mean axis,0,used,128,14.783,11.572
+mean axis,0,used,129,3.986,3.899
+mean axis,0,used,130,28.311,3.763
+mean axis,0,used,131,6.278,5.57
+mean axis,0,used,132,14.952,10.323
+mean axis,0,used,133,8.396,5.305
+mean axis,0,used,136,18.083,1.646
+mean axis,0,used,137,3.831,9.48
+mean axis,0,used,140,5.295,6.351
+mean axis,0,used,142,8.884,2.228
+mean axis,0,used,143,11.542,8.101
+mean axis,0,used,144,4.213,2.995
+mean axis,0,used,145,8.695,10.905
+mean axis,0,used,146,7.177,6.783
+mean axis,0,used,147,11.769,2.863
+mean axis,0,used,148,11.166,5.506
+mean axis,0,used,149,0.76,3.076
+mean axis,0,used,150,2.328,2.212
+mean axis,0,used,151,8.388,6.285
+mean axis,0,used,152,7.677,5.794
+mean axis,0,used,153,6.304,12.093
+mean axis,0,used,154,8.995,10.352
+mean axis,0,used,156,0.939,3.486
+mean axis,0,used,157,0.775,6.249
+mean axis,0,used,159,3.369,2.127
+mean axis,0,used,160,2.803,2.351
+mean axis,0,used,161,1.6,2.628
+mean axis,0,used,162,2.175,1.692
+mean axis,0,used,163,3.355,2.496
+mean axis,0,used,164,9.24,11.379
+mean axis,0,used,166,2.696,7.553
+mean axis,0,used,169,12.732,3.292
+mean axis,0,used,170,0.715,11.725
+mean axis,0,used,171,10.083,2.607
+mean axis,0,used,172,4.069,10.592
+mean axis,0,used,173,6.324,3.401
+mean axis,0,used,174,3.441,2.443
+mean axis,0,used,175,2.627,6.621
+mean axis,0,used,176,13.742,11.478
+mean axis,0,used,177,2.987,6.334
+mean axis,0,used,178,1.248,8.682
+mean axis,0,used,179,4.978,5.677
+mean axis,0,used,180,16.175,5.245
+mean axis,0,used,181,7.663,5.011
+mean axis,0,used,182,1.42,1.088
+mean axis,0,used,183,2.003,1.401
+mean axis,0,used,184,12.125,3.259
+mean axis,0,used,185,2.652,8.47
+mean axis,0,used,186,10.023,10.776
+mean axis,0,used,187,3.594,9.019
+mean axis,0,used,188,5.482,8.194
+mean axis,0,used,189,9.313,14.451
+mean axis,0,used,190,6.323,6.191
+mean axis,0,used,191,1.127,13.83
+mean axis,0,used,192,5.45,8.325
+mean axis,1,held out,114,12.692,6.911
+mean axis,1,held out,115,4.73,2.024
+mean axis,1,held out,123,9.695,15.11
+mean axis,1,held out,126,2.499,3.638
+mean axis,1,held out,144,3.908,3.166
+mean axis,1,held out,150,1.936,2.063
+mean axis,1,held out,153,6.933,12.477
+mean axis,1,held out,156,0.634,2.847
+mean axis,1,held out,160,2.999,1.927
+mean axis,1,held out,161,1.775,2.148
+mean axis,1,held out,169,12.283,3.086
+mean axis,1,held out,172,6.005,9.058
+mean axis,1,held out,173,4.806,4.481
+mean axis,1,held out,177,3.648,8.265
+mean axis,1,held out,178,1.11,9.938
+mean axis,1,held out,181,5.635,4.151
+mean axis,1,held out,189,8.863,14.227
+mean axis,1,held out,190,7.562,6.154
+mean axis,1,used,104,3.059,5.732
+mean axis,1,used,105,1.226,3.871
+mean axis,1,used,106,0.707,5.272
+mean axis,1,used,107,4.54,4.94
+mean axis,1,used,108,2.742,3.505
+mean axis,1,used,109,5.424,2.29
+mean axis,1,used,110,1.409,1.64
+mean axis,1,used,111,1.98,4.471
+mean axis,1,used,112,1.701,3.834
+mean axis,1,used,113,1.135,3.093
+mean axis,1,used,116,8.658,1.747
+mean axis,1,used,117,1.083,2.173
+mean axis,1,used,118,13.353,7.846
+mean axis,1,used,119,7.446,2.451
+mean axis,1,used,120,8.368,8.974
+mean axis,1,used,121,9.569,4.263
+mean axis,1,used,122,2.859,1.976
+mean axis,1,used,124,11.408,9.197
+mean axis,1,used,125,1.043,1.742
+mean axis,1,used,127,10.703,6.914
+mean axis,1,used,128,14.546,11.87
+mean axis,1,used,129,3.986,3.787
+mean axis,1,used,130,20.571,5.644
+mean axis,1,used,131,5.324,4.239
+mean axis,1,used,132,12.205,11.006
+mean axis,1,used,133,7.874,4.993
+mean axis,1,used,134,6.366,1.271
+mean axis,1,used,135,9.216,6.202
+mean axis,1,used,136,15.084,3.227
+mean axis,1,used,137,4.894,8.429
+mean axis,1,used,138,8.943,12.676
+mean axis,1,used,139,5.049,4.586
+mean axis,1,used,140,5.365,6.11
+mean axis,1,used,141,0.641,9.41
+mean axis,1,used,142,7.416,2.206
+mean axis,1,used,143,11.027,7.826
+mean axis,1,used,145,9.869,10.849
+mean axis,1,used,146,7.076,7.008
+mean axis,1,used,147,11.548,2.69
+mean axis,1,used,148,10.754,5.647
+mean axis,1,used,149,0.623,2.949
+mean axis,1,used,151,8.453,6.654
+mean axis,1,used,152,7.73,6.082
+mean axis,1,used,154,9.651,10.769
+mean axis,1,used,155,0.603,4.746
+mean axis,1,used,157,0.859,5.581
+mean axis,1,used,158,2.419,2.791
+mean axis,1,used,159,3.57,1.619
+mean axis,1,used,162,2.392,1.244
+mean axis,1,used,163,3.606,2.368
+mean axis,1,used,164,8.712,11.247
+mean axis,1,used,165,2.703,1.837
+mean axis,1,used,166,3.28,7.578
+mean axis,1,used,167,24.861,2.912
+mean axis,1,used,168,20.824,10.482
+mean axis,1,used,170,2.264,11.169
+mean axis,1,used,171,8.897,2.062
+mean axis,1,used,174,1.861,2.581
+mean axis,1,used,175,2.207,8.049
+mean axis,1,used,176,13.001,9.952
+mean axis,1,used,179,4.567,6.517
+mean axis,1,used,180,14.454,3.884
+mean axis,1,used,182,0.521,2.577
+mean axis,1,used,183,0.3,2.198
+mean axis,1,used,184,12.841,2.287
+mean axis,1,used,185,2.222,8.348
+mean axis,1,used,186,9.572,10.747
+mean axis,1,used,187,4.801,9.27
+mean axis,1,used,188,5.547,8.536
+mean axis,1,used,191,1.16,13.417
+mean axis,1,used,192,5.724,8.993
+mean axis,2,held out,104,2.644,5.512
+mean axis,2,held out,110,1.99,1.931
+mean axis,2,held out,121,10.721,4.748
+mean axis,2,held out,124,12.042,10.176
+mean axis,2,held out,125,1.895,3.299
+mean axis,2,held out,140,5.316,7.043
+mean axis,2,held out,143,11.927,8.762
+mean axis,2,held out,148,11.51,6.252
+mean axis,2,held out,151,8.927,7.026
+mean axis,2,held out,154,9.345,11.112
+mean axis,2,held out,157,1.046,5.698
+mean axis,2,held out,159,4.041,2.008
+mean axis,2,held out,162,2.885,1.6
+mean axis,2,held out,163,3.054,3.258
+mean axis,2,held out,166,2.538,6.93
+mean axis,2,held out,170,1.293,12.685
+mean axis,2,held out,171,9.518,3.332
+mean axis,2,held out,182,1.33,1.026
+mean axis,2,used,105,0.934,3.795
+mean axis,2,used,106,1.039,5.155
+mean axis,2,used,107,4.724,5.602
+mean axis,2,used,108,2.958,4.32
+mean axis,2,used,109,6.11,3.203
+mean axis,2,used,111,1.52,4.225
+mean axis,2,used,112,1.258,3.583
+mean axis,2,used,113,0.577,2.863
+mean axis,2,used,114,12.911,7.461
+mean axis,2,used,115,4.051,2.172
+mean axis,2,used,116,8.387,2.01
+mean axis,2,used,117,1.819,2.135
+mean axis,2,used,118,13.571,8.469
+mean axis,2,used,119,7.664,3.257
+mean axis,2,used,120,7.439,8.492
+mean axis,2,used,122,3.242,2.51
+mean axis,2,used,123,8.762,14.37
+mean axis,2,used,126,3.096,5.006
+mean axis,2,used,127,11.803,8.052
+mean axis,2,used,128,14.666,11.015
+mean axis,2,used,129,4.381,4.603
+mean axis,2,used,130,20.204,4.227
+mean axis,2,used,131,6.507,5.855
+mean axis,2,used,132,14.101,9.982
+mean axis,2,used,133,8.783,5.954
+mean axis,2,used,134,6.924,3.656
+mean axis,2,used,135,7.957,4.463
+mean axis,2,used,136,16.899,1.794
+mean axis,2,used,137,6.008,9.761
+mean axis,2,used,138,9.949,13.921
+mean axis,2,used,139,6.285,5.624
+mean axis,2,used,141,1.28,10.189
+mean axis,2,used,142,8.654,2.344
+mean axis,2,used,144,3.749,2.68
+mean axis,2,used,145,10.946,11.629
+mean axis,2,used,146,6.705,7.572
+mean axis,2,used,147,11.825,2.478
+mean axis,2,used,149,1.307,3.093
+mean axis,2,used,150,2.925,2.251
+mean axis,2,used,152,8.224,6.542
+mean axis,2,used,153,6.668,12.85
+mean axis,2,used,155,0.973,4.758
+mean axis,2,used,156,1.001,3.051
+mean axis,2,used,158,2.26,2.841
+mean axis,2,used,160,3.48,2.214
+mean axis,2,used,161,2.228,2.322
+mean axis,2,used,164,9.643,10.753
+mean axis,2,used,165,3.034,2.009
+mean axis,2,used,167,21.759,5.012
+mean axis,2,used,168,19.211,7.441
+mean axis,2,used,169,13.237,4.107
+mean axis,2,used,172,6.908,10.767
+mean axis,2,used,173,5.693,3.19
+mean axis,2,used,174,2.915,2.635
+mean axis,2,used,175,3.125,6.397
+mean axis,2,used,176,13.306,11.51
+mean axis,2,used,177,2.621,6.482
+mean axis,2,used,178,1.626,8.32
+mean axis,2,used,179,5.466,5.036
+mean axis,2,used,180,15.53,5.294
+mean axis,2,used,181,7.116,5.57
+mean axis,2,used,183,1.795,1.366
+mean axis,2,used,184,12.388,2.926
+mean axis,2,used,185,3.105,9.963
+mean axis,2,used,186,9.546,12.262
+mean axis,2,used,187,5.786,7.807
+mean axis,2,used,188,4.136,10.16
+mean axis,2,used,189,8.824,12.586
+mean axis,2,used,190,8.487,4.876
+mean axis,2,used,191,2.465,11.705
+mean axis,2,used,192,6.704,10.766
+mean axis,3,held out,106,0.887,5.003
+mean axis,3,held out,109,5.696,2.58
+mean axis,3,held out,118,13.586,8.143
+mean axis,3,held out,128,14.843,11.386
+mean axis,3,held out,131,6.18,4.912
+mean axis,3,held out,136,16.357,2.467
+mean axis,3,held out,137,5.586,9.042
+mean axis,3,held out,145,10.569,11.211
+mean axis,3,held out,146,6.771,7.291
+mean axis,3,held out,147,11.733,2.364
+mean axis,3,held out,149,0.553,2.744
+mean axis,3,held out,174,4.291,2.844
+mean axis,3,held out,176,13.724,12.417
+mean axis,3,held out,179,5.636,4.77
+mean axis,3,held out,180,16.619,6.151
+mean axis,3,held out,183,2.717,1.939
+mean axis,3,held out,185,2.922,9.746
+mean axis,3,held out,191,2.327,12.106
+mean axis,3,used,104,2.755,5.451
+mean axis,3,used,105,0.979,3.605
+mean axis,3,used,107,4.823,5.226
+mean axis,3,used,108,3.014,3.782
+mean axis,3,used,110,1.779,1.386
+mean axis,3,used,111,1.649,4.169
+mean axis,3,used,112,1.374,3.518
+mean axis,3,used,113,0.917,2.762
+mean axis,3,used,114,12.926,7.184
+mean axis,3,used,115,4.954,1.811
+mean axis,3,used,116,8.912,1.729
+mean axis,3,used,117,1.589,1.887
+mean axis,3,used,119,7.679,2.743
+mean axis,3,used,120,7.725,8.641
+mean axis,3,used,121,10.021,4.487
+mean axis,3,used,122,2.923,2.071
+mean axis,3,used,123,9.053,14.705
+mean axis,3,used,124,11.755,9.599
+mean axis,3,used,125,1.555,2.322
+mean axis,3,used,126,2.924,4.204
+mean axis,3,used,127,11.304,7.405
+mean axis,3,used,129,3.952,4.112
+mean axis,3,used,130,20.715,4.809
+mean axis,3,used,132,13.201,10.417
+mean axis,3,used,133,8.453,5.402
+mean axis,3,used,134,6.701,2.651
+mean axis,3,used,135,8.569,5.117
+mean axis,3,used,138,9.564,13.258
+mean axis,3,used,139,5.69,5.029
+mean axis,3,used,140,5.438,6.51
+mean axis,3,used,141,0.975,9.754
+mean axis,3,used,142,8.057,1.977
+mean axis,3,used,143,11.606,8.244
+mean axis,3,used,144,4.335,2.732
+mean axis,3,used,148,11.242,5.917
+mean axis,3,used,150,2.606,1.889
+mean axis,3,used,151,8.65,6.887
+mean axis,3,used,152,7.929,6.32
+mean axis,3,used,153,6.899,12.736
+mean axis,3,used,154,9.608,11.047
+mean axis,3,used,155,0.821,4.47
+mean axis,3,used,156,0.819,2.613
+mean axis,3,used,157,1.049,5.335
+mean axis,3,used,158,2.686,2.541
+mean axis,3,used,159,3.886,1.442
+mean axis,3,used,160,3.312,1.72
+mean axis,3,used,161,2.033,1.917
+mean axis,3,used,162,2.673,1.047
+mean axis,3,used,163,3.08,2.657
+mean axis,3,used,164,9.365,10.897
+mean axis,3,used,165,2.989,1.585
+mean axis,3,used,166,2.914,7.19
+mean axis,3,used,167,23.241,3.598
+mean axis,3,used,168,19.745,8.942
+mean axis,3,used,169,13.397,4.106
+mean axis,3,used,170,0.339,12.767
+mean axis,3,used,171,10.594,3.303
+mean axis,3,used,172,5.201,11.459
+mean axis,3,used,173,6.948,2.534
+mean axis,3,used,175,3.289,5.737
+mean axis,3,used,177,2.277,5.502
+mean axis,3,used,178,1.818,7.778
+mean axis,3,used,181,8.555,5.909
+mean axis,3,used,182,2.0,0.963
+mean axis,3,used,184,11.721,4.059
+mean axis,3,used,186,9.971,12.058
+mean axis,3,used,187,4.858,7.819
+mean axis,3,used,188,4.294,9.785
+mean axis,3,used,189,9.25,12.902
+mean axis,3,used,190,7.612,4.893
+mean axis,3,used,192,6.35,10.25
+mean axis,4,held out,117,1.522,2.508
+mean axis,4,held out,120,7.902,9.092
+mean axis,4,held out,122,2.713,2.369
+mean axis,4,held out,127,11.039,7.721
+mean axis,4,held out,129,3.628,4.268
+mean axis,4,held out,130,20.23,4.389
+mean axis,4,held out,132,12.989,10.267
+mean axis,4,held out,133,8.048,5.633
+mean axis,4,held out,142,8.426,2.366
+mean axis,4,held out,152,7.444,5.874
+mean axis,4,held out,164,9.007,10.981
+mean axis,4,held out,175,3.267,6.99
+mean axis,4,held out,184,11.654,3.578
+mean axis,4,held out,186,10.075,12.631
+mean axis,4,held out,187,6.236,7.727
+mean axis,4,held out,188,4.213,10.663
+mean axis,4,held out,192,7.207,11.325
+mean axis,4,used,104,3.555,5.964
+mean axis,4,used,105,1.366,4.225
+mean axis,4,used,106,0.537,5.81
+mean axis,4,used,107,3.821,4.632
+mean axis,4,used,108,2.052,3.257
+mean axis,4,used,109,5.514,2.171
+mean axis,4,used,110,1.466,0.992
+mean axis,4,used,111,2.267,4.442
+mean axis,4,used,112,1.986,3.659
+mean axis,4,used,113,1.479,2.779
+mean axis,4,used,114,12.212,6.528
+mean axis,4,used,115,2.494,2.503
+mean axis,4,used,116,6.825,2.055
+mean axis,4,used,118,12.878,7.666
+mean axis,4,used,119,6.981,2.371
+mean axis,4,used,121,10.175,4.206
+mean axis,4,used,123,9.23,14.837
+mean axis,4,used,124,11.621,9.477
+mean axis,4,used,125,1.503,2.476
+mean axis,4,used,126,2.664,4.375
+mean axis,4,used,128,15.61,11.402
+mean axis,4,used,131,5.662,5.003
+mean axis,4,used,134,5.988,2.637
+mean axis,4,used,135,9.167,4.651
+mean axis,4,used,136,16.826,2.006
+mean axis,4,used,137,5.339,9.482
+mean axis,4,used,138,9.782,13.61
+mean axis,4,used,139,6.068,5.451
+mean axis,4,used,140,5.878,6.634
+mean axis,4,used,141,0.443,9.436
+mean axis,4,used,143,11.205,8.415
+mean axis,4,used,144,5.335,3.023
+mean axis,4,used,145,10.35,11.184
+mean axis,4,used,146,7.538,6.438
+mean axis,4,used,147,12.47,2.997
+mean axis,4,used,148,10.879,5.774
+mean axis,4,used,149,0.717,3.243
+mean axis,4,used,150,2.372,2.405
+mean axis,4,used,151,8.144,6.237
+mean axis,4,used,153,4.845,11.659
+mean axis,4,used,154,7.544,9.559
+mean axis,4,used,155,0.987,5.946
+mean axis,4,used,156,1.054,3.683
+mean axis,4,used,157,0.673,6.666
+mean axis,4,used,158,0.5,3.424
+mean axis,4,used,159,3.355,1.835
+mean axis,4,used,160,2.77,1.888
+mean axis,4,used,161,1.499,2.321
+mean axis,4,used,162,2.147,1.214
+mean axis,4,used,163,3.499,2.203
+mean axis,4,used,165,2.591,1.44
+mean axis,4,used,166,2.914,7.176
+mean axis,4,used,167,20.202,6.855
+mean axis,4,used,168,17.712,6.752
+mean axis,4,used,169,13.32,4.64
+mean axis,4,used,170,2.064,12.774
+mean axis,4,used,171,9.434,3.273
+mean axis,4,used,172,7.369,10.385
+mean axis,4,used,173,5.234,3.431
+mean axis,4,used,174,2.56,3.344
+mean axis,4,used,176,13.371,11.486
+mean axis,4,used,177,3.133,7.325
+mean axis,4,used,178,1.996,8.831
+mean axis,4,used,179,5.626,5.565
+mean axis,4,used,180,15.02,5.489
+mean axis,4,used,181,6.37,5.717
+mean axis,4,used,182,0.766,2.347
+mean axis,4,used,183,1.358,2.618
+mean axis,4,used,185,2.524,10.024
+mean axis,4,used,189,9.354,12.372
+mean axis,4,used,190,9.02,4.772
+mean axis,4,used,191,2.597,11.451
+"direction, distance",0,held out,105,1.501,4.87
+"direction, distance",0,held out,107,1.937,3.83
+"direction, distance",0,held out,108,0.482,2.139
+"direction, distance",0,held out,111,2.515,5.527
+"direction, distance",0,held out,112,2.243,4.889
+"direction, distance",0,held out,113,1.927,4.201
+"direction, distance",0,held out,116,5.159,1.396
+"direction, distance",0,held out,119,5.444,1.499
+"direction, distance",0,held out,134,14.744,11.086
+"direction, distance",0,held out,135,7.598,7.349
+"direction, distance",0,held out,138,10.136,12.399
+"direction, distance",0,held out,139,7.301,7.989
+"direction, distance",0,held out,141,1.497,8.371
+"direction, distance",0,held out,155,2.067,8.194
+"direction, distance",0,held out,158,2.924,3.73
+"direction, distance",0,held out,165,2.294,2.96
+"direction, distance",0,held out,167,35.246,13.733
+"direction, distance",0,held out,168,23.52,18.625
+"direction, distance",0,used,104,3.27,6.827
+"direction, distance",0,used,106,2.153,6.269
+"direction, distance",0,used,109,5.1,1.318
+"direction, distance",0,used,110,1.74,2.279
+"direction, distance",0,used,114,10.601,5.798
+"direction, distance",0,used,115,6.878,5.826
+"direction, distance",0,used,117,6.171,6.569
+"direction, distance",0,used,118,11.273,6.816
+"direction, distance",0,used,120,7.335,9.748
+"direction, distance",0,used,121,7.673,3.252
+"direction, distance",0,used,122,2.506,0.788
+"direction, distance",0,used,123,8.648,15.779
+"direction, distance",0,used,124,11.59,8.211
+"direction, distance",0,used,125,0.859,2.643
+"direction, distance",0,used,126,3.027,3.498
+"direction, distance",0,used,127,11.266,9.09
+"direction, distance",0,used,128,14.35,12.332
+"direction, distance",0,used,129,3.521,3.149
+"direction, distance",0,used,130,31.767,6.109
+"direction, distance",0,used,131,6.497,6.799
+"direction, distance",0,used,132,11.794,11.16
+"direction, distance",0,used,133,7.979,4.462
+"direction, distance",0,used,136,15.932,2.981
+"direction, distance",0,used,137,2.792,8.432
+"direction, distance",0,used,140,7.901,9.22
+"direction, distance",0,used,142,9.557,1.491
+"direction, distance",0,used,143,11.137,7.205
+"direction, distance",0,used,144,5.02,3.661
+"direction, distance",0,used,145,7.802,10.032
+"direction, distance",0,used,146,7.364,5.99
+"direction, distance",0,used,147,12.011,2.976
+"direction, distance",0,used,148,10.837,4.72
+"direction, distance",0,used,149,4.63,2.751
+"direction, distance",0,used,150,6.194,5.561
+"direction, distance",0,used,151,7.832,5.461
+"direction, distance",0,used,152,7.101,4.893
+"direction, distance",0,used,153,5.109,11.163
+"direction, distance",0,used,154,7.878,11.168
+"direction, distance",0,used,156,2.093,3.784
+"direction, distance",0,used,157,1.666,6.604
+"direction, distance",0,used,159,3.005,2.796
+"direction, distance",0,used,160,2.484,3.148
+"direction, distance",0,used,161,1.785,2.83
+"direction, distance",0,used,162,2.621,1.877
+"direction, distance",0,used,163,3.583,1.4
+"direction, distance",0,used,164,8.284,13.773
+"direction, distance",0,used,166,3.029,8.476
+"direction, distance",0,used,169,12.386,2.889
+"direction, distance",0,used,170,3.033,10.75
+"direction, distance",0,used,171,8.956,2.45
+"direction, distance",0,used,172,4.428,9.576
+"direction, distance",0,used,173,4.511,4.678
+"direction, distance",0,used,174,2.208,2.625
+"direction, distance",0,used,175,2.503,7.525
+"direction, distance",0,used,176,18.486,14.01
+"direction, distance",0,used,177,3.474,7.16
+"direction, distance",0,used,178,1.784,9.513
+"direction, distance",0,used,179,4.815,6.494
+"direction, distance",0,used,180,18.739,9.952
+"direction, distance",0,used,181,4.2,4.291
+"direction, distance",0,used,182,1.826,1.686
+"direction, distance",0,used,183,2.712,0.661
+"direction, distance",0,used,184,8.326,6.796
+"direction, distance",0,used,185,1.603,7.934
+"direction, distance",0,used,186,8.69,9.497
+"direction, distance",0,used,187,3.081,9.86
+"direction, distance",0,used,188,6.081,6.875
+"direction, distance",0,used,189,7.982,15.516
+"direction, distance",0,used,190,5.373,6.825
+"direction, distance",0,used,191,0.831,14.957
+"direction, distance",0,used,192,4.761,6.975
+"direction, distance",1,held out,114,11.031,6.274
+"direction, distance",1,held out,115,7.859,5.962
+"direction, distance",1,held out,123,8.873,15.579
+"direction, distance",1,held out,126,2.649,3.272
+"direction, distance",1,held out,144,4.887,3.412
+"direction, distance",1,held out,150,6.138,5.762
+"direction, distance",1,held out,153,5.708,11.749
+"direction, distance",1,held out,156,1.655,3.233
+"direction, distance",1,held out,160,2.775,2.576
+"direction, distance",1,held out,161,2.198,2.288
+"direction, distance",1,held out,169,12.257,2.883
+"direction, distance",1,held out,172,6.744,8.398
+"direction, distance",1,held out,173,3.398,5.531
+"direction, distance",1,held out,177,3.841,8.776
+"direction, distance",1,held out,178,2.005,10.422
+"direction, distance",1,held out,181,2.746,3.743
+"direction, distance",1,held out,189,7.671,14.809
+"direction, distance",1,held out,190,7.092,6.432
+"direction, distance",1,used,104,3.17,6.446
+"direction, distance",1,used,105,1.364,4.458
+"direction, distance",1,used,106,1.898,5.8
+"direction, distance",1,used,107,2.277,4.3
+"direction, distance",1,used,108,0.4,2.552
+"direction, distance",1,used,109,4.896,1.735
+"direction, distance",1,used,110,1.372,2.462
+"direction, distance",1,used,111,2.393,5.267
+"direction, distance",1,used,112,2.133,4.71
+"direction, distance",1,used,113,1.93,4.129
+"direction, distance",1,used,116,5.534,1.084
+"direction, distance",1,used,117,6.51,6.7
+"direction, distance",1,used,118,11.703,7.23
+"direction, distance",1,used,119,5.912,1.959
+"direction, distance",1,used,120,7.56,9.336
+"direction, distance",1,used,121,7.583,3.612
+"direction, distance",1,used,122,2.64,0.684
+"direction, distance",1,used,124,11.181,8.297
+"direction, distance",1,used,125,0.697,2.557
+"direction, distance",1,used,127,10.569,9.242
+"direction, distance",1,used,128,14.161,12.273
+"direction, distance",1,used,129,3.702,3.158
+"direction, distance",1,used,130,23.071,7.466
+"direction, distance",1,used,131,5.752,5.985
+"direction, distance",1,used,132,9.135,11.429
+"direction, distance",1,used,133,7.716,4.344
+"direction, distance",1,used,134,6.502,1.667
+"direction, distance",1,used,135,8.321,9.185
+"direction, distance",1,used,136,13.424,4.082
+"direction, distance",1,used,137,4.696,7.675
+"direction, distance",1,used,138,10.28,11.892
+"direction, distance",1,used,139,6.158,7.95
+"direction, distance",1,used,140,8.19,9.456
+"direction, distance",1,used,141,1.994,8.674
+"direction, distance",1,used,142,8.348,1.344
+"direction, distance",1,used,143,10.871,7.18
+"direction, distance",1,used,145,9.744,10.228
+"direction, distance",1,used,146,7.234,6.401
+"direction, distance",1,used,147,11.917,2.576
+"direction, distance",1,used,148,10.626,5.021
+"direction, distance",1,used,149,4.657,2.215
+"direction, distance",1,used,151,8.062,6.003
+"direction, distance",1,used,152,7.322,5.373
+"direction, distance",1,used,154,8.498,11.605
+"direction, distance",1,used,155,1.627,7.459
+"direction, distance",1,used,157,1.397,5.886
+"direction, distance",1,used,158,3.03,3.137
+"direction, distance",1,used,159,3.311,2.167
+"direction, distance",1,used,162,3.056,1.4
+"direction, distance",1,used,163,3.718,1.852
+"direction, distance",1,used,164,7.913,13.623
+"direction, distance",1,used,165,2.503,3.089
+"direction, distance",1,used,166,3.432,8.393
+"direction, distance",1,used,167,26.968,4.535
+"direction, distance",1,used,168,20.662,11.961
+"direction, distance",1,used,170,4.4,10.55
+"direction, distance",1,used,171,7.981,2.532
+"direction, distance",1,used,174,3.328,2.876
+"direction, distance",1,used,175,2.51,8.608
+"direction, distance",1,used,176,17.699,13.03
+"direction, distance",1,used,179,4.769,6.964
+"direction, distance",1,used,180,17.578,9.465
+"direction, distance",1,used,182,0.894,2.945
+"direction, distance",1,used,183,1.679,2.108
+"direction, distance",1,used,184,9.3,7.117
+"direction, distance",1,used,185,1.64,8.167
+"direction, distance",1,used,186,8.379,9.865
+"direction, distance",1,used,187,4.589,9.734
+"direction, distance",1,used,188,5.841,7.659
+"direction, distance",1,used,191,0.769,14.025
+"direction, distance",1,used,192,5.406,8.13
+"direction, distance",2,held out,104,2.894,5.956
+"direction, distance",2,held out,110,2.768,1.206
+"direction, distance",2,held out,121,8.709,3.755
+"direction, distance",2,held out,124,12.007,9.05
+"direction, distance",2,held out,125,2.044,2.359
+"direction, distance",2,held out,140,6.159,6.758
+"direction, distance",2,held out,143,11.844,7.913
+"direction, distance",2,held out,148,11.392,5.361
+"direction, distance",2,held out,151,8.532,6.345
+"direction, distance",2,held out,154,7.927,13.691
+"direction, distance",2,held out,157,1.798,6.19
+"direction, distance",2,held out,159,4.18,4.07
+"direction, distance",2,held out,162,3.4,1.127
+"direction, distance",2,held out,163,4.361,2.762
+"direction, distance",2,held out,166,3.031,7.981
+"direction, distance",2,held out,170,3.21,12.014
+"direction, distance",2,held out,171,7.755,2.385
+"direction, distance",2,held out,182,2.332,1.276
+"direction, distance",2,used,105,1.539,4.135
+"direction, distance",2,used,106,2.165,5.511
+"direction, distance",2,used,107,2.544,4.576
+"direction, distance",2,used,108,1.707,3.029
+"direction, distance",2,used,109,5.984,1.922
+"direction, distance",2,used,111,2.081,4.472
+"direction, distance",2,used,112,1.826,3.734
+"direction, distance",2,used,113,1.012,2.884
+"direction, distance",2,used,114,10.894,6.483
+"direction, distance",2,used,115,5.688,6.556
+"direction, distance",2,used,116,5.618,0.575
+"direction, distance",2,used,117,5.393,7.181
+"direction, distance",2,used,118,11.556,7.55
+"direction, distance",2,used,119,5.65,2.156
+"direction, distance",2,used,120,6.661,8.996
+"direction, distance",2,used,122,3.42,1.038
+"direction, distance",2,used,123,7.981,14.997
+"direction, distance",2,used,126,3.745,3.798
+"direction, distance",2,used,127,11.737,9.495
+"direction, distance",2,used,128,14.358,11.459
+"direction, distance",2,used,129,4.62,3.606
+"direction, distance",2,used,130,19.19,8.631
+"direction, distance",2,used,131,7.648,8.143
+"direction, distance",2,used,132,13.096,10.347
+"direction, distance",2,used,133,8.748,4.99
+"direction, distance",2,used,134,8.19,3.456
+"direction, distance",2,used,135,5.327,7.247
+"direction, distance",2,used,136,14.987,2.946
+"direction, distance",2,used,137,6.133,8.797
+"direction, distance",2,used,138,9.998,13.092
+"direction, distance",2,used,139,6.767,4.87
+"direction, distance",2,used,141,1.209,9.517
+"direction, distance",2,used,142,9.134,3.781
+"direction, distance",2,used,144,3.274,2.467
+"direction, distance",2,used,145,10.873,10.886
+"direction, distance",2,used,146,6.671,8.028
+"direction, distance",2,used,147,9.893,3.842
+"direction, distance",2,used,149,3.193,1.588
+"direction, distance",2,used,150,5.253,6.356
+"direction, distance",2,used,152,7.868,5.919
+"direction, distance",2,used,153,5.374,12.116
+"direction, distance",2,used,155,3.351,9.744
+"direction, distance",2,used,156,3.376,3.669
+"direction, distance",2,used,158,3.797,3.121
+"direction, distance",2,used,160,3.794,4.1
+"direction, distance",2,used,161,2.656,2.168
+"direction, distance",2,used,164,8.638,11.696
+"direction, distance",2,used,165,3.027,2.211
+"direction, distance",2,used,167,24.64,4.665
+"direction, distance",2,used,168,21.17,9.163
+"direction, distance",2,used,169,12.693,2.838
+"direction, distance",2,used,172,7.451,10.094
+"direction, distance",2,used,173,3.837,3.569
+"direction, distance",2,used,174,1.093,1.331
+"direction, distance",2,used,175,2.635,7.21
+"direction, distance",2,used,176,16.146,11.762
+"direction, distance",2,used,177,2.646,7.149
+"direction, distance",2,used,178,0.947,8.889
+"direction, distance",2,used,179,4.879,5.402
+"direction, distance",2,used,180,16.547,6.509
+"direction, distance",2,used,181,3.532,4.867
+"direction, distance",2,used,183,2.803,0.758
+"direction, distance",2,used,184,9.514,5.922
+"direction, distance",2,used,185,3.281,10.044
+"direction, distance",2,used,186,6.69,11.348
+"direction, distance",2,used,187,6.211,8.616
+"direction, distance",2,used,188,5.124,9.359
+"direction, distance",2,used,189,5.975,13.541
+"direction, distance",2,used,190,8.104,5.011
+"direction, distance",2,used,191,2.751,12.742
+"direction, distance",2,used,192,6.141,10.011
+"direction, distance",3,held out,106,1.401,5.61
+"direction, distance",3,held out,109,5.232,1.974
+"direction, distance",3,held out,118,12.099,7.459
+"direction, distance",3,held out,128,14.285,12.355
+"direction, distance",3,held out,131,6.888,6.505
+"direction, distance",3,held out,136,14.334,4.349
+"direction, distance",3,held out,137,5.338,8.162
+"direction, distance",3,held out,145,10.387,10.432
+"direction, distance",3,held out,146,7.047,6.41
+"direction, distance",3,held out,147,11.872,2.775
+"direction, distance",3,held out,149,5.136,3.134
+"direction, distance",3,held out,174,2.45,4.161
+"direction, distance",3,held out,176,18.48,15.737
+"direction, distance",3,held out,179,5.66,5.986
+"direction, distance",3,held out,180,18.979,11.784
+"direction, distance",3,held out,183,3.825,1.582
+"direction, distance",3,held out,185,1.036,9.511
+"direction, distance",3,held out,191,2.15,13.018
+"direction, distance",3,used,104,3.003,6.734
+"direction, distance",3,used,105,1.199,4.578
+"direction, distance",3,used,107,2.821,4.501
+"direction, distance",3,used,108,0.91,2.747
+"direction, distance",3,used,110,1.959,2.655
+"direction, distance",3,used,111,2.226,5.524
+"direction, distance",3,used,112,1.967,4.978
+"direction, distance",3,used,113,1.74,4.331
+"direction, distance",3,used,114,11.427,6.535
+"direction, distance",3,used,115,8.157,4.846
+"direction, distance",3,used,116,6.031,2.051
+"direction, distance",3,used,117,6.677,5.588
+"direction, distance",3,used,119,6.269,1.972
+"direction, distance",3,used,120,6.989,9.257
+"direction, distance",3,used,121,7.884,4.111
+"direction, distance",3,used,122,2.691,1.696
+"direction, distance",3,used,123,8.296,15.45
+"direction, distance",3,used,124,11.667,8.586
+"direction, distance",3,used,125,0.805,3.794
+"direction, distance",3,used,126,3.239,3.62
+"direction, distance",3,used,127,11.43,8.772
+"direction, distance",3,used,129,3.722,3.8
+"direction, distance",3,used,130,23.212,6.902
+"direction, distance",3,used,132,9.852,11.618
+"direction, distance",3,used,133,8.379,4.906
+"direction, distance",3,used,134,7.126,4.324
+"direction, distance",3,used,135,7.845,10.664
+"direction, distance",3,used,138,10.981,12.169
+"direction, distance",3,used,139,6.827,9.318
+"direction, distance",3,used,140,8.228,10.186
+"direction, distance",3,used,141,1.81,8.86
+"direction, distance",3,used,142,9.037,1.673
+"direction, distance",3,used,143,11.533,7.513
+"direction, distance",3,used,144,5.215,4.071
+"direction, distance",3,used,148,11.179,5.379
+"direction, distance",3,used,150,6.766,4.631
+"direction, distance",3,used,151,8.281,6.207
+"direction, distance",3,used,152,7.54,5.551
+"direction, distance",3,used,153,5.511,11.909
+"direction, distance",3,used,154,8.295,11.255
+"direction, distance",3,used,155,1.81,7.17
+"direction, distance",3,used,156,1.817,2.952
+"direction, distance",3,used,157,0.883,5.642
+"direction, distance",3,used,158,3.682,2.98
+"direction, distance",3,used,159,3.858,2.078
+"direction, distance",3,used,160,3.308,2.647
+"direction, distance",3,used,161,2.593,2.317
+"direction, distance",3,used,162,3.482,1.535
+"direction, distance",3,used,163,3.527,2.175
+"direction, distance",3,used,164,8.17,14.208
+"direction, distance",3,used,165,2.922,2.279
+"direction, distance",3,used,166,3.213,8.031
+"direction, distance",3,used,167,25.006,2.347
+"direction, distance",3,used,168,18.858,10.746
+"direction, distance",3,used,169,13.228,4.666
+"direction, distance",3,used,170,2.402,12.059
+"direction, distance",3,used,171,9.93,3.811
+"direction, distance",3,used,172,5.837,10.715
+"direction, distance",3,used,173,5.543,4.751
+"direction, distance",3,used,175,3.332,6.834
+"direction, distance",3,used,177,2.825,6.174
+"direction, distance",3,used,178,2.355,8.615
+"direction, distance",3,used,181,5.322,5.923
+"direction, distance",3,used,182,2.848,1.514
+"direction, distance",3,used,184,7.559,6.371
+"direction, distance",3,used,186,8.944,10.982
+"direction, distance",3,used,187,4.374,8.562
+"direction, distance",3,used,188,4.465,8.678
+"direction, distance",3,used,189,8.222,13.767
+"direction, distance",3,used,190,6.922,5.664
+"direction, distance",3,used,192,5.954,9.17
+"direction, distance",4,held out,117,6.245,7.573
+"direction, distance",4,held out,120,7.244,9.658
+"direction, distance",4,held out,122,2.444,0.541
+"direction, distance",4,held out,127,10.693,9.714
+"direction, distance",4,held out,129,3.326,3.107
+"direction, distance",4,held out,130,20.59,7.882
+"direction, distance",4,held out,132,10.845,10.753
+"direction, distance",4,held out,133,7.628,4.525
+"direction, distance",4,held out,142,8.836,1.84
+"direction, distance",4,held out,152,6.876,4.959
+"direction, distance",4,held out,164,8.368,13.022
+"direction, distance",4,held out,175,2.851,7.362
+"direction, distance",4,held out,184,9.005,8.791
+"direction, distance",4,held out,186,7.828,11.482
+"direction, distance",4,held out,187,5.83,8.265
+"direction, distance",4,held out,188,4.761,9.518
+"direction, distance",4,held out,192,6.611,10.14
+"direction, distance",4,used,104,3.548,6.572
+"direction, distance",4,used,105,1.538,4.795
+"direction, distance",4,used,106,2.555,6.378
+"direction, distance",4,used,107,1.421,3.852
+"direction, distance",4,used,108,0.915,2.271
+"direction, distance",4,used,109,5.086,1.259
+"direction, distance",4,used,110,1.707,1.455
+"direction, distance",4,used,111,2.523,5.045
+"direction, distance",4,used,112,2.245,4.28
+"direction, distance",4,used,113,1.837,3.476
+"direction, distance",4,used,114,10.303,5.732
+"direction, distance",4,used,115,5.907,6.868
+"direction, distance",4,used,116,3.872,0.793
+"direction, distance",4,used,118,10.976,6.886
+"direction, distance",4,used,119,5.171,1.763
+"direction, distance",4,used,121,7.922,3.048
+"direction, distance",4,used,123,8.567,15.543
+"direction, distance",4,used,124,11.375,8.466
+"direction, distance",4,used,125,1.148,1.363
+"direction, distance",4,used,126,2.891,3.371
+"direction, distance",4,used,128,15.449,11.916
+"direction, distance",4,used,131,6.138,6.98
+"direction, distance",4,used,134,6.247,1.286
+"direction, distance",4,used,135,6.988,7.183
+"direction, distance",4,used,136,14.498,3.405
+"direction, distance",4,used,137,5.013,8.344
+"direction, distance",4,used,138,10.172,12.575
+"direction, distance",4,used,139,6.551,6.817
+"direction, distance",4,used,140,7.631,8.839
+"direction, distance",4,used,141,1.223,8.612
+"direction, distance",4,used,143,10.784,7.429
+"direction, distance",4,used,144,5.645,2.912
+"direction, distance",4,used,145,10.013,10.321
+"direction, distance",4,used,146,7.576,6.124
+"direction, distance",4,used,147,12.203,3.022
+"direction, distance",4,used,148,10.517,4.748
+"direction, distance",4,used,149,3.993,1.984
+"direction, distance",4,used,150,5.659,6.599
+"direction, distance",4,used,151,7.573,5.359
+"direction, distance",4,used,153,3.845,10.92
+"direction, distance",4,used,154,6.57,11.293
+"direction, distance",4,used,155,2.458,8.818
+"direction, distance",4,used,156,2.501,4.249
+"direction, distance",4,used,157,2.599,7.231
+"direction, distance",4,used,158,2.204,4.027
+"direction, distance",4,used,159,3.113,2.986
+"direction, distance",4,used,160,2.635,3.137
+"direction, distance",4,used,161,1.755,2.866
+"direction, distance",4,used,162,2.55,1.808
+"direction, distance",4,used,163,3.612,1.39
+"direction, distance",4,used,165,2.316,2.919
+"direction, distance",4,used,166,3.235,8.248
+"direction, distance",4,used,167,23.1,7.367
+"direction, distance",4,used,168,19.209,8.98
+"direction, distance",4,used,169,12.885,2.935
+"direction, distance",4,used,170,4.165,11.838
+"direction, distance",4,used,171,7.737,2.535
+"direction, distance",4,used,172,7.602,9.491
+"direction, distance",4,used,173,3.116,4.016
+"direction, distance",4,used,174,2.675,1.339
+"direction, distance",4,used,176,17.202,13.151
+"direction, distance",4,used,177,3.274,7.705
+"direction, distance",4,used,178,1.706,9.177
+"direction, distance",4,used,179,5.208,5.46
+"direction, distance",4,used,180,17.187,8.677
+"direction, distance",4,used,181,2.767,4.436
+"direction, distance",4,used,182,1.287,2.215
+"direction, distance",4,used,183,1.923,2.04
+"direction, distance",4,used,185,1.903,9.27
+"direction, distance",4,used,189,7.105,13.105
+"direction, distance",4,used,190,8.177,4.705
+"direction, distance",4,used,191,2.004,12.211
