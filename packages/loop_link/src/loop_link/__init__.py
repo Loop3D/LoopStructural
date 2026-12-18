@@ -1,4 +1,4 @@
-"""loop-link: send geoscience data to the LoopConnect viewer."""
+"""loop-link: send geoscience data to the loop3d viewer and control it from Python."""
 
 from __future__ import annotations
 
