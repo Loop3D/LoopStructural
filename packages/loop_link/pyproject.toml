@@ -24,6 +24,9 @@ classifiers = [
 ]
 dependencies = ["numpy"]
 
+[project.scripts]
+loop-link = "loop_link.cli:main"
+
 [project.optional-dependencies]
 pyvista = ["pyvista"]
 loopstructural = ["loop-common"]

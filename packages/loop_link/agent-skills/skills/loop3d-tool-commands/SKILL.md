@@ -6,6 +6,9 @@ license: MIT
 
 # Run loop3d tool commands
 
+Read loop3d-connect first if the connection is not set up. It also tells which Python to
+use: the project Python, or `loop-link run` when loop-link is a uv tool.
+
 loop3d has about 145 tool commands. loop-link has its own methods for the filter, colour,
 selection, fetch, tag and note commands. For all other commands, use these `Viewer` methods:
 

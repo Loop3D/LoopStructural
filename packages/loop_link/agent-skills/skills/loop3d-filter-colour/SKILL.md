@@ -6,7 +6,8 @@ license: MIT
 
 # Filter and colour objects in loop3d
 
-Read loop3d-connect first if the connection is not set up. The object must be in the scene
+Read loop3d-connect first if the connection is not set up. It also tells which Python to
+use: the project Python, or `loop-link run` when loop-link is a uv tool. The object must be in the scene
 (see loop3d-send-data). Filter and colour calls use the tool connection, so they work while
 another program owns the data connection.
 

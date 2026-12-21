@@ -12,6 +12,21 @@ package with the loop3d viewer.
 | `loop3d-tags-notes` | Tags and notes of objects. |
 | `loop3d-tool-commands` | Any viewer command (slices, view presets, panels and more), screenshots and picks. |
 
+## Use the skills in all projects
+
+The skills run Python code that imports `loop_link`. To use them in any folder, install
+loop-link as a uv tool. The tool has its own Python, and the skills run their code with
+`loop-link run`:
+
+```sh
+uv tool install loop-link
+loop-link check          # test the link to a running loop3d viewer
+```
+
+Add extras or packages when your scripts need them, for example
+`uv tool install "loop-link[pyvista,pandas]" --with LoopStructural`.
+Then install the skills at user scope (below). The plugin install is at user scope by default.
+
 ## Install in Claude Code
 
 This folder is a Claude Code plugin. The marketplace file is
@@ -44,10 +59,9 @@ Copy-Item -Recurse skills\loop3d-* "$HOME\.agents\skills\"
 
 ## Versions
 
-- The skills are for loop3d protocol 1.37 and loop-link after 0.1.0. `loop3d-tags-notes`
+- The skills are for loop3d protocol 1.37 and loop-link 0.2.0 or later. `loop3d-tags-notes`
   needs a loop3d viewer with spec 124 (object tags and notes).
-- loop-link 0.1.0 searches only the old `geoviewer` names. See `loop3d-connect` for the
-  workaround.
+- The `loop-link` command (`check` and `run`) needs a loop-link version after 0.2.0.
 
 ## Change the skills
 

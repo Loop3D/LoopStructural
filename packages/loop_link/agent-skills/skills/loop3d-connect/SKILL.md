@@ -9,18 +9,45 @@ license: MIT
 `loop-link` is a Python package. It sends data to the loop3d viewer and reads data back.
 It never starts a viewer. The user must start loop3d and turn the link on.
 
-## Install
+## Install and run Python
 
-```sh
-pip install loop-link                    # numpy only
-pip install "loop-link[pyvista,pandas,loopstructural]"   # with the adapters
-```
+Use the first way that works:
+
+1. **The project Python has loop-link.** `python -c "import loop_link"` works. Run the
+   examples of the loop3d skills with that Python.
+2. **loop-link is a uv tool.** `loop-link --version` works. The tool has its own Python with
+   loop-link in it. Write the code to a script file and run it with that Python:
+
+   ```sh
+   loop-link run script.py [ARGS]     # the script can import the modules next to it
+   ```
+
+   To give the code on stdin, use `-` as the script: `loop-link run - < script.py` in Bash,
+   `Get-Content script.py | loop-link run -` in PowerShell.
+
+3. **Neither.** Ask the user before you install anything. To install for all projects:
+
+   ```sh
+   uv tool install loop-link
+   uv tool install "loop-link[pyvista,pandas,loopstructural]"   # with the adapters
+   uv tool install loop-link --with LoopStructural               # to build models in scripts
+   ```
+
+   Or, for one project: `pip install loop-link` (add the same extras).
+   To run once with no install: `uvx loop-link run script.py`.
+
+The `loop-link` command needs a loop-link version after 0.2.0. Before that version is on PyPI,
+install it from GitHub:
+`uv tool install "git+https://github.com/Loop3D/LoopStructural#subdirectory=packages/loop_link"`.
 
 ## Procedure
 
 1. Make sure that loop3d runs on this computer and that the link is on.
    The link listens on `127.0.0.1`, port `47615` by default.
-2. Connect with the defaults. Use a `with` block, so that the connection closes:
+2. If the `loop-link` command is available, run `loop-link check`. It prints the port, the CRS,
+   the origin, the number of objects and the number of tool commands, then `link: ok`. On an
+   error it prints the error type and gives exit code 1.
+3. In Python, connect with the defaults. Use a `with` block, so that the connection closes:
 
    ```python
    from loop_link import Viewer
@@ -31,7 +58,7 @@ pip install "loop-link[pyvista,pandas,loopstructural]"   # with the adapters
            print(entry)
    ```
 
-3. If the call fails, read the error type and use the table below.
+4. If the call fails, read the error type and use the table below.
 
 ## How loop-link finds the viewer and the token
 
@@ -44,19 +71,6 @@ pip install "loop-link[pyvista,pandas,loopstructural]"   # with the adapters
 The viewer writes `link.json` when the user saves a token in the link popup.
 For a host that is not on this computer, loop-link does not read `link.json` or the instance
 files, and it gives a warning: the link is not encrypted.
-
-**Version note.** loop-link 0.1.0 searches only the old names (`geoviewer` folder,
-`GEOVIEWER_TOKEN`). A loop3d viewer writes its files in the `loop3d` folder, so loop-link 0.1.0
-does not find it. With loop-link 0.1.0, give the names yourself:
-
-```python
-import os
-from pathlib import Path
-from loop_link import Viewer
-
-settings = Path(os.environ["APPDATA"]) / "loop3d" if os.name == "nt" else Path.home() / ".loop3d"
-viewer = Viewer(settings_dir=settings, token=os.environ.get("LOOP3D_TOKEN"))
-```
 
 ## Errors
 
