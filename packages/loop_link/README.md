@@ -28,6 +28,28 @@ loop-link needs Python 3.10 or later and numpy. Optional extras:
 | `loop-link[pyvista]` | Send pyvista meshes and grids. |
 | `loop-link[pandas]` | Make drillholes from collar, survey and log tables. |
 
+## Install as a uv tool
+
+To use loop-link from any folder, for example with the [agent skills](#agent-skills) at user
+scope, install it as a uv tool:
+
+```
+uv tool install loop-link
+uv tool install "loop-link[pyvista,pandas]" --with LoopStructural   # with extras and more packages
+```
+
+The tool has its own Python environment and gives the `loop-link` command:
+
+| Command | Effect |
+|---|---|
+| `loop-link check` | Finds the viewer, connects, and prints the port, CRS, origin, number of objects and number of tool commands. Exit code 1 on an error. |
+| `loop-link run script.py [ARGS]` | Runs a Python script with the Python of the tool, so the script can import `loop_link`. |
+| `loop-link run -` | Runs the Python code from stdin. |
+| `loop-link --version` | Prints the version. |
+
+To run once without an install, use `uvx loop-link run script.py`. `python -m loop_link` is the
+same as the `loop-link` command.
+
 ## Before you start
 
 1. Start loop3d.
@@ -243,7 +265,9 @@ claude plugin marketplace add Loop3D/LoopStructural
 claude plugin install loop-link@loop3d
 ```
 
-For Codex, and for more information, see the
+The skills run their Python code with the project Python, or with `loop-link run` when
+loop-link is a [uv tool](#install-as-a-uv-tool). With the uv tool, the skills work in all
+projects. For Codex, and for more information, see the
 [skills README](https://github.com/Loop3D/LoopStructural/tree/master/packages/loop_link/agent-skills).
 
 ## Tests

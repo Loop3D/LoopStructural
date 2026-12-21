@@ -6,7 +6,8 @@ license: MIT
 
 # Tags and notes of objects in loop3d
 
-Read loop3d-connect first if the connection is not set up. The objects must be in the scene
+Read loop3d-connect first if the connection is not set up. It also tells which Python to
+use: the project Python, or `loop-link run` when loop-link is a uv tool. The objects must be in the scene
 (see loop3d-send-data). Tags and notes use the tool connection.
 
 The viewer keeps the tags and the notes in its scene file. The data connection does not send

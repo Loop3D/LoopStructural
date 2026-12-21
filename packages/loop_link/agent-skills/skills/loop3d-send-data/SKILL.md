@@ -6,7 +6,8 @@ license: MIT
 
 # Send data to loop3d
 
-Read loop3d-connect first if the connection is not set up.
+Read loop3d-connect first if the connection is not set up. It also tells which Python to
+use: the project Python, or `loop-link run` when loop-link is a uv tool.
 
 ## Rules
 

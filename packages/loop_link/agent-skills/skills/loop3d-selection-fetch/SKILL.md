@@ -6,7 +6,8 @@ license: MIT
 
 # Selection and fetch with loop3d
 
-Read loop3d-connect first if the connection is not set up. These calls use the tool
+Read loop3d-connect first if the connection is not set up. It also tells which Python to
+use: the project Python, or `loop-link run` when loop-link is a uv tool. These calls use the tool
 connection. They need viewer protocol 1.18 or later. An older viewer gives
 `MissingFeatureError`.
 
