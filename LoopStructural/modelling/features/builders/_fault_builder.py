@@ -73,8 +73,15 @@ class FaultBuilder(StructuralFrameBuilder):
         self._fault_major_axis = None
         self._fault_intermediate_axis = None
         self._fault_centre = None
+        self._w: float = 1.0
+        self._points: bool = False
         self._fault_buffer: float = 0.2
         self._force_mesh_geometry: bool = False
+        self._fault_trace_anisotropy: float = 1.0
+        self.fault_dip: float = 90
+        self._fault_dip_anisotropy: float = 1.0
+        self._fault_pitch: float | None = None
+        self._plane_line_threshold: float = 0.05
         self._suspend_rebuild = False
 
     def update_geometry(self, points):
@@ -106,10 +113,13 @@ class FaultBuilder(StructuralFrameBuilder):
         self,
         force_mesh_geometry: bool | None = None,
         fault_buffer: float | None = None,
-        fault_trace_anisotropy: float = 1.0,
-        fault_dip_anisotropy: float = 1.0,
+        fault_trace_anisotropy: float | None = None,
+        fault_dip_anisotropy: float | None = None,
         fault_dip: float | None = None,
         fault_pitch: float | None = None,
+        w: float | None = None,
+        points: bool | None = None,
+        plane_line_threshold: float | None = None,
     ):
         """Rebuild data from the current stored geometrical attributes.
 
@@ -122,6 +132,20 @@ class FaultBuilder(StructuralFrameBuilder):
             force_mesh_geometry = self._force_mesh_geometry
         if fault_buffer is None:
             fault_buffer = self._fault_buffer
+        if fault_trace_anisotropy is None:
+            fault_trace_anisotropy = self._fault_trace_anisotropy
+        if fault_dip_anisotropy is None:
+            fault_dip_anisotropy = self._fault_dip_anisotropy
+        if fault_dip is None:
+            fault_dip = getattr(self, "fault_dip", 90)
+        if fault_pitch is None:
+            fault_pitch = self._fault_pitch
+        if w is None:
+            w = self._w
+        if points is None:
+            points = self._points
+        if plane_line_threshold is None:
+            plane_line_threshold = self._plane_line_threshold
 
         # Use a copy of the DataFrame so callers don't observe mutations
         self.create_data_from_geometry(
@@ -132,14 +156,15 @@ class FaultBuilder(StructuralFrameBuilder):
             minor_axis=self._fault_minor_axis,
             major_axis=self._fault_major_axis,
             intermediate_axis=self._fault_intermediate_axis,
-            w=1.0,
-            points=False,
+            w=w,
+            points=points,
             force_mesh_geometry=force_mesh_geometry,
             fault_buffer=fault_buffer,
             fault_trace_anisotropy=fault_trace_anisotropy,
-            fault_dip=fault_dip if fault_dip is not None else getattr(self, "fault_dip", 90),
+            fault_dip=fault_dip,
             fault_dip_anisotropy=fault_dip_anisotropy,
             fault_pitch=fault_pitch,
+            plane_line_threshold=plane_line_threshold,
         )
 
     @property
@@ -181,6 +206,7 @@ class FaultBuilder(StructuralFrameBuilder):
                 raise ValueError("fault_slip_vector cannot be the zero vector")
             self._fault_slip_vector = arr / norm
         if not getattr(self, "_suspend_rebuild", False):
+            self._fault_pitch = None
             self._on_geometry_change()
 
     @property
@@ -297,8 +323,14 @@ class FaultBuilder(StructuralFrameBuilder):
             with a positive displacement is a reverse fault.
         """
         # Suspend automatic rebuilds while we populate internal attributes to avoid recursion
+        self._w = w
+        self._points = points
         self._fault_buffer = fault_buffer
         self._force_mesh_geometry = force_mesh_geometry
+        self._fault_trace_anisotropy = fault_trace_anisotropy
+        self._fault_dip_anisotropy = fault_dip_anisotropy
+        self._fault_pitch = fault_pitch
+        self._plane_line_threshold = plane_line_threshold
         prev_suspend = getattr(self, "_suspend_rebuild", False)
         self._suspend_rebuild = True
         try:
@@ -708,8 +740,12 @@ class FaultBuilder(StructuralFrameBuilder):
             self.add_data_from_data_frame(fault_frame_data)
             if fault_trace_anisotropy > 0:
                 self.add_fault_trace_anisotropy(w=fault_trace_anisotropy)
+            else:
+                self.builders[0]._orthogonal_features.pop("fault_trace_anisotropy", None)
             if fault_dip_anisotropy > 0:
                 self.add_fault_dip_anisotropy(w=fault_dip_anisotropy)
+            else:
+                self.builders[0]._orthogonal_features.pop("fault_dip_anisotropy", None)
             if force_mesh_geometry:
                 self.origin = self.model.bounding_box.origin
                 self.maximum = self.model.bounding_box.maximum
