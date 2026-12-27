@@ -93,3 +93,30 @@ def test_add_df_with_alternate_xyz_to_geoh5(test_setup):
         assert point_entity.name == "df_points"
         assert point_entity.vertices.tolist() == [[0, 0, 0], [1, 1, 1], [2, 2, 2]]
         assert np.sum(point_entity.get_data("value")[0].values-np.array([10., 20., 30.])) == 0
+
+
+def test_add_df_selected_columns_to_geoh5(test_setup):
+    import pandas as pd
+    filename = test_setup
+    group_uid = add_group_to_geoh5(filename, groupname="TestGroup")
+    df = pd.DataFrame({
+        'X': [0, 1, 2],
+        'Y': [0, 1, 2],
+        'Z': [0, 1, 2],
+        'value': [10., 20., 30.],
+        'other': [1., 2., 3.],
+    })
+    add_points_from_df(filename, df, name='df_points', columns=['value'], groupname=group_uid)
+    with geoh5py.workspace.Workspace(filename) as workspace:
+        point_entity = workspace.get_entity("TestGroup")[0].children[0]
+        assert point_entity.vertices.tolist() == [[0, 0, 0], [1, 1, 1], [2, 2, 2]]
+        assert point_entity.get_data("value")[0].values.tolist() == [10., 20., 30.]
+        assert point_entity.get_data("other") == []
+
+
+def test_add_df_missing_xyz_raises(test_setup):
+    import pandas as pd
+    df = pd.DataFrame({'X': [0, 1], 'Y': [0, 1], 'value': [10., 20.]})
+    with pytest.raises(ValueError):
+        add_points_from_df(test_setup, df, name='df_points', columns=['value', 'Z'])
+

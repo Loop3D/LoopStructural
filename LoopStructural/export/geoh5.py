@@ -119,7 +119,7 @@ def add_points_from_df(
     """
     if columns is None:
         columns = df.columns.tolist()
-    if x_col not in columns or y_col not in columns or z_col not in columns:
+    if x_col not in df or y_col not in df or z_col not in df:
         raise ValueError(
             "DataFrame must contain 'name', 'X', 'Y', 'Z' columns. "
             "Specify the column names using x_col, y_col, z_col parameters if they are different."
